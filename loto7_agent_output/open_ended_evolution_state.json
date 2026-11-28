@@ -1,6 +1,6 @@
 {
   "version": "open-ended-evolution-v1",
-  "generations_total": 219584,
+  "generations_total": 221349,
   "evaluated_history_sha256": "59aa4f632d8bd05225e7bbaa3d98c6d97c39fedc0dd14ff4b647bd963c7072b6",
   "recorded_rounds": 705,
   "evaluation_rounds": 705,
@@ -8,10 +8,10 @@
   "last_unverified_row_excluded": false,
   "independent_source_verified": true,
   "research_champion": {
-    "generation": 218303,
+    "generation": 221229,
     "genome": {
       "op": "blend",
-      "alpha": 0.93815,
+      "alpha": 0.95209,
       "left": {
         "op": "blend",
         "alpha": 0.71852,
@@ -118,25 +118,190 @@
         }
       },
       "right": {
-        "op": "gap",
-        "scale": 2.8292
+        "op": "blend",
+        "alpha": 0.17929,
+        "left": {
+          "op": "blend",
+          "alpha": 0.81623,
+          "left": {
+            "op": "uniform"
+          },
+          "right": {
+            "op": "uniform"
+          }
+        },
+        "right": {
+          "op": "power",
+          "exponent": 2.23773,
+          "child": {
+            "op": "gap",
+            "scale": 5.17531
+          }
+        }
       }
     },
     "assessment": {
-      "mean_log_edge": 0.00033872433248011705,
+      "mean_log_edge": 0.00035799124231841083,
       "mean_top7_hits": 1.5,
       "block_edges": [
-        7.616347089580544e-05,
-        0.0009300180200650768,
-        9.991506479468926e-06
+        0.00010984054030454253,
+        0.000962773839860538,
+        1.3593467901522978e-06
       ],
-      "fitness": 0.0002758773933002281,
+      "fitness": 0.0002935012971656281,
       "historical_selection_only": true,
       "prospective_edge_confirmed": false
     },
     "research_data_sha256": "59aa4f632d8bd05225e7bbaa3d98c6d97c39fedc0dd14ff4b647bd963c7072b6"
   },
   "hall_of_fame": [
+    {
+      "generation": 221229,
+      "genome": {
+        "op": "blend",
+        "alpha": 0.95209,
+        "left": {
+          "op": "blend",
+          "alpha": 0.71852,
+          "left": {
+            "op": "blend",
+            "alpha": 0.65489,
+            "left": {
+              "op": "blend",
+              "alpha": 0.19977,
+              "left": {
+                "op": "blend",
+                "alpha": 0.74645,
+                "left": {
+                  "op": "gap",
+                  "scale": 41.98272
+                },
+                "right": {
+                  "op": "power",
+                  "exponent": 2.16673,
+                  "child": {
+                    "op": "power",
+                    "exponent": 2.30693,
+                    "child": {
+                      "op": "decay",
+                      "half_life": 13.58362
+                    }
+                  }
+                }
+              },
+              "right": {
+                "op": "blend",
+                "alpha": 0.12536,
+                "left": {
+                  "op": "blend",
+                  "alpha": 0.24202,
+                  "left": {
+                    "op": "blend",
+                    "alpha": 0.86498,
+                    "left": {
+                      "op": "decay",
+                      "half_life": 122.33941
+                    },
+                    "right": {
+                      "op": "decay",
+                      "half_life": 101.4379
+                    }
+                  },
+                  "right": {
+                    "op": "blend",
+                    "alpha": 0.07882,
+                    "left": {
+                      "op": "uniform"
+                    },
+                    "right": {
+                      "op": "frequency",
+                      "window": 37,
+                      "prior": 25.85091
+                    }
+                  }
+                },
+                "right": {
+                  "op": "blend",
+                  "alpha": 0.66082,
+                  "left": {
+                    "op": "power",
+                    "exponent": 1.77195,
+                    "child": {
+                      "op": "uniform"
+                    }
+                  },
+                  "right": {
+                    "op": "blend",
+                    "alpha": 0.1953,
+                    "left": {
+                      "op": "pair",
+                      "window": 214,
+                      "prior": 194.89904
+                    },
+                    "right": {
+                      "op": "uniform"
+                    }
+                  }
+                }
+              }
+            },
+            "right": {
+              "op": "uniform"
+            }
+          },
+          "right": {
+            "op": "blend",
+            "alpha": 0.88293,
+            "left": {
+              "op": "power",
+              "exponent": 2.04311,
+              "child": {
+                "op": "uniform"
+              }
+            },
+            "right": {
+              "op": "gap",
+              "scale": 2.22033
+            }
+          }
+        },
+        "right": {
+          "op": "blend",
+          "alpha": 0.17929,
+          "left": {
+            "op": "blend",
+            "alpha": 0.81623,
+            "left": {
+              "op": "uniform"
+            },
+            "right": {
+              "op": "uniform"
+            }
+          },
+          "right": {
+            "op": "power",
+            "exponent": 2.23773,
+            "child": {
+              "op": "gap",
+              "scale": 5.17531
+            }
+          }
+        }
+      },
+      "assessment": {
+        "mean_log_edge": 0.00035799124231841083,
+        "mean_top7_hits": 1.5,
+        "block_edges": [
+          0.00010984054030454253,
+          0.000962773839860538,
+          1.3593467901522978e-06
+        ],
+        "fitness": 0.0002935012971656281,
+        "historical_selection_only": true,
+        "prospective_edge_confirmed": false
+      },
+      "research_data_sha256": "59aa4f632d8bd05225e7bbaa3d98c6d97c39fedc0dd14ff4b647bd963c7072b6"
+    },
     {
       "generation": 218303,
       "genome": {
@@ -390,6 +555,139 @@
           1.2376249376983505e-05
         ],
         "fitness": 0.00026728536135688135,
+        "historical_selection_only": true,
+        "prospective_edge_confirmed": false
+      },
+      "research_data_sha256": "59aa4f632d8bd05225e7bbaa3d98c6d97c39fedc0dd14ff4b647bd963c7072b6"
+    },
+    {
+      "generation": 221042,
+      "genome": {
+        "op": "blend",
+        "alpha": 0.99,
+        "left": {
+          "op": "blend",
+          "alpha": 0.71852,
+          "left": {
+            "op": "blend",
+            "alpha": 0.65489,
+            "left": {
+              "op": "blend",
+              "alpha": 0.19977,
+              "left": {
+                "op": "blend",
+                "alpha": 0.74645,
+                "left": {
+                  "op": "gap",
+                  "scale": 41.98272
+                },
+                "right": {
+                  "op": "power",
+                  "exponent": 2.16673,
+                  "child": {
+                    "op": "power",
+                    "exponent": 2.30693,
+                    "child": {
+                      "op": "decay",
+                      "half_life": 13.58362
+                    }
+                  }
+                }
+              },
+              "right": {
+                "op": "blend",
+                "alpha": 0.12536,
+                "left": {
+                  "op": "blend",
+                  "alpha": 0.24202,
+                  "left": {
+                    "op": "blend",
+                    "alpha": 0.86498,
+                    "left": {
+                      "op": "decay",
+                      "half_life": 122.33941
+                    },
+                    "right": {
+                      "op": "decay",
+                      "half_life": 101.4379
+                    }
+                  },
+                  "right": {
+                    "op": "blend",
+                    "alpha": 0.07882,
+                    "left": {
+                      "op": "uniform"
+                    },
+                    "right": {
+                      "op": "frequency",
+                      "window": 37,
+                      "prior": 25.85091
+                    }
+                  }
+                },
+                "right": {
+                  "op": "blend",
+                  "alpha": 0.66082,
+                  "left": {
+                    "op": "power",
+                    "exponent": 1.77195,
+                    "child": {
+                      "op": "uniform"
+                    }
+                  },
+                  "right": {
+                    "op": "blend",
+                    "alpha": 0.1953,
+                    "left": {
+                      "op": "pair",
+                      "window": 214,
+                      "prior": 194.89904
+                    },
+                    "right": {
+                      "op": "uniform"
+                    }
+                  }
+                }
+              }
+            },
+            "right": {
+              "op": "uniform"
+            }
+          },
+          "right": {
+            "op": "blend",
+            "alpha": 0.88293,
+            "left": {
+              "op": "power",
+              "exponent": 2.04311,
+              "child": {
+                "op": "uniform"
+              }
+            },
+            "right": {
+              "op": "gap",
+              "scale": 2.22033
+            }
+          }
+        },
+        "right": {
+          "op": "power",
+          "exponent": 2.34646,
+          "child": {
+            "op": "gap",
+            "scale": 7.2688
+          }
+        }
+      },
+      "assessment": {
+        "mean_log_edge": 0.0003272235667467148,
+        "mean_top7_hits": 1.4791666666666667,
+        "block_edges": [
+          6.281319173201882e-05,
+          0.000900060154957534,
+          1.879735355059123e-05
+        ],
+        "fitness": 0.0002664053129781139,
         "historical_selection_only": true,
         "prospective_edge_confirmed": false
       },
@@ -803,381 +1101,145 @@
       "research_data_sha256": "59aa4f632d8bd05225e7bbaa3d98c6d97c39fedc0dd14ff4b647bd963c7072b6"
     },
     {
-      "generation": 214352,
+      "generation": 221292,
       "genome": {
         "op": "blend",
-        "alpha": 0.71852,
+        "alpha": 0.95456,
         "left": {
           "op": "blend",
-          "alpha": 0.65489,
+          "alpha": 0.71852,
           "left": {
             "op": "blend",
-            "alpha": 0.19977,
+            "alpha": 0.65489,
             "left": {
               "op": "blend",
-              "alpha": 0.74645,
+              "alpha": 0.19977,
               "left": {
-                "op": "gap",
-                "scale": 41.98272
+                "op": "blend",
+                "alpha": 0.74645,
+                "left": {
+                  "op": "gap",
+                  "scale": 41.98272
+                },
+                "right": {
+                  "op": "power",
+                  "exponent": 2.16673,
+                  "child": {
+                    "op": "power",
+                    "exponent": 2.30693,
+                    "child": {
+                      "op": "decay",
+                      "half_life": 13.58362
+                    }
+                  }
+                }
               },
               "right": {
-                "op": "power",
-                "exponent": 2.16673,
-                "child": {
-                  "op": "power",
-                  "exponent": 2.30693,
-                  "child": {
-                    "op": "decay",
-                    "half_life": 13.58362
+                "op": "blend",
+                "alpha": 0.12536,
+                "left": {
+                  "op": "blend",
+                  "alpha": 0.24202,
+                  "left": {
+                    "op": "blend",
+                    "alpha": 0.86498,
+                    "left": {
+                      "op": "decay",
+                      "half_life": 122.33941
+                    },
+                    "right": {
+                      "op": "decay",
+                      "half_life": 101.4379
+                    }
+                  },
+                  "right": {
+                    "op": "blend",
+                    "alpha": 0.07882,
+                    "left": {
+                      "op": "uniform"
+                    },
+                    "right": {
+                      "op": "frequency",
+                      "window": 37,
+                      "prior": 25.85091
+                    }
+                  }
+                },
+                "right": {
+                  "op": "blend",
+                  "alpha": 0.66082,
+                  "left": {
+                    "op": "power",
+                    "exponent": 1.77195,
+                    "child": {
+                      "op": "uniform"
+                    }
+                  },
+                  "right": {
+                    "op": "blend",
+                    "alpha": 0.1953,
+                    "left": {
+                      "op": "pair",
+                      "window": 214,
+                      "prior": 194.89904
+                    },
+                    "right": {
+                      "op": "uniform"
+                    }
                   }
                 }
               }
             },
             "right": {
-              "op": "blend",
-              "alpha": 0.12536,
-              "left": {
-                "op": "blend",
-                "alpha": 0.24202,
-                "left": {
-                  "op": "blend",
-                  "alpha": 0.86498,
-                  "left": {
-                    "op": "decay",
-                    "half_life": 122.33941
-                  },
-                  "right": {
-                    "op": "decay",
-                    "half_life": 101.4379
-                  }
-                },
-                "right": {
-                  "op": "blend",
-                  "alpha": 0.07882,
-                  "left": {
-                    "op": "uniform"
-                  },
-                  "right": {
-                    "op": "frequency",
-                    "window": 37,
-                    "prior": 25.85091
-                  }
-                }
-              },
-              "right": {
-                "op": "blend",
-                "alpha": 0.66082,
-                "left": {
-                  "op": "power",
-                  "exponent": 1.77195,
-                  "child": {
-                    "op": "uniform"
-                  }
-                },
-                "right": {
-                  "op": "blend",
-                  "alpha": 0.1953,
-                  "left": {
-                    "op": "pair",
-                    "window": 214,
-                    "prior": 194.89904
-                  },
-                  "right": {
-                    "op": "uniform"
-                  }
-                }
-              }
-            }
-          },
-          "right": {
-            "op": "uniform"
-          }
-        },
-        "right": {
-          "op": "blend",
-          "alpha": 0.88293,
-          "left": {
-            "op": "power",
-            "exponent": 2.04311,
-            "child": {
               "op": "uniform"
             }
           },
           "right": {
+            "op": "blend",
+            "alpha": 0.88293,
+            "left": {
+              "op": "power",
+              "exponent": 2.04311,
+              "child": {
+                "op": "uniform"
+              }
+            },
+            "right": {
+              "op": "gap",
+              "scale": 2.22033
+            }
+          }
+        },
+        "right": {
+          "op": "blend",
+          "alpha": 0.72282,
+          "left": {
             "op": "gap",
-            "scale": 2.22033
-          }
-        }
-      },
-      "assessment": {
-        "mean_log_edge": 0.00031568324220091967,
-        "mean_top7_hits": 1.4583333333333333,
-        "block_edges": [
-          5.391481265199557e-05,
-          0.0008813523281287454,
-          1.1782585822018123e-05
-        ],
-        "fitness": 0.00025562952659373645,
-        "historical_selection_only": true,
-        "prospective_edge_confirmed": false
-      },
-      "research_data_sha256": "59aa4f632d8bd05225e7bbaa3d98c6d97c39fedc0dd14ff4b647bd963c7072b6"
-    },
-    {
-      "generation": 215819,
-      "genome": {
-        "op": "blend",
-        "alpha": 0.99,
-        "left": {
-          "op": "blend",
-          "alpha": 0.71852,
-          "left": {
+            "scale": 5.54104
+          },
+          "right": {
             "op": "blend",
-            "alpha": 0.65489,
+            "alpha": 0.91408,
             "left": {
-              "op": "blend",
-              "alpha": 0.19977,
-              "left": {
-                "op": "blend",
-                "alpha": 0.74645,
-                "left": {
-                  "op": "gap",
-                  "scale": 41.98272
-                },
-                "right": {
-                  "op": "power",
-                  "exponent": 2.16673,
-                  "child": {
-                    "op": "power",
-                    "exponent": 2.30693,
-                    "child": {
-                      "op": "decay",
-                      "half_life": 13.58362
-                    }
-                  }
-                }
-              },
-              "right": {
-                "op": "blend",
-                "alpha": 0.12536,
-                "left": {
-                  "op": "blend",
-                  "alpha": 0.24202,
-                  "left": {
-                    "op": "blend",
-                    "alpha": 0.86498,
-                    "left": {
-                      "op": "decay",
-                      "half_life": 122.33941
-                    },
-                    "right": {
-                      "op": "decay",
-                      "half_life": 101.4379
-                    }
-                  },
-                  "right": {
-                    "op": "blend",
-                    "alpha": 0.07882,
-                    "left": {
-                      "op": "uniform"
-                    },
-                    "right": {
-                      "op": "frequency",
-                      "window": 37,
-                      "prior": 25.85091
-                    }
-                  }
-                },
-                "right": {
-                  "op": "blend",
-                  "alpha": 0.66082,
-                  "left": {
-                    "op": "power",
-                    "exponent": 1.77195,
-                    "child": {
-                      "op": "uniform"
-                    }
-                  },
-                  "right": {
-                    "op": "blend",
-                    "alpha": 0.1953,
-                    "left": {
-                      "op": "pair",
-                      "window": 214,
-                      "prior": 194.89904
-                    },
-                    "right": {
-                      "op": "uniform"
-                    }
-                  }
-                }
-              }
+              "op": "pair",
+              "window": 97,
+              "prior": 286.38552
             },
             "right": {
               "op": "uniform"
             }
-          },
-          "right": {
-            "op": "blend",
-            "alpha": 0.88293,
-            "left": {
-              "op": "power",
-              "exponent": 2.04311,
-              "child": {
-                "op": "uniform"
-              }
-            },
-            "right": {
-              "op": "gap",
-              "scale": 2.22033
-            }
-          }
-        },
-        "right": {
-          "op": "uniform"
-        }
-      },
-      "assessment": {
-        "mean_log_edge": 0.00031494280906970687,
-        "mean_top7_hits": 1.4583333333333333,
-        "block_edges": [
-          5.562370052484509e-05,
-          0.0008754662294873914,
-          1.373849719688388e-05
-        ],
-        "fitness": 0.00025543501909326623,
-        "historical_selection_only": true,
-        "prospective_edge_confirmed": false
-      },
-      "research_data_sha256": "59aa4f632d8bd05225e7bbaa3d98c6d97c39fedc0dd14ff4b647bd963c7072b6"
-    },
-    {
-      "generation": 217696,
-      "genome": {
-        "op": "blend",
-        "alpha": 0.99,
-        "left": {
-          "op": "blend",
-          "alpha": 0.71852,
-          "left": {
-            "op": "blend",
-            "alpha": 0.65489,
-            "left": {
-              "op": "blend",
-              "alpha": 0.19977,
-              "left": {
-                "op": "blend",
-                "alpha": 0.74645,
-                "left": {
-                  "op": "gap",
-                  "scale": 41.98272
-                },
-                "right": {
-                  "op": "power",
-                  "exponent": 2.16673,
-                  "child": {
-                    "op": "power",
-                    "exponent": 2.30693,
-                    "child": {
-                      "op": "decay",
-                      "half_life": 13.58362
-                    }
-                  }
-                }
-              },
-              "right": {
-                "op": "blend",
-                "alpha": 0.12536,
-                "left": {
-                  "op": "blend",
-                  "alpha": 0.24202,
-                  "left": {
-                    "op": "blend",
-                    "alpha": 0.86498,
-                    "left": {
-                      "op": "decay",
-                      "half_life": 122.33941
-                    },
-                    "right": {
-                      "op": "decay",
-                      "half_life": 101.4379
-                    }
-                  },
-                  "right": {
-                    "op": "blend",
-                    "alpha": 0.07882,
-                    "left": {
-                      "op": "uniform"
-                    },
-                    "right": {
-                      "op": "frequency",
-                      "window": 37,
-                      "prior": 25.85091
-                    }
-                  }
-                },
-                "right": {
-                  "op": "blend",
-                  "alpha": 0.66082,
-                  "left": {
-                    "op": "power",
-                    "exponent": 1.77195,
-                    "child": {
-                      "op": "uniform"
-                    }
-                  },
-                  "right": {
-                    "op": "blend",
-                    "alpha": 0.1953,
-                    "left": {
-                      "op": "pair",
-                      "window": 214,
-                      "prior": 194.89904
-                    },
-                    "right": {
-                      "op": "uniform"
-                    }
-                  }
-                }
-              }
-            },
-            "right": {
-              "op": "uniform"
-            }
-          },
-          "right": {
-            "op": "blend",
-            "alpha": 0.88293,
-            "left": {
-              "op": "power",
-              "exponent": 2.04311,
-              "child": {
-                "op": "uniform"
-              }
-            },
-            "right": {
-              "op": "gap",
-              "scale": 2.22033
-            }
-          }
-        },
-        "right": {
-          "op": "power",
-          "exponent": 1.16595,
-          "child": {
-            "op": "uniform"
           }
         }
       },
       "assessment": {
-        "mean_log_edge": 0.00031494280906970687,
-        "mean_top7_hits": 1.4583333333333333,
+        "mean_log_edge": 0.00031532344507622967,
+        "mean_top7_hits": 1.5208333333333333,
         "block_edges": [
-          5.562370052484509e-05,
-          0.0008754662294873914,
-          1.373849719688388e-05
+          3.882027942255013e-05,
+          0.0008717174151693552,
+          3.543264063678381e-05
         ],
-        "fitness": 0.00025543501909326623,
+        "fitness": 0.0002563085880708372,
         "historical_selection_only": true,
         "prospective_edge_confirmed": false
       },
@@ -1191,5 +1253,5 @@
   },
   "scope": "indefinite_historical_model_program_evolution_not_production",
   "claim": "Selection on reused historical data cannot establish predictive advantage.",
-  "last_record_sha256": "b74f2e0abee46181e92f7052160749e24045ec12a3f064309fc5c20b81c48e87"
+  "last_record_sha256": "778759b835bf77b3fa84159518c4c3abc668c336267be17527fcf1e3cc576f06"
 }
