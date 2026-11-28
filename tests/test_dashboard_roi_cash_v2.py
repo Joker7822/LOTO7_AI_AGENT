@@ -122,3 +122,10 @@ def test_projection_is_stable_and_read_only(tmp_path):
     assert "tickets" not in first
     assert "password" not in str(first)
     assert "prediction" not in str(first["reference"])
+
+
+def test_legacy_fixture_before_disjoint35_has_no_new_policy(tmp_path):
+    root=project(tmp_path)
+    view=project_roi_cash_v2(root,sources(699),issued(target=699))
+    assert view["next_selected_policy"]=="champion_original"
+    assert view["operator_selected"] is False
