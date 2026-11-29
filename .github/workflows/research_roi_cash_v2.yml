@@ -18,6 +18,8 @@ on:
       - "research/roi_cash_multiscale_v5.py"
       - "research/roi_cash_multiscale_v5_replay.py"
       - "tests/test_roi_cash_multiscale_v5.py"
+      - "research/roi_integrity_v8.py"
+      - "tests/test_roi_integrity_v8.py"
       - ".github/workflows/research_roi_cash_v2.yml"
   workflow_dispatch:
 
@@ -144,6 +146,14 @@ jobs:
           set -euo pipefail
           python -m pytest -q tests/test_roi_cash_multiscale_v5.py
           python -m research.roi_cash_multiscale_v5_replay --base-dir "${RUNNER_TEMP}/cash_roi_v2" | tee -a "${GITHUB_STEP_SUMMARY}"
+
+      - name: Audit v8 payout integrity and exact fair-draw null
+        env:
+          PYTHONPATH: .
+        run: |
+          set -euo pipefail
+          python -m pytest -q tests/test_roi_integrity_v8.py
+          python -m research.roi_integrity_v8 --base-dir "${RUNNER_TEMP}/cash_roi_v2" | tee -a "${GITHUB_STEP_SUMMARY}"
 
       - name: Save all per-round public payout comparisons
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
