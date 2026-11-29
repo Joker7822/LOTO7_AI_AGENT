@@ -1,20 +1,20 @@
 # Always-on Accuracy Research — bounded hourly activities
 
-- Last executed: **2026-11-29T09:02:19+09:00**
-- Completed audit cycles: **94**
-- This cycle: **generalization** / 科学的事前凍結欠損のため監査のみ：過去モデル比較・多重比較を点検
+- Last executed: **2026-11-29T11:09:19+09:00**
+- Completed audit cycles: **95**
+- This cycle: **calibration** / 科学的事前凍結欠損のため監査のみ：未来の校正と逐次e値を点検
 - Network discovery: **not_scheduled**
 - Trusted draw latest: **705**, two-source: **True**
 - Registered science: **BLOCKED_MISSING_PREFROZEN_701**
 - Observation only: **True**; no future e-value calculation or model selection
-- Research guard: **VALIDATION_ONLY**, same-data trials: **706/800**
+- Research guard: **WAIT_FOR_NEW_DATA**, same-data trials: **706/800**
 - Future actuals: portfolio 12/26, v2 5, fifth-expert 0
 
 ## Completed evidence review
 - 第701回の初回事前凍結欠損。登録済み将来検証・e値・モデル選定は停止。文献と入力資料の監査のみ。
-- 探索予算ガードがVALIDATION_ONLY。既存データの無制限再探索は禁止。
+- 探索予算ガードがWAIT_FOR_NEW_DATA。既存データの無制限再探索は禁止。
 - 真正Future-OOSの実測がまだ不足。改善を断定しない。
-- 過去の4/5モデル比較は探索済み。独立した未来結果なしに選別・昇格しない。
+- 第701回事前凍結欠損：登録済みe値は更新せず、情報監査のみ継続。
 
 ## Online research leads (unreviewed; do NOT deploy as algorithms)
 - [PV-Aware Multi-Horizon Probabilistic Net-Load Forecasting with Horizon-Delayed Online Conformal Calibration](https://doi.org/10.9734/cjast/2026/v45i124824) (2026) — UNREVIEWED
