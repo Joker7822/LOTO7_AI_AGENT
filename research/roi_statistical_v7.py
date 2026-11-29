@@ -87,7 +87,7 @@ def run(csv_path,source,base):
     with (base/"cash_v2_three_arm_rounds_2_to_latest.csv").open(encoding="utf-8-sig") as f:
         ranks=list(csv.DictReader(f))
     rows,configs=nested(h)
-    cash=np.zeros(1000); hits=np.zeros((1000,3)); diffs=[]
+    cash=np.zeros(1000); hits=np.zeros((1000,3)); diffs=[]; missing=[]
     for t,j,loss,null in rows:
         row=ranks[t-1]
         if int(row["round"])!=t+1 or int(row["training_rows"])!=t: raise ValueError("chronology")
@@ -96,19 +96,25 @@ def run(csv_path,source,base):
         actual=tuple(np.flatnonzero(h[t])+1); bonus=tuple(np.flatnonzero(b[t])+1)
         grades=[grade(p,actual,bonus,clean.iloc[t]) for p in matched(rank,t+1,1000)]
         v=np.asarray([[g["cash"],g["three_plus"],g["four_plus"],int(g["max_hits"]>=5)] for g in grades],dtype=float)
-        if not np.isfinite(v).all(): raise ValueError("missing payout")
-        cash+=v[:,0]; hits+=v[:,1:]
-        diffs.append((prev[t+1]["v4"]["cash"]-v[:,0].mean())/1500)
-    n=len(rows); delta=[r[2]-r[3] for r in rows]
+        if not np.isfinite(v[:,1:]).all(): raise ValueError("invalid hit metrics")
+        hits+=v[:,1:]
+        baseline=prev[t+1]["v4"]["cash"]
+        if not np.isfinite(v[:,0]).all() or baseline is None:
+            missing.append(t+1)
+        else:
+            cash+=v[:,0]
+            diffs.append((baseline-v[:,0].mean())/1500)
+    n=len(rows); cash_n=len(diffs); delta=[r[2]-r[3] for r in rows]
     return {"version":"v7-statistical-validity","source_sha256":digest,"last_round":len(h),
             "null_tests":null_tests(h),"outer_rounds":n,"first_outer_round":rows[0][0]+1,
             "nested_log_loss":float(np.mean([r[2] for r in rows])),"uniform_log_loss":rows[0][3],
             "loss_delta_ci":ci(delta),"config_counts":{str(c):sum(r[1]==j for r in rows) for j,c in enumerate(configs)},
-            "random_series":1000,"random_roi_mean":float(cash.mean()/(1500*n)),
-            "random_roi_quantiles":np.quantile(cash/(1500*n),[.025,.5,.975]).tolist(),
-            "random_hit_rates":(hits.mean(axis=0)/n).tolist(),"v4_minus_random_roi":float(np.mean(diffs)),
-            "v4_minus_random_ci":ci(diffs),"prospective_verified_rounds":0,"production_promotion":False,
-            "limitations":"Historical exploratory tests; global Monte Carlo marginal statistic only; BH exploratory under dependence; nested probability model not a ticket selector; no prospective evidence."}
+            "random_series":1000,"cash_complete_rounds":cash_n,"cash_excluded_rounds":missing,
+            "random_roi_mean":float(cash.mean()/(1500*cash_n)) if cash_n else None,
+            "random_roi_quantiles":np.quantile(cash/(1500*cash_n),[.025,.5,.975]).tolist() if cash_n else None,
+            "random_hit_rates":(hits.mean(axis=0)/n).tolist(),"v4_minus_random_roi":float(np.mean(diffs)) if cash_n else None,
+            "v4_minus_random_ci":ci(diffs) if cash_n and not missing else None,"prospective_verified_rounds":0,"production_promotion":False,
+            "limitations":"Cash comparison uses only rounds with known payouts for every arm; selection bias possible; full-period cash CI withheld if any missing. Historical exploratory tests; global Monte Carlo marginal statistic only; BH exploratory under dependence; nested probability model not a ticket selector; no prospective evidence."}
 
 def main():
     p=argparse.ArgumentParser()
