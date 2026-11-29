@@ -22,6 +22,7 @@ from first_prize_research import checked_source, load_json, sha_object
 from production_roi_cash35_v2 import training_arrays_from_canonical_rows
 from research.roi_cash_robust_v3 import refine
 from research.roi_cash_cooccurrence_v4 import refine_cooccurrence
+from research.roi_cash_multiscale_v5 import refine_multiscale
 from loto7_evolving_agent import make_history, read_csv_flexible, walk_forward_evolve, final_score
 import loto7_v2_runner as v2
 from production_ticket_geometry35 import ranked_portfolio_from_scores
@@ -29,7 +30,7 @@ from production_roi_cash35_v2 import candidate_from_canonical_rows
 from combination_agent35_core import AgentConfig, candidate_from_history
 from balanced_uniform_portfolio import validate_portfolio
 
-VERSION = "roi-cash-combination-prospective-commitment-v2"
+VERSION = "roi-cash-combination-prospective-commitment-v3"
 FIRST_TARGET, LAST_TARGET = 706, 731
 CUTOFF = time(17)
 
@@ -52,7 +53,7 @@ def protocol(root):
             or p.get("last_target") != LAST_TARGET or p.get("fixed_rounds") != 26
             or p.get("champion") != "baseline-5fdb8dc2ad"
             or p.get("candidate_version") != "research-roi-cash-trained-ranked35-v2"
-            or p.get("arms") != ["cash_v2", "robust_v3", "cooccurrence_v4", "pairwise_v1", "matched_random32"]
+            or p.get("arms") != ["cash_v2","robust_v3","cooccurrence_v4","multiscale_v5","pairwise_v1","rank_order","matched_random32"]
             or p.get("tickets_per_arm") != 5 or p.get("cost_yen_per_arm") != 1500
             or p.get("cutoff_jst") != "17:00:00"
             or p.get("authority") != "research_only_no_purchase_no_promotion_no_production_change"
@@ -61,11 +62,11 @@ def protocol(root):
             or p.get("secondary_endpoint") != "paired_total_public_payout_yen_vs_mean_matched_random32"
             or p.get("robustness") != ["exclude_top_four_positive_paired_deltas","last_13_rounds"]
             or p.get("missing_round_policy") != "fixed_horizon_no_replacement_no_backfill_no_confirmatory_claim_if_incomplete"
-            or p.get("additional_exploratory_endpoints") != ["paired_v3_vs_v2","paired_v4_vs_v2"]
+            or p.get("additional_exploratory_endpoints") != ["paired_v3_vs_v2","paired_v4_vs_v2","paired_v5_vs_v4","paired_v4_vs_mean_matched_random32","paired_v5_vs_rank_order"]
             or p.get("independent_receipt_required") is not True):
         raise ValueError("prospective protocol changed")
     pins = p.get("algorithm_git_blob_sha1")
-    required = ["audit_ledger.py","balanced_uniform_portfolio.py","combination_agent35_core.py","first_prize_research.py","loto7_evolving_agent.py","loto7_v2_runner.py","production_disjoint35_policy.py","production_roi_cash35_v2.py","production_ticket_geometry35.py","requirements.txt","research/roi_cash_agent_v2.py","research/roi_cash_robust_v3.py","research/roi_cash_cooccurrence_v4.py"]
+    required = ["audit_ledger.py","balanced_uniform_portfolio.py","combination_agent35_core.py","first_prize_research.py","loto7_evolving_agent.py","loto7_v2_runner.py","production_disjoint35_policy.py","production_roi_cash35_v2.py","production_ticket_geometry35.py","requirements.txt","research/roi_cash_agent_v2.py","research/roi_cash_robust_v3.py","research/roi_cash_cooccurrence_v4.py","research/roi_cash_multiscale_v5.py","production_roi_cooccurrence35_v4.py"]
     if not isinstance(pins, dict) or set(pins) != set(required):
         raise ValueError("algorithm manifest incomplete")
     for name, digest in pins.items():
@@ -90,6 +91,8 @@ def commitments(history, canonical, ranking, p_hash, target, base_sha):
         raise ValueError("canonical history mismatch")
     robust,_ = refine(h,b,p,ranking)
     cooccurrence,_ = refine_cooccurrence(h,b,p,ranking,start=robust)
+    multiscale,_ = refine_multiscale(h,b,p,ranking,start=cooccurrence)
+    rank_order = [sorted(ranking[j:j+7]) for j in range(0,35,7)]
     matched = []
     for i in range(32):
         seed = int(hashlib.sha256(f"{p_hash}|{target}|{base_sha}|{i}".encode()).hexdigest(), 16)
@@ -100,6 +103,8 @@ def commitments(history, canonical, ranking, p_hash, target, base_sha):
             "pairwise_v1_sha256": hash_portfolios(old, ranking),
             "robust_v3_sha256": hash_portfolios(robust, ranking),
             "cooccurrence_v4_sha256": hash_portfolios(cooccurrence, ranking),
+            "multiscale_v5_sha256": hash_portfolios(multiscale, ranking),
+            "rank_order_sha256": hash_portfolios(rank_order, ranking),
             "matched_random32_sha256": matched,
             "ranking_sha256": sha_object(ranking)}
 
@@ -119,7 +124,7 @@ def validate_commitments(root, p, p_hash):
                 or record.get("independent_snapshot_audit_passed") is not False):
             raise ValueError("existing commitment or protocol changed")
         digests = record.get("digests")
-        if not isinstance(digests, dict) or set(digests) != {"cash_v2_sha256","pairwise_v1_sha256","robust_v3_sha256","cooccurrence_v4_sha256","matched_random32_sha256","ranking_sha256"}:
+        if not isinstance(digests, dict) or set(digests) != {"cash_v2_sha256","pairwise_v1_sha256","robust_v3_sha256","cooccurrence_v4_sha256","multiscale_v5_sha256","rank_order_sha256","matched_random32_sha256","ranking_sha256"}:
             raise ValueError("invalid commitment digests")
         matched = digests["matched_random32_sha256"]
         if not isinstance(matched, list) or len(matched) != 32:
@@ -131,6 +136,47 @@ def validate_commitments(root, p, p_hash):
         if created.tzinfo is None:
             raise ValueError("commitment timestamp lacks timezone")
         frozen_now(created, record["draw_date"])
+
+
+def reconstruct(root, p, canonical, target, base_sha):
+    """Recompute commitments from the exact preceding source snapshot."""
+    p_hash = sha_object(p)
+    out = root / "loto7_agent_output"
+    csv_path = root / "loto7.csv"
+    raw_champion = load_json(out / "model_champion.json")
+    champion = v2.load_champion(out / "model_champion.json")
+    if raw_champion.get("model_version") != p["champion"] or champion.version() != p["champion"]:
+        raise ValueError("registered Champion changed")
+    hist, _ = make_history(read_csv_flexible(csv_path))
+    if len(hist) != target - 1:
+        raise ValueError("history prefix mismatch")
+    bt = walk_forward_evolve(hist, min_train=100, eta=champion.eta, decay=champion.decay,
+                             expert_uniform_mix=champion.expert_uniform_mix)
+    q = final_score(hist, bt, uniform_mix=champion.final_uniform_mix)
+    _, ranking = ranked_portfolio_from_scores(q)
+    digests = commitments(hist, canonical, ranking, p_hash, target, base_sha)
+    return digests
+
+
+def verify_reconstruction(root, record):
+    """Compare source snapshot, protocol and every digest. NOT a timestamp proof."""
+    root = Path(root)
+    p = protocol(root)
+    canonical, _, digest = checked_source(root / "loto7.csv", root / "loto7_agent_output/source_validation.json")
+    target = len(canonical) + 1
+    if (record.get("version") != VERSION or record.get("protocol_sha256") != sha_object(p)
+            or record.get("target_round") != target or record.get("base_round") != target - 1
+            or not FIRST_TARGET <= target <= LAST_TARGET
+            or record.get("base_csv_sha256") != digest
+            or record.get("source_report_sha256") != hashlib.sha256((root / "loto7_agent_output/source_validation.json").read_bytes()).hexdigest()):
+        raise ValueError("reconstruction source or protocol mismatch")
+    runtime={"python":platform.python_version(),"numpy":package_version("numpy"),"pandas":package_version("pandas")}
+    if record.get("runtime") != runtime:
+        raise ValueError("reconstruction runtime differs")
+    if record.get("digests") != reconstruct(root,p,canonical,target,digest):
+        raise ValueError("reconstructed digest mismatch")
+    return {"status":"digests_reconstructed","target_round":target,
+            "independent_timestamp_verified":False,"prediction_skill_confirmed":False}
 
 
 def freeze(root, *, now=None, run_id=None, source_commit=None):
@@ -174,18 +220,7 @@ def freeze(root, *, now=None, run_id=None, source_commit=None):
         raise ValueError("GitHub run id required")
     if not isinstance(source_commit, str) or not re.fullmatch(r"[a-f0-9]{40}", source_commit):
         raise ValueError("source commit required")
-    raw_champion = load_json(out / "model_champion.json")
-    champion = v2.load_champion(out / "model_champion.json")
-    if raw_champion.get("model_version") != p["champion"] or champion.version() != p["champion"]:
-        raise ValueError("registered Champion changed")
-    hist, _ = make_history(read_csv_flexible(csv_path))
-    if len(hist) != target - 1:
-        raise ValueError("history prefix mismatch")
-    bt = walk_forward_evolve(hist, min_train=100, eta=champion.eta, decay=champion.decay,
-                             expert_uniform_mix=champion.expert_uniform_mix)
-    q = final_score(hist, bt, uniform_mix=champion.final_uniform_mix)
-    _, ranking = ranked_portfolio_from_scores(q)
-    digests = commitments(hist, canonical, ranking, p_hash, target, base_sha)
+    digests = reconstruct(root, p, canonical, target, base_sha)
     # Recheck real clock before publication; never accept a post-cutoff result
     # from an expensive computation. Explicit test clocks stay deterministic.
     if os.environ.get("GITHUB_ACTIONS") == "true":
@@ -211,8 +246,12 @@ def main():
     parser.add_argument("--repo-root", type=Path, default=Path("."))
     parser.add_argument("--verify-registration", action="store_true")
     parser.add_argument("--before-push", type=Path)
+    parser.add_argument("--verify-reconstruction", type=Path)
     args = parser.parse_args()
     root = args.repo_root
+    if args.verify_reconstruction:
+        print(json.dumps(verify_reconstruction(root, load_json(args.verify_reconstruction)),sort_keys=True))
+        return
     if args.before_push:
         record=load_json(args.before_push)
         p=protocol(root)

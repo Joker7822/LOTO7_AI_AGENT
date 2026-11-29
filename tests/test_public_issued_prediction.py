@@ -262,6 +262,19 @@ def test_issued_v2_705_is_public_and_wrong_policy_is_blocked(project):
         reader = csv.DictReader(f)
         fieldnames = list(reader.fieldnames)
         existing = list(reader)
+    if source.get("latest", {}).get("round", 0) >= 705:
+        # Round 705 is now real evidence: test the actual frozen rows rather
+        # than appending duplicate synthetic tickets or pretending ungraded.
+        if published.get("target_round") != "第705回":
+            pytest.skip("current publication is no longer round 705")
+        view,_=preview(project,source,published)
+        assert view["target_round"]==705
+        assert view["model"].endswith("+"+ROI_CASH_VERSION)
+        assert len(view["tickets"])==5
+        published["ticket_policy"]="production-disjoint35-layout-v1"
+        with pytest.raises(ValueError,match="wrong ticket policy"):
+            preview(project,source,published)
+        return
     # Add a valid synthetic, newly issued five-ticket group. No draw result
     # for #705 exists and nothing is written to the real Production ledger.
     model = "baseline-5fdb8dc2ad+" + ROI_CASH_VERSION
