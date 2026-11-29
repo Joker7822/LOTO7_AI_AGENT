@@ -10,7 +10,7 @@ def verify():
     for name,expected in manifest.items():
         data=(ROOT/name).read_bytes()
         if name=="verify_archive.py":continue  # verifier changed after initial manifest
-        assert hashlib.sha1(b"blob "+str(len(data)).encode()+b"\\0"+data).hexdigest()==expected,name
+        assert hashlib.sha1(b"blob "+str(len(data)).encode()+bytes([0])+data).hexdigest()==expected,name
     for row in ledger["records"]:
         obj=json.loads((ROOT/Path(row["path"]).name).read_text())
         for key in ("version","pr","head","run","job"):
