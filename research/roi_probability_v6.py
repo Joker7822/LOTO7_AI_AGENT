@@ -2,6 +2,7 @@
 import argparse
 import csv
 import json
+from math import comb
 from itertools import combinations
 from pathlib import Path
 import numpy as np
@@ -26,6 +27,43 @@ def weights(h):
     pair = (x.T@x+104*q)/(n+104)
     return single, pair
 
+TRIPLES = np.asarray(list(combinations(range(37),3)))
+TI,TJ,TK = TRIPLES.T
+LOCAL = np.asarray(list(combinations(range(7),3)))
+LI,LJ,LK = LOCAL.T
+NULL_TRIPLE = comb(7,3)/comb(37,3)
+NULL_SET = 1/comb(37,7)
+
+def triple_weights(h):
+    """Posterior mean inclusion for distinct triples under uniform pseudo-draws."""
+    x=np.asarray(h,dtype=float)
+    if x.ndim!=2 or x.shape[1]!=37 or not np.isin(x,[0,1]).all() or not np.all(x.sum(axis=1)==7):
+        raise ValueError("invalid draw history")
+    counts=(x[:,TI]*x[:,TJ]*x[:,TK]).sum(axis=0)
+    p=(counts+104*NULL_TRIPLE)/(len(x)+104)
+    out=np.zeros((37,37,37))
+    for i,j,k in ((TI,TJ,TK),(TI,TK,TJ),(TJ,TI,TK),(TJ,TK,TI),(TK,TI,TJ),(TK,TJ,TI)):
+        out[i,j,k]=p
+    return out
+
+def set_probability(tickets, triples):
+    """Zero-based sets: choose a weighted triple, then four uniform remaining labels.
+    Every set receives the sum over its 35 triples; exactly normalized over C(37,7).
+    """
+    g=np.asarray(tickets,dtype=int)
+    return triples[g[...,LI],g[...,LJ],g[...,LK]].sum(axis=-1)/(35*comb(34,4))
+
+def paired_ci(values, seed=186, reps=2000, block=13):
+    """Exploratory circular moving-block bootstrap of the mean."""
+    x=np.asarray(values,dtype=float)
+    if not len(x) or not np.isfinite(x).all():
+        return None
+    rng=np.random.default_rng(seed)
+    starts=rng.integers(0,len(x),size=(reps,(len(x)+block-1)//block))
+    idx=(starts[...,None]+np.arange(block))%len(x)
+    means=x[idx.reshape(reps,-1)[:,:len(x)]].mean(axis=1)
+    return [float(v) for v in np.quantile(means,[.025,.975])]
+
 def select(history, start):
     h = np.asarray(history)
     if h.ndim != 2 or h.shape[1] != 37 or len(h)<208:
@@ -37,13 +75,9 @@ def select(history, start):
     rows = np.arange(1,len(layouts))[:,None]
     layouts[rows,PAIRS] = a[PAIRS[:,::-1]]
     g = layouts.reshape(-1,5,7)
-    i,j = np.asarray(list(combinations(range(7),2))).T
     scores=[]
     for w in WINDOWS:
-        s,p = weights(h[-w:])
-        # Pair association beyond marginal inclusion, corrected for finite population.
-        lift = np.log(p/(s[:,None]*s[None,:])/( (7/37*6/36)/(7/37)**2 ))
-        scores.append(lift[g[:,:,i],g[:,:,j]].sum(axis=(1,2)))
+        scores.append(set_probability(g,triple_weights(h[-w:])).sum(axis=1)/NULL_SET)
     gains=np.stack(scores)-np.asarray(scores)[:,0,None]
     merit=gains.min(axis=0)
     idx=int(np.argmax(merit))
@@ -84,7 +118,15 @@ def run(csv_path, source, base_dir):
         if grade(start,actual,bonus,clean.iloc[t])!=previous[i]["v4"]:
             raise ValueError("v4 mismatch")
         records.append({**previous[i],"v6":grade(candidate,actual,bonus,clean.iloc[t]),"v6_changed":bool(changed)})
-        calibration.append({str(w):float(np.mean((weights(h[t-w:t])[0]-h[t])**2)) for w in WINDOWS})
+        cal={}
+        for w in WINDOWS:
+            prefix=h[t-w:t]
+            triple=triple_weights(prefix)
+            truth=h[t,TI]*h[t,TJ]*h[t,TK]
+            cal[str(w)]={"marginal_brier":float(np.mean((weights(prefix)[0]-h[t])**2)),
+                         "triple_brier":float(np.mean((triple[TI,TJ,TK]-truth)**2)),
+                         "set_log_loss":float(-np.log(set_probability(np.asarray(actual)-1,triple)))}
+        calibration.append(cal)
     arms=("v6","v5","v4","v3","v2","rank","matched32")
     def summary(rows):
         n=len(rows)
@@ -94,14 +136,19 @@ def run(csv_path, source, base_dir):
             cash=[r[k]["cash"] for r in rows]
             result[k]={"roi":sum(cash)/(1500*n) if all(x is not None for x in cash) else None,
                        **{m:sum(r[k][m] for r in rows)/n for m in ("three_plus","four_plus","max_hits")}}
-        return {"rounds":n,"arms":result,"changed_rounds":sum(r["v6_changed"] for r in rows),
+        intervals={}
+        for k in arms[1:]:
+            intervals[k]={m:paired_ci([r["v6"][m]-r[k][m] for r in rows]) for m in ("three_plus","four_plus")}
+            intervals[k]["roi"]=paired_ci([(r["v6"]["cash"]-r[k]["cash"])/1500 for r in rows]) if all(r["v6"]["cash"] is not None and r[k]["cash"] is not None for r in rows) else None
+        return {"rounds":n,"arms":result,"paired_95_ci":intervals,"changed_rounds":sum(r["v6_changed"] for r in rows),
                 "v6_five_plus":sum(r["v6"]["max_hits"]>=5 for r in rows)/n}
     return {"version":VERSION,"source_sha256":digest,"last_round":len(h),
             "periods":{"all":summary(records),"last120":summary(records[-120:]),"last60":summary(records[-60:])},
-            "marginal_brier":{str(w):float(np.mean([r[str(w)] for r in calibration])) for w in WINDOWS},
+            "calibration":{str(w):{m:float(np.mean([r[str(w)][m] for r in calibration])) for m in ("marginal_brier","triple_brier","set_log_loss")} for w in WINDOWS},
+            "uniform_triple_brier":NULL_TRIPLE*(1-NULL_TRIPLE),"uniform_set_log_loss":float(-np.log(NULL_SET)),
             "uniform_brier":(7/37)*(30/37),"records":records,
             "production_promotion":False,"prospective_verified_rounds":0,
-            "limitations":"Exploratory pair-score proxy, not normalized seven-number probability or independent evidence."}
+            "limitations":"Normalized triple-mixture model; reused historical outcomes, exploratory pointwise block-bootstrap intervals, not independent evidence."}
 
 def main():
     ap=argparse.ArgumentParser()
