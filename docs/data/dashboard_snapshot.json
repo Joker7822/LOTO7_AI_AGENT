@@ -1,13 +1,13 @@
 {
   "version": "loto7-ops-snapshot-v1",
-  "generated_at_jst": "2026-11-29T09:40:11+09:00",
-  "source_commit": "d44e8dc00ed35d267495bb30d1c1e66f624cb0ca",
-  "state_hashes_sha256": "6b8bd6443323b018847692c4a51e490daa3c602e1ddcf2fd5ecc917a219229c4",
+  "generated_at_jst": "2026-11-29T11:40:48+09:00",
+  "source_commit": "b9896fc6cd849d56b40643e0c28b43d8909e774d",
+  "state_hashes_sha256": "8ae811a7b3efc5795e8d6320e18c8e58c656f9b348699c35caca4d6e886fde01",
   "sources": {
     "source": {
       "status": "ok",
       "verification": "verified_two_result_sources",
-      "checked_at_jst": "2026-11-29T08:26:15+09:00",
+      "checked_at_jst": "2026-11-29T09:34:16+09:00",
       "latest": {
         "round": 705,
         "date": "2026-11-27",
@@ -34,7 +34,7 @@
     },
     "council": {
       "overall": "watch",
-      "checked_at_jst": "2026-11-28T21:30:03+09:00",
+      "checked_at_jst": "2026-11-29T10:34:00+09:00",
       "roles": {
         "data_steward": {
           "status": "watch",
@@ -82,7 +82,7 @@
             {
               "code": "DIAGNOSTIC_RESEARCH_ISOLATION",
               "level": "ok",
-              "evidence": "history reused; mode=VALIDATION_ONLY; trials=706/800"
+              "evidence": "history reused; mode=WAIT_FOR_NEW_DATA; trials=706/800"
             }
           ]
         },
@@ -191,7 +191,7 @@
       "synthetic_null_p_log_edge": 0.7846153846153846
     },
     "budget": {
-      "mode": "VALIDATION_ONLY",
+      "mode": "WAIT_FOR_NEW_DATA",
       "signal_trials_this_data": 706,
       "max_signal_trials_per_data": 800
     }
@@ -200,12 +200,12 @@
     {
       "file": "continuous_loto7_v4.yml",
       "label": "継続研究",
-      "health": "running",
-      "status": "in_progress",
-      "conclusion": null,
+      "health": "ok",
+      "status": "completed",
+      "conclusion": "success",
       "run_id": 46201426836,
       "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/46201426836",
-      "updated_at": "2026-11-28T23:24:12Z",
+      "updated_at": "2026-11-29T01:30:23Z",
       "recent_failure_count": 1
     },
     {
@@ -225,9 +225,9 @@
       "health": "ok",
       "status": "completed",
       "conclusion": "success",
-      "run_id": 46204189681,
-      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/46204189681",
-      "updated_at": "2026-11-29T00:02:24Z",
+      "run_id": 46214207957,
+      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/46214207957",
+      "updated_at": "2026-11-29T02:09:24Z",
       "recent_failure_count": 0
     },
     {
@@ -255,12 +255,12 @@
     {
       "file": "agent_role_council.yml",
       "label": "役割監査",
-      "health": "warning",
+      "health": "ok",
       "status": "completed",
-      "conclusion": "skipped",
-      "run_id": 46199055626,
-      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/46199055626",
-      "updated_at": "2026-11-28T22:55:40Z",
+      "conclusion": "success",
+      "run_id": 46211490000,
+      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/46211490000",
+      "updated_at": "2026-11-29T01:34:05Z",
       "recent_failure_count": 0
     },
     {
@@ -747,12 +747,12 @@
     "activity_stale_vs_verified_round": false,
     "activity_latest_round": 705,
     "verified_latest_round": 705,
-    "sequence": 94,
-    "last_activity_jst": "2026-11-29T09:02:19+09:00",
-    "current_phase": "generalization",
-    "current_activity": "科学的事前凍結欠損のため監査のみ：過去モデル比較・多重比較を点検",
+    "sequence": 95,
+    "last_activity_jst": "2026-11-29T11:09:19+09:00",
+    "current_phase": "calibration",
+    "current_activity": "科学的事前凍結欠損のため監査のみ：未来の校正と逐次e値を点検",
     "online_search_status": "not_scheduled",
-    "research_mode": "VALIDATION_ONLY",
+    "research_mode": "WAIT_FOR_NEW_DATA",
     "two_source_verified": true,
     "new_papers_count": 0,
     "papers": [
@@ -808,9 +808,9 @@
     "promotion_authorized": false,
     "review_notes": [
       "第701回の初回事前凍結欠損。登録済み将来検証・e値・モデル選定は停止。文献と入力資料の監査のみ。",
-      "探索予算ガードがVALIDATION_ONLY。既存データの無制限再探索は禁止。",
+      "探索予算ガードがWAIT_FOR_NEW_DATA。既存データの無制限再探索は禁止。",
       "真正Future-OOSの実測がまだ不足。改善を断定しない。",
-      "過去の4/5モデル比較は探索済み。独立した未来結果なしに選別・昇格しない。"
+      "第701回事前凍結欠損：登録済みe値は更新せず、情報監査のみ継続。"
     ]
   },
   "research_application": {
@@ -997,13 +997,13 @@
   "limitations": "Read-only point-in-time repository state; API run statuses sampled separately. Historical charts never constitute prospective proof. No Production promotion.",
   "operations_plan": {
     "version": "agent-operations-command-center-v1",
-    "source_commit": "d44e8dc00ed35d267495bb30d1c1e66f624cb0ca",
-    "snapshot_generated_at_jst": "2026-11-29T09:40:11+09:00",
-    "computed_at_jst": "2026-11-29T00:40:11+00:00",
+    "source_commit": "b9896fc6cd849d56b40643e0c28b43d8909e774d",
+    "snapshot_generated_at_jst": "2026-11-29T11:40:48+09:00",
+    "computed_at_jst": "2026-11-29T02:40:48+00:00",
     "overall": "watch",
     "counts": {
       "block": 0,
-      "watch": 2,
+      "watch": 1,
       "info": 1
     },
     "checkpoints": {
@@ -1033,19 +1033,6 @@
         "requires_existing_workflow_or_human_review": true,
         "autonomous_mutation_allowed": false,
         "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/blob/main/loto7_agent_output/agent_role_council_report.md"
-      },
-      {
-        "id": "4fcf500508cd291b",
-        "priority": "watch",
-        "code": "WORKFLOW_WARNING:agent_role_council.yml",
-        "owner": "監査エージェント",
-        "title": "役割監査：スキップ・キャンセルなどを確認",
-        "detail": "最新の実行が正常終了として記録されていません。",
-        "evidence": "46199055626",
-        "recommended_action": "監査結果と入力データの整合性を確認してください。",
-        "requires_existing_workflow_or_human_review": true,
-        "autonomous_mutation_allowed": false,
-        "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/46199055626"
       },
       {
         "id": "615a36ffa6f66937",
