@@ -18,6 +18,19 @@ on:
       - "research/roi_cash_multiscale_v5.py"
       - "research/roi_cash_multiscale_v5_replay.py"
       - "tests/test_roi_cash_multiscale_v5.py"
+      - "research/roi_probability_v6.py"
+      - "tests/test_roi_probability_v6.py"
+      - "research/roi_statistical_v7.py"
+      - "tests/test_roi_statistical_v7.py"
+      - "research/roi_integrity_v8.py"
+      - "tests/test_roi_integrity_v8.py"
+      - "research/roi_power_v9.py"
+      - "tests/test_roi_power_v9.py"
+      - "research/roi_evidence_v10.py"
+      - "tests/test_roi_evidence_v10.py"
+      - "research/roi_final_audit_v11.py"
+      - "tests/test_roi_final_audit_v11.py"
+      - "research/archive/**"
       - ".github/workflows/research_roi_cash_v2.yml"
   workflow_dispatch:
 
@@ -27,7 +40,7 @@ permissions:
 jobs:
   full-history-roi-candidate:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -144,6 +157,57 @@ jobs:
           set -euo pipefail
           python -m pytest -q tests/test_roi_cash_multiscale_v5.py
           python -m research.roi_cash_multiscale_v5_replay --base-dir "${RUNNER_TEMP}/cash_roi_v2" | tee -a "${GITHUB_STEP_SUMMARY}"
+
+      - name: Validate and replay research probability v6
+        env:
+          PYTHONPATH: .
+        run: |
+          set -euo pipefail
+          python -m pytest -q tests/test_roi_probability_v6.py
+          python -m research.roi_probability_v6 --base-dir "${RUNNER_TEMP}/cash_roi_v2" | tee -a "${GITHUB_STEP_SUMMARY}"
+
+      - name: Validate statistical v7 research
+        env:
+          PYTHONPATH: .
+        run: |
+          set -euo pipefail
+          python -m pytest -q tests/test_roi_statistical_v7.py
+          python -m research.roi_statistical_v7 --base-dir "${RUNNER_TEMP}/cash_roi_v2" | tee -a "${GITHUB_STEP_SUMMARY}"
+
+      - name: Audit v8 payout integrity and exact fair-draw null
+        env:
+          PYTHONPATH: .
+        run: |
+          set -euo pipefail
+          python -m pytest -q tests/test_roi_integrity_v8.py
+          python -m research.roi_integrity_v8 --base-dir "${RUNNER_TEMP}/cash_roi_v2" | tee -a "${GITHUB_STEP_SUMMARY}"
+
+      - name: Research v9 power and draw-level conditional randomization
+        env:
+          PYTHONPATH: .
+        run: |
+          set -euo pipefail
+          python -m pytest -q tests/test_roi_power_v9.py
+          python -m research.roi_power_v9 --base-dir "${RUNNER_TEMP}/cash_roi_v2" | tee -a "${GITHUB_STEP_SUMMARY}"
+
+      - name: Research v10 evidence and stopping design
+        env:
+          PYTHONPATH: .
+        run: |
+          set -euo pipefail
+          python -m pytest -q tests/test_roi_evidence_v10.py
+          python -m research.roi_evidence_v10 --base-dir "${RUNNER_TEMP}/cash_roi_v2" | tee -a "${GITHUB_STEP_SUMMARY}"
+
+      - name: Research v11 final audit
+        env:
+          PYTHONPATH: .
+        run: |
+          set -euo pipefail
+          python -m pytest -q tests/test_roi_final_audit_v11.py
+          python -m research.roi_final_audit_v11 --base-dir "${RUNNER_TEMP}/cash_roi_v2" | tee -a "${GITHUB_STEP_SUMMARY}"
+
+      - name: Verify v12 archive
+        run: python research/archive/verify_archive.py
 
       - name: Save all per-round public payout comparisons
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
