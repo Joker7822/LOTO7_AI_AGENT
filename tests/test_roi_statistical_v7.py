@@ -24,3 +24,9 @@ def test_null():
     r=null_tests(history(),reps=9)
     assert [x["tests"] for x in r["families"]]==[37,666,7770]
     assert .1<=r["global_mc_p"]<=1
+
+
+def test_exact_binomial():
+    from research.roi_statistical_v7 import binomial_pvalues
+    assert np.allclose(binomial_pvalues(4,.5),[.125,.625,1,.625,.125])
+    assert np.allclose(binomial_pvalues(2,.2),[1,.36,.04])
