@@ -2,9 +2,8 @@
 import argparse, csv, json
 from pathlib import Path
 from itertools import combinations
-from math import comb
+from math import comb, lgamma, log, log1p
 import numpy as np
-from scipy.stats import binomtest
 from first_prize_research import checked_source
 from loto7_evolving_agent import make_history, read_csv_flexible
 from research.roi_cash_agent_v2_replay import _source_tables
@@ -17,6 +16,14 @@ def adjust(p):
     b[order]=np.minimum(1,np.minimum.accumulate((s*n/np.arange(1,n+1))[::-1])[::-1])
     return h,b
 
+def binomial_pvalues(n, q):
+    """Two-sided probability-ordered exact binomial tests, in log space."""
+    x=np.arange(n+1)
+    lp=np.array([lgamma(n+1)-lgamma(int(k)+1)-lgamma(n-int(k)+1) for k in x])
+    lp+=x*log(q)+(n-x)*log1p(-q)
+    pmf=np.exp(lp-np.max(lp)); pmf/=pmf.sum()
+    return np.array([min(1.,float(pmf[lp<=v+1e-7].sum())) for v in lp])
+
 def null_tests(h, reps=10000):
     rng=np.random.default_rng(187)
     ps=[]; stats=[]
@@ -24,7 +31,7 @@ def null_tests(h, reps=10000):
         ix=np.asarray(list(combinations(range(37),k)))
         counts=np.prod(h[:,ix],axis=-1).sum(axis=0)
         q=comb(7,k)/comb(37,k)
-        p=[binomtest(int(c),len(h),q).pvalue for c in counts]
+        p=binomial_pvalues(len(h),q)[counts.astype(int)].tolist()
         ps.extend(p)
         stats.append({"order":k,"tests":len(p),"min_raw_p":min(p)})
     holm,bh=adjust(ps)
