@@ -4,6 +4,8 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import os
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -142,8 +144,12 @@ def test_real_research_inputs_have_provenance_chain():
         state_path = ROOT / "loto7_agent_output" / intel.discovery.STATE
         state = intel.read(state_path)
         assert state["observation_only"] is True
-        assert pub["discovery_state_sha256"] == hashlib.sha256(state_path.read_bytes()).hexdigest()
-        assert pub["discovery_tip_sha256"] == state["last_record_sha256"]
+        if pub["discovery_tip_sha256"] == state["last_record_sha256"]:
+            assert pub["discovery_state_sha256"] == hashlib.sha256(state_path.read_bytes()).hexdigest()
+        else:
+            historic = intel._committed_state(ROOT, pub["discovery_state_sha256"])
+            assert historic["last_record_sha256"] == pub["discovery_tip_sha256"]
+            assert historic["latest_resolved_round"] == pub["latest_round"]
         assert set(statuses) == {p["doi"] for p in papers}
     else:
         assert pub["discovery_tip_sha256"] == reviewed["discovery_chain_tip"]
@@ -341,3 +347,91 @@ def test_verifier_cannot_claim_unanchored_newer_catalog(monkeypatch):
     monkeypatch.setattr(intel, "read", fake)
     with pytest.raises(ValueError, match="does not trace"):
         intel.frozen_inputs(ROOT)
+
+
+# Actual Nov 30 incidents: review=41, DOI verification=101, current=102/103.
+# Build a standalone temporary Git repository containing the exact historical
+# state bytes. No network access, live production writes or future OOS changes.
+@pytest.fixture(params=[
+    "a0eeb689ab171e546b69f0af90c71cfe10c5c5d0",
+    "2bba623c4aca9eb7dfbc7f72e98135e62fd912c7",
+])
+def intermediate_incident(tmp_path, request):
+    def git(root, *args):
+        return subprocess.check_output(["git", "-C", str(root), *args])
+    history_root = Path(os.environ.get("LOTO7_REGRESSION_HISTORY_ROOT", str(ROOT)))
+    out = tmp_path / "loto7_agent_output"
+    out.mkdir()
+    state_path = out / intel.discovery.STATE
+    rel = state_path.relative_to(tmp_path).as_posix()
+    state_path.write_bytes(git(
+        history_root, "show", "715bef077cce0f8a7087809744b059eee3ebd451:" + rel
+    ))
+    git(tmp_path, "init", "-q")
+    git(tmp_path, "add", rel)
+    git(tmp_path, "-c", "user.name=Regression", "-c",
+        "user.email=regression@example.invalid", "-c", "commit.gpgsign=false",
+        "commit", "-qm", "Historical DOI source")
+    names = [intel.discovery.STATE, intel.discovery.LEDGER, intel.review.REVIEW_FILE,
+             intel.review.DESIGN_FILE, intel.verification.EVIDENCE,
+             intel.gate.STATUS_FILE, intel.discovery.FILES["budget"]]
+    for name in names:
+        target = out / name
+        target.write_bytes(git(
+            history_root, "show", request.param + ":" + target.relative_to(tmp_path).as_posix()
+        ))
+    git(tmp_path, "add", ".")
+    git(tmp_path, "-c", "user.name=Regression", "-c",
+        "user.email=regression@example.invalid", "-c", "commit.gpgsign=false",
+        "commit", "-qm", "Incident snapshot")
+    return tmp_path
+
+
+def test_intermediate_incident_reconciles_actual_historical_bytes(intermediate_incident):
+    root = intermediate_incident
+    out = root / "loto7_agent_output"
+    before = {p.name: p.read_bytes() for p in out.iterdir()}
+    papers, reviewed, plans, verified, readiness, guard, statuses = intel.frozen_inputs(root)
+    assert len(papers) == len(statuses) == 24
+    assert len(verified["verifications"]) == 28
+    assert verified["latest_round"] == 705
+    assert reviewed["last_resolved_round"] == readiness["latest_round"] == 700
+    assert verified["discovery_tip_sha256"] != reviewed["discovery_chain_tip"]
+    state = intel.read(out / intel.discovery.STATE)
+    assert state["sequence"] in (102, 103)
+    assert verified["discovery_tip_sha256"] != state["last_record_sha256"]
+    assert not guard["search_enabled"]
+    assert all(not p["production_promotion_authorized"] for p in plans["proposals"])
+    assert {p.name: p.read_bytes() for p in out.iterdir()} == before
+
+
+@pytest.mark.parametrize("field,value", [
+    ("discovery_state_sha256", "0" * 64),
+    ("discovery_tip_sha256", "f" * 64),
+    ("latest_round", 706),
+    ("research_mode", "SEARCH"),
+    ("discovery_tip_sha256", "7fb86a08242284d686d4c2e406d6e7c9aa52f3cd9ec8717e05fd5a5ed160efdd"),
+])
+def test_intermediate_incident_rejects_forged_provenance(intermediate_incident, field, value):
+    path = intermediate_incident / "loto7_agent_output" / intel.verification.EVIDENCE
+    doc = intel.read(path)
+    doc[field] = value
+    path.write_text(json.dumps(doc))
+    with pytest.raises(ValueError, match="does not trace"):
+        intel.frozen_inputs(intermediate_incident)
+
+
+def test_intermediate_incident_rejects_forged_doi(intermediate_incident):
+    path = intermediate_incident / "loto7_agent_output" / intel.verification.EVIDENCE
+    doc = intel.read(path)
+    doc["verifications"][0]["doi"] = "10.9999/forged"
+    path.write_text(json.dumps(doc))
+    with pytest.raises(ValueError, match="forged or unknown"):
+        intel.frozen_inputs(intermediate_incident)
+
+
+def test_intermediate_incident_missing_git_history_fails_closed(intermediate_incident):
+    import shutil
+    shutil.rmtree(intermediate_incident / ".git")
+    with pytest.raises(ValueError, match="does not trace"):
+        intel.frozen_inputs(intermediate_incident)

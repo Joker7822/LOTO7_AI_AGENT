@@ -14,6 +14,7 @@ import hashlib
 import io
 import json
 import math
+import subprocess
 from collections import Counter
 from pathlib import Path
 
@@ -126,6 +127,87 @@ def _chain_anchored_frozen_papers(
     return historic, True
 
 
+def _committed_state(root: Path, expected_sha: str) -> dict:
+    """Resolve exact state bytes from reachable Git history, never remote input.
+
+    Full checkout history is required for intermediate generations. Missing
+    objects or an unknown digest fail closed; no fetch or protected writes.
+    """
+    error = "online verification/readiness does not trace to source audit"
+    if (not isinstance(expected_sha, str) or len(expected_sha) != 64
+            or any(c not in "0123456789abcdef" for c in expected_sha)):
+        raise ValueError(error)
+    path = f"loto7_agent_output/{discovery.STATE}"
+
+    def git(*args: str) -> bytes:
+        return subprocess.check_output(
+            ["git", "-C", str(root), *args], stderr=subprocess.PIPE, timeout=30,
+        )
+
+    try:
+        if git("rev-parse", "--is-shallow-repository").strip() != b"false":
+            raise ValueError(error + ": full Git history required")
+        commits = git("log", "--format=%H", "--full-history", "HEAD", "--", path)
+        for commit in commits.decode("ascii").splitlines():
+            # Commit IDs are obtained from Git, not from an untrusted JSON field.
+            if not commit or any(c not in "0123456789abcdef" for c in commit):
+                raise ValueError(error)
+            try:
+                content = git("show", f"{commit}:{path}")
+            except subprocess.CalledProcessError:
+                # A deletion commit has no blob at this path.
+                continue
+            if sha(content) == expected_sha:
+                snapshot = json.loads(content)
+                if not isinstance(snapshot, dict):
+                    raise ValueError(error)
+                return snapshot
+    except (OSError, subprocess.SubprocessError, UnicodeError, json.JSONDecodeError) as exc:
+        raise ValueError(error + ": historical state unavailable") from exc
+    raise ValueError(error + ": historical state digest not found")
+
+
+def _intermediate_bibliography_papers(
+    root: Path, chain: list[dict], frozen_tip: str,
+    verified: dict, frozen_papers: list[dict],
+) -> list[dict]:
+    """Prove intermediate verifier provenance against committed bytes and prefix."""
+    error = "online verification/readiness does not trace to source audit"
+    anchor_tip = verified.get("discovery_tip_sha256")
+    frozen_indices = [i for i, row in enumerate(chain)
+                      if row["record_sha256"] == frozen_tip]
+    indices = [i for i, row in enumerate(chain)
+               if row["record_sha256"] == anchor_tip]
+    if (len(frozen_indices) != 1 or len(indices) != 1
+            or not frozen_indices[0] < indices[0] < len(chain) - 1):
+        raise ValueError(error)
+    i = indices[0]
+    prefix = chain[:i + 1]
+    anchor = prefix[-1]
+    snapshot = _committed_state(root, verified.get("discovery_state_sha256"))
+    if (snapshot.get("sequence") != i + 1
+            or snapshot.get("last_record_sha256") != anchor_tip
+            or snapshot.get("latest_resolved_round") != verified.get("latest_round")
+            or type(snapshot.get("latest_resolved_round")) is not int
+            or snapshot["latest_resolved_round"] < 1
+            or snapshot.get("research_mode") != verified.get("research_mode")
+            or anchor.get("research_mode") != snapshot.get("research_mode")
+            or snapshot.get("observation_only") is not True
+            or snapshot.get("registered_science_status") != "BLOCKED_MISSING_PREFROZEN_701"
+            or anchor.get("observation_only") is not True
+            or anchor.get("registered_science_status") != "BLOCKED_MISSING_PREFROZEN_701"
+            or any(row.get("read_only") is not True
+                   or row.get("source_data_modified") is not False
+                   or row.get("automatic_model_selection") is not False
+                   for row in chain[frozen_indices[0] + 1:])):
+        raise ValueError(error)
+    catalog = review.checked_papers(snapshot, prefix)
+    by_doi = {p["doi"]: p for p in catalog}
+    if len(catalog) > MAX_PAPERS or any(by_doi.get(p["doi"]) != p for p in frozen_papers):
+        raise ValueError(error + ": historical catalog omits frozen proposals")
+    return catalog
+
+
 def frozen_inputs(root: Path) -> tuple[list[dict], dict, dict, dict, dict, dict, dict]:
     out = root / "loto7_agent_output"
     state_path = out / discovery.STATE
@@ -199,14 +281,23 @@ def frozen_inputs(root: Path) -> tuple[list[dict], dict, dict, dict, dict, dict,
         and verified.get("discovery_tip_sha256") == chain[-1]["record_sha256"]
         and verified.get("latest_round") == state.get("latest_resolved_round")
     )
-    if (not (aligned or live_bibliography)
-            or verified.get("version") != verification.VERSION
+    if (verified.get("version") != verification.VERSION
             or verified.get("research_mode") != state["research_mode"]
             or readiness.get("input_draw_sha256") != plans["draw_history_sha256"]
             or readiness.get("latest_round") != plans["last_resolved_round"]
             or readiness.get("research_mode") != state["research_mode"]):
         raise ValueError("online verification/readiness does not trace to source audit")
-    catalog = {p["doi"]: p for p in (current_papers if live_bibliography else papers)}
+    if aligned:
+        bibliography_papers = papers
+    elif live_bibliography:
+        bibliography_papers = current_papers
+    elif historical_snapshot:
+        bibliography_papers = _intermediate_bibliography_papers(
+            root, chain, tip, verified, papers
+        )
+    else:
+        raise ValueError("online verification/readiness does not trace to source audit")
+    catalog = {p["doi"]: p for p in bibliography_papers}
     if (not isinstance(verified.get("verifications"), list)
             or len(verified["verifications"]) != len(catalog)):
         raise ValueError("incomplete cross-provider identity reconciliation")

@@ -8,6 +8,7 @@ on:
       - "tests/test_continuous_learning_agent.py"
       - "CONTINUOUS_LEARNING_AGENT.md"
       - "scripts/ci_verify_frozen_regressions.sh"
+      - "scripts/verify_continuous_learning_transition.py"
   push:
     branches: [main]
     paths:
@@ -16,6 +17,7 @@ on:
       - "tests/test_continuous_learning_agent.py"
       - "CONTINUOUS_LEARNING_AGENT.md"
       - "scripts/ci_verify_frozen_regressions.sh"
+      - "scripts/verify_continuous_learning_transition.py"
       - "loto7.csv"
       - "loto7_agent_output/source_validation.json"
   schedule:
@@ -73,6 +75,7 @@ jobs:
         run: |
           set -euo pipefail
           sandbox="$(mktemp -d)"
+          trap 'rm -rf "$sandbox"' EXIT
           mkdir -p "$sandbox/loto7_agent_output"
           cp -- loto7.csv "$sandbox/loto7.csv"
           for file in continuous_learning_agent.py predictive_expert_agent.py joint_set_v2_model.py joint_set_v2_signal_oos_guard.py joint_set_v2_signal_oos.py; do
@@ -84,24 +87,10 @@ jobs:
               cp -- "$file" "$sandbox/loto7_agent_output/"
             fi
           done
-          python continuous_learning_agent.py \
+          python -m scripts.verify_continuous_learning_transition \
             --repo-root "$sandbox" \
             --out-dir "$sandbox/loto7_agent_output" \
             --source-report "$sandbox/loto7_agent_output/source_validation.json"
-          python - "$sandbox" <<'PY'
-          import json
-          import pathlib
-          import sys
-          root = pathlib.Path(sys.argv[1]) / "loto7_agent_output"
-          state = json.loads((root / "continuous_learning_agent_state.json").read_text())
-          source = json.loads((root / "source_validation.json").read_text())
-          if source["verification"] == "verified_two_result_sources" and source["latest"]["round"] == 700:
-              assert state["current_target_round"] == 701
-              assert (root / "continuous_learning_agent_freeze_history.jsonl").is_file()
-          else:
-              assert state["trusted_draws"] == 0
-          print("Prospective dry-run target:", state["current_target_round"])
-          PY
           git diff --exit-code -- loto7.csv loto7_agent_output/
 
       - name: Safely update independent prospective research ledger on main

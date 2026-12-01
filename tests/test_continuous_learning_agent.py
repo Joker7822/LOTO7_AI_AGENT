@@ -202,3 +202,54 @@ def test_no_registration_after_first_target_already_observed(sandbox):
     append_round(sandbox, 701)
     with pytest.raises(ValueError, match="too late to register"):
         execute(sandbox)
+
+
+def test_ci_transition_validator_handles_initial_and_later_verified_rounds(sandbox):
+    from scripts.verify_continuous_learning_transition import verify_transition
+
+    def check(verified=True):
+        source = write_result_report(sandbox, verified=verified)
+        return verify_transition(sandbox, sandbox / "out", source, now=NOW)
+
+    assert check()["current_prefrozen_target"] is None
+    append_round(sandbox, 700)
+    assert check(False)["trusted_draws"] == 0
+    assert check()["current_prefrozen_target"] == 701
+    append_round(sandbox, 701)
+    assert check(False)["current_prefrozen_target"] == 701
+    assert check(False)["trusted_draws"] == 0
+    first = check()
+    assert first["trusted_draws"] == 1
+    assert first["current_prefrozen_target"] == 702
+    append_round(sandbox, 702)
+    pending = check(False)
+    assert pending["trusted_draws"] == 1
+    assert pending["current_prefrozen_target"] == 702
+    second = check()
+    assert second["trusted_draws"] == 2
+    assert second["current_prefrozen_target"] == 703
+    assert check() == second
+
+
+def test_ci_transition_validator_rejects_missing_prefreeze(sandbox):
+    from scripts.verify_continuous_learning_transition import verify_transition
+
+    execute(sandbox)
+    append_round(sandbox, 700)
+    append_round(sandbox, 701)
+    with pytest.raises(ValueError, match="missing first pre-draw freeze"):
+        verify_transition(sandbox, sandbox / "out",
+                          write_result_report(sandbox, verified=True), now=NOW)
+
+
+def test_ci_transition_validator_rejects_promotion_claim(sandbox, monkeypatch):
+    from scripts.verify_continuous_learning_transition import verify_transition
+
+    original = loop.run
+    def forged(*args, **kwargs):
+        report = original(*args, **kwargs)
+        return dict(report, production_promotion_eligible=True)
+    monkeypatch.setattr(loop, "run", forged)
+    with pytest.raises(ValueError, match="research-only authority"):
+        verify_transition(sandbox, sandbox / "out",
+                          write_result_report(sandbox, verified=True), now=NOW)
