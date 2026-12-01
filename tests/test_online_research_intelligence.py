@@ -4,6 +4,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import os
 import subprocess
 from pathlib import Path
 
@@ -358,12 +359,13 @@ def test_verifier_cannot_claim_unanchored_newer_catalog(monkeypatch):
 def intermediate_incident(tmp_path, request):
     def git(root, *args):
         return subprocess.check_output(["git", "-C", str(root), *args])
+    history_root = Path(os.environ.get("LOTO7_REGRESSION_HISTORY_ROOT", str(ROOT)))
     out = tmp_path / "loto7_agent_output"
     out.mkdir()
     state_path = out / intel.discovery.STATE
     rel = state_path.relative_to(tmp_path).as_posix()
     state_path.write_bytes(git(
-        ROOT, "show", "715bef077cce0f8a7087809744b059eee3ebd451:" + rel
+        history_root, "show", "715bef077cce0f8a7087809744b059eee3ebd451:" + rel
     ))
     git(tmp_path, "init", "-q")
     git(tmp_path, "add", rel)
@@ -376,7 +378,7 @@ def intermediate_incident(tmp_path, request):
     for name in names:
         target = out / name
         target.write_bytes(git(
-            ROOT, "show", request.param + ":" + target.relative_to(tmp_path).as_posix()
+            history_root, "show", request.param + ":" + target.relative_to(tmp_path).as_posix()
         ))
     git(tmp_path, "add", ".")
     git(tmp_path, "-c", "user.name=Regression", "-c",

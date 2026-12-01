@@ -34,5 +34,7 @@ print("Running current source-code tests against pinned 699 evidence fixture")
 PY
 (
   cd "$WORK"
-  python -m pytest -q "$@"
+  # Incident regression tests read exact source-controlled historical fixtures
+  # from the original checkout; application code still runs in isolation.
+  LOTO7_REGRESSION_HISTORY_ROOT="$ROOT" python -m pytest -q "$@"
 )
