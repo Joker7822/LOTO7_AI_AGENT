@@ -1,0 +1,54 @@
+{
+  "version": "round2-production-review-v1",
+  "review_date_jst": "2026-12-02",
+  "scope": "historical_reconstruction_not_issued_forecast_or_independent_oos",
+  "source_main_sha": "00f1d32089ddf491d1ed2e74de5102ba72c25273",
+  "source_csv_sha256": "59aa4f632d8bd05225e7bbaa3d98c6d97c39fedc0dd14ff4b647bd963c7072b6",
+  "source_verification": "verified_two_result_sources",
+  "first_target_round": 2,
+  "last_target_round": 705,
+  "evaluated_rounds": 704,
+  "research_replay": {
+    "run_id": 46822800550,
+    "run_head_sha": "edd4077fcb5fe425abb79070a7f6929d6e814cab",
+    "finished_at_jst": "2026-12-02T15:12:38+09:00",
+    "artifact_id": 15577135894,
+    "artifact_zip_sha256": "acd9c25aea8902e63255945b796073a5309f2233eebfcb539fb9948fe7c1067f",
+    "test_passed": 31,
+    "candidate_generation": 350716,
+    "total_generations": 351491,
+    "evolved_101_onward_mean_log_edge_vs_uniform": -0.005724312489486141,
+    "expression_selected_with_hindsight": true,
+    "independent_prospective_evidence": false
+  },
+  "earlier_roi_comparison": {
+    "run_id": 46244531958,
+    "run_head_sha": "3f55b0fcf866f35876ad9fde0c0464bcdbccc12d",
+    "scope": "separate retrospective protocol on same draw CSV; not fresh v4 replay",
+    "first_round": 209,
+    "last_round": 705,
+    "rounds": 497,
+    "reference_cost_yen_per_arm": 745500,
+    "roi": {
+      "v2": 0.16458752515090544,
+      "v3": 0.14527162977867203,
+      "v4": 0.14674714956405097,
+      "v5": 0.14124748490945674,
+      "rank": 0.17598926894701541,
+      "matched32": 0.2835554996646546
+    },
+    "prospective_verified_rounds_in_report": 0,
+    "production_promotion": false
+  },
+  "decision": {
+    "champion": "baseline-5fdb8dc2ad",
+    "existing_publication_policy_for_new_unfrozen_706_plus": "production-ai-ranked35-roi-cooccurrence-v4",
+    "action": "retain_existing_policy_no_evidence_based_promotion",
+    "reason": "negative research log edge; historical ROI comparisons are exploratory and do not establish prospective improvement",
+    "production_model_changed": false,
+    "issued_predictions_changed": false,
+    "registered_future_oos_changed": false,
+    "automatic_purchase_authorized": false,
+    "independent_future_skill_confirmed": false
+  }
+}
