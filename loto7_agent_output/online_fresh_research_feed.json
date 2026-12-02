@@ -1,8 +1,8 @@
 {
   "version": "frequent-verified-research-feed-v1",
-  "checked_at_utc": "2026-12-01T07:03:39+00:00",
-  "discovery_state_sha256": "ea8b2f4b0d98d181d082c118b68d457ee89b7601cf7069c17191dd9f57c065dc",
-  "discovery_chain_tip": "96a3b4170828f3820acb861e1fba803011109435af06c4a1ef21642b978abcd4",
+  "checked_at_utc": "2026-12-02T05:56:39+00:00",
+  "discovery_state_sha256": "0635129b19be43e71c6426624de51a006b17df35da02c04b6ad4704f82d62f10",
+  "discovery_chain_tip": "90f09f8c8fe0a67691e7e20637e365c1c0d30a3380c4fc8d71903b0e1470e540",
   "anchored_known_papers": 28,
   "topic_searched": "online probabilistic forecasting calibration",
   "next_topic_index": 1,
@@ -14,8 +14,8 @@
     "openalex"
   ],
   "provider_errors": [],
-  "search_hits_before_dedup": 7,
-  "new_unanchored_dois_seen": 3,
+  "search_hits_before_dedup": 8,
+  "new_unanchored_dois_seen": 4,
   "checked": [
     {
       "doi": "10.1109/idap71869.2026.11728133",
@@ -23,28 +23,28 @@
     },
     {
       "doi": "10.22541/essoar.15013058/v1",
-      "status": "single_provider_only"
+      "status": "two_provider_bibliography_matched"
     },
     {
-      "doi": "10.5281/zenodo.22229229",
+      "doi": "10.48550/arxiv.2608.13554",
       "status": "single_provider_only"
     }
   ],
   "candidate_count": 3,
   "status_counts": {
-    "single_provider_only": 2,
-    "two_provider_bibliography_matched": 1
+    "single_provider_only": 1,
+    "two_provider_bibliography_matched": 2
   },
   "candidates": [
     {
-      "doi": "10.5281/zenodo.22229229",
-      "title": "Reproducibility Package for Reliable Probabilistic Energy Forecasting for Unseen Buildings through Online Adaptive Conformal Calibration",
+      "doi": "10.48550/arxiv.2608.13554",
+      "title": "Defensive Boosting for Online Probabilistic Forecasting",
       "year": 2026,
       "status": "single_provider_only",
       "crossref_consistent": false,
       "openalex_consistent": true,
       "abstract_metadata_present": true,
-      "abstract_word_count_max": 105,
+      "abstract_word_count_max": 266,
       "source_errors": {
         "crossref": "permanent_provider_failure"
       },
@@ -53,8 +53,8 @@
       "peer_review_confirmed": false,
       "methods_reproduced_from_paper": false,
       "lottery_prediction_improved": false,
-      "first_seen_utc": "2026-12-01T07:03:39+00:00",
-      "last_checked_utc": "2026-12-01T07:03:39+00:00",
+      "first_seen_utc": "2026-12-02T05:56:39+00:00",
+      "last_checked_utc": "2026-12-02T05:56:39+00:00",
       "last_two_provider_verified_utc": null,
       "found_in_anchored_intake": false
     },
@@ -62,22 +62,20 @@
       "doi": "10.22541/essoar.15013058/v1",
       "title": "A Reproducible Machine-Learning Framework for Probabilistic Earthquake Forecasting in Bangladesh: Temporal Validation, Calibration, and Ensemble Evaluation",
       "year": 2026,
-      "status": "single_provider_only",
+      "status": "two_provider_bibliography_matched",
       "crossref_consistent": true,
-      "openalex_consistent": false,
+      "openalex_consistent": true,
       "abstract_metadata_present": true,
       "abstract_word_count_max": 216,
-      "source_errors": {
-        "openalex": "permanent_provider_failure"
-      },
+      "source_errors": {},
       "transient_retry_count": 0,
       "full_text_reviewed": false,
       "peer_review_confirmed": false,
       "methods_reproduced_from_paper": false,
       "lottery_prediction_improved": false,
-      "first_seen_utc": "2026-12-01T07:03:39+00:00",
-      "last_checked_utc": "2026-12-01T07:03:39+00:00",
-      "last_two_provider_verified_utc": null,
+      "first_seen_utc": "2026-12-02T05:56:39+00:00",
+      "last_checked_utc": "2026-12-02T05:56:39+00:00",
+      "last_two_provider_verified_utc": "2026-12-02T05:56:39+00:00",
       "found_in_anchored_intake": false
     },
     {
@@ -95,17 +93,19 @@
       "peer_review_confirmed": false,
       "methods_reproduced_from_paper": false,
       "lottery_prediction_improved": false,
-      "first_seen_utc": "2026-12-01T07:03:39+00:00",
-      "last_checked_utc": "2026-12-01T07:03:39+00:00",
-      "last_two_provider_verified_utc": "2026-12-01T07:03:39+00:00",
+      "first_seen_utc": "2026-12-02T05:56:39+00:00",
+      "last_checked_utc": "2026-12-02T05:56:39+00:00",
+      "last_two_provider_verified_utc": "2026-12-02T05:56:39+00:00",
       "found_in_anchored_intake": false
     }
   ],
   "verified_topics_this_cycle": [
-    "calibration"
+    "calibration",
+    "ensemble"
   ],
   "review_topics_from_current_or_prior_corroboration": [
-    "calibration"
+    "calibration",
+    "ensemble"
   ],
   "safe_application_handoffs": [
     {
@@ -113,6 +113,15 @@
       "bibliographic_identity_scope": "some_previous_matches_may_be_stale",
       "fixed_safe_review_task": "Audit fixed historical Top7 versus fair 49/37 baseline",
       "constraint": "Read-only descriptive baseline audit; do not refit probabilities",
+      "type": "human_review_only",
+      "automatic_method_adoption": false,
+      "requires_full_text_and_prospective_validation": true
+    },
+    {
+      "topic": "ensemble",
+      "bibliographic_identity_scope": "some_previous_matches_may_be_stale",
+      "fixed_safe_review_task": "Audit matched portfolio geometry and fixed references",
+      "constraint": "No cherry-picked comparator or candidate on graded outcomes",
       "type": "human_review_only",
       "automatic_method_adoption": false,
       "requires_full_text_and_prospective_validation": true
