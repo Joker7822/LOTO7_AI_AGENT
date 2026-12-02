@@ -97,3 +97,12 @@ python research_cycle_round2_replay.py \
   同じモデルで全件を再計算して記録する。これを性能の向上とは呼ばない。
 - 全自動で論文本文を読解して未知の手法を採用する機能や、
   改善が立証されたモデルの自動本番昇格は**今回実装していない**。
+
+## 2026-12-02 JST: Production decision record
+
+第2〜705回（704回）の最新研究再予測を検証した。本番採用判断は [監査記録](research/round2_production_review_20261202.json) に保存する。
+
+- 2026-12-02 15:12 JST [本番研究再予測](https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/46822800550): 31 tests passed; generation 350716; 第101回以降の平均 log-score edge −0.005724312489486141。
+- [2026-11-29 の別プロトコルROI比較](https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/46244531958) は同じCSV SHAを用いるが、独立した未来OOSではない。
+- 判定: 既存の承認済みChampionと第706回以降の既存発行ポリシーを維持。今回の履歴再予測による新規モデル昇格なし。発行済み予測・事前凍結・未来OOS・購入権限を変更しない。
+- この記録は発行システムの監査判断であり、過去予測の置換でも、予測力や将来ROIの証明でもない。
