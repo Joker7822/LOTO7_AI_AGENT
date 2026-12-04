@@ -1,10 +1,10 @@
 # Recursive self-evolution (research-only)
 
-- Total evolving program generations: **359364** (no global cap)
-- Last-run generations: **1787**
-- Mutation policy learned: **{'restart': 0.199, 'splice': 0.2, 'tune': 0.202, 'wrap': 0.199, 'crossover': 0.199}**
-- Historical selection fitness: **+0.00682338**
+- Total evolving program generations: **361910** (no global cap)
+- Last-run generations: **2546**
+- Mutation policy learned: **{'restart': 0.192, 'splice': 0.194, 'tune': 0.231, 'wrap': 0.191, 'crossover': 0.192}**
+- Historical selection fitness: **+0.00646187**
 - Independent draw-source verified: **True**
-- Draw history SHA256: 59aa4f632d8bd05225e7bbaa3d98c6d97c39fedc0dd14ff4b647bd963c7072b6
+- Draw history SHA256: b123fdd73c3b555048f0c6ee34c69fb481da9aefc710e4d4f7507048a28c7b90
 
 **Research only.** It mutates executable mathematical expressions and mutation choices, not its Production privileges or safety evidence. No future lottery prediction improvement is proven.
