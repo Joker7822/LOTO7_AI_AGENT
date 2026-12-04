@@ -209,6 +209,24 @@ jobs:
       - name: Verify v12 archive
         run: python research/archive/verify_archive.py
 
+      - name: Create replay provenance and SHA256 manifest
+        env:
+          OUT_DIR: ${{ runner.temp }}/cash_roi_v2
+        run: |
+          python - <<'PY'
+          import hashlib,json,os,subprocess
+          from pathlib import Path
+          d=Path(os.environ["OUT_DIR"])
+          digest=lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+          meta={"commit":subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip(),"source_sha256":digest(Path("loto7.csv")),"first_round":2,"production_promotion":False,"research_only":True}
+          (d/"replay_provenance.json").write_text(json.dumps(meta,indent=2)+"\n")
+          files=sorted(p for p in d.rglob("*") if p.is_file())
+          (d/"SHA256SUMS").write_text("".join(f"{digest(p)}  {p.relative_to(d)}\n" for p in files))
+          print(json.dumps({"manifest_files":len(files),**meta}))
+          PY
+          cd "$OUT_DIR"
+          sha256sum -c SHA256SUMS
+
       - name: Save all per-round public payout comparisons
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: success()
