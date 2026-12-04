@@ -1,6 +1,6 @@
 # Robust Signal Optimizer — Era Gated
 
-- generation: **7258**
+- generation: **7259**
 - incumbent: **signal-g06845-c01-6183c9b064**
 - selected: **signal-g06845-c01-6183c9b064**
 - accepted: **NO**
@@ -9,8 +9,8 @@
 - era gate: **4 eras / >=2 improve / no material era regression**
 - Production promotion evidence: **NO**
 
-- signal-g07258-c01-98c380f828: overall gain **-0.02731** / era improved **0/4** / accepted **NO**
-- signal-g07258-c02-75c16f8795: overall gain **-0.44230** / era improved **0/4** / accepted **NO**
+- signal-g07259-c01-f8626203ba: overall gain **-0.00640** / era improved **1/4** / accepted **NO**
+- signal-g07259-c02-755f74c2dd: overall gain **-0.32706** / era improved **0/4** / accepted **NO**
 
 > 全期間平均だけでなく複数時代で同方向に改善する候補だけをResearch Parentへ採用します。
 > overlap_penaltyはSignal採用後にだけ最適化し、Signal選択には使いません。
