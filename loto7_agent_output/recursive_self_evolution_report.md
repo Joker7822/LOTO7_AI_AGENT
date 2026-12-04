@@ -1,9 +1,9 @@
 # Recursive self-evolution (research-only)
 
-- Total evolving program generations: **361910** (no global cap)
-- Last-run generations: **2546**
-- Mutation policy learned: **{'restart': 0.192, 'splice': 0.194, 'tune': 0.231, 'wrap': 0.191, 'crossover': 0.192}**
-- Historical selection fitness: **+0.00646187**
+- Total evolving program generations: **363886** (no global cap)
+- Last-run generations: **1976**
+- Mutation policy learned: **{'restart': 0.193, 'splice': 0.195, 'tune': 0.224, 'wrap': 0.193, 'crossover': 0.194}**
+- Historical selection fitness: **+0.00646651**
 - Independent draw-source verified: **True**
 - Draw history SHA256: b123fdd73c3b555048f0c6ee34c69fb481da9aefc710e4d4f7507048a28c7b90
 
