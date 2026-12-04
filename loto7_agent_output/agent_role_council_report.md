@@ -1,9 +1,9 @@
 # LOTO7 AI Agent — Role Council
 
-- checked JST: **2026-12-04T11:35:03+09:00**
-- latest round: **705**
+- checked JST: **2026-12-05T06:14:45+09:00**
+- latest round: **706**
 - overall: **WATCH**
-- input snapshot SHA256: fa70480a56abc4f9b386c8bbf7c9394abe313e29b2a96fa68ec8d71039e4ed6f
+- input snapshot SHA256: a5bbd034c62f2bd1f76fff9b4ce93f27e2e03cceb7ed79bd5909de3f74efee16
 - **Read-only advice; never promote, publish, freeze or backfill.**
 
 ## Role checks
@@ -17,12 +17,12 @@
 
 ## Prioritized handoffs
 ### WATCH — data_steward: PAIR_CONTEXT_INT8_OVERFLOW
-- evidence: legacy_int8_corrupted_cooccurrence_cells=27; corrected_int64_corrupted_cooccurrence_cells=0; history_draws=705; corrected_candidate_version=pair-context-v2-int64-prospective-candidate; candidate_report=current_independently_verified
-- next action: The separate v2 int64 candidate is independently numerically verified for this exact code/data snapshot. Legacy frozen v1 remains unchanged; new pre-registered Future-OOS and explicit approval are required before any Production migration.
+- evidence: legacy_int8_corrupted_cooccurrence_cells=27; corrected_int64_corrupted_cooccurrence_cells=0; history_draws=706; corrected_candidate_version=pair-context-v2-int64-prospective-candidate; candidate_report=missing_or_stale_do_not_claim_verified
+- next action: Refresh the separate v2 numerical evidence using its existing workflow. Legacy frozen v1 remains unchanged; new pre-registered Future-OOS and explicit approval are required before any Production migration.
 - executor: **existing workflow / human review only**
 
 ### WATCH — oos_risk_officer: NO_EARLY_PORTFOLIO_CLAIM
-- evidence: holdout=12/26
+- evidence: holdout=13/26
 - next action: Keep all comparator evidence and wait until 26/26 for independent confirmation.
 - executor: **existing workflow / human review only**
 
