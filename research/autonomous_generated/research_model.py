@@ -1,10 +1,10 @@
 # GENERATED RESEARCH MODEL — NOT AN AUTHORIZED PRODUCTION CHAMPION
-# autonomous-research-source-rewrite-v1; input draw sha256: 59aa4f632d8bd05225e7bbaa3d98c6d97c39fedc0dd14ff4b647bd963c7072b6
+# autonomous-research-source-rewrite-v1; input draw sha256: b123fdd73c3b555048f0c6ee34c69fb481da9aefc710e4d4f7507048a28c7b90
 from __future__ import annotations
 from autonomous_evolution_lab import prior_probabilities
-CANDIDATE_ID = '958fe580821cb7c5142b'
-SOURCE_STATE_SHA256 = 'e2fd628aaa30f9a00a2931363f098f7a9ff79ba3c3702791aba426d3edd70601'
-DRAW_HISTORY_SHA256 = '59aa4f632d8bd05225e7bbaa3d98c6d97c39fedc0dd14ff4b647bd963c7072b6'
+CANDIDATE_ID = '8c2c99788ce6422b655d'
+SOURCE_STATE_SHA256 = '8403cb19c31795c7bac574c1ad47f97c3e765aca560c2d51e4e30ebabc9c7ce3'
+DRAW_HISTORY_SHA256 = 'b123fdd73c3b555048f0c6ee34c69fb481da9aefc710e4d4f7507048a28c7b90'
 CONFIG = {"blend":0.25,"prior":100,"window":30}
 def probability_vector(prior_history):
     # Uses history strictly BEFORE the target draw.
