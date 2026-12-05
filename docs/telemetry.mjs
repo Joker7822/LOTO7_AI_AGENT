@@ -280,7 +280,7 @@ export function normalizeRoiCashV2(value, latestRound, issued) {
   const validModel = v=>v===null || [
     "production-disjoint35-layout-v1","production-ai-ranked-disjoint35-layout-v1",
     "production-ai-ranked35-pairwise-combination-v1","production-ai-ranked35-roi-cash-v2"
-  ].includes(v);
+  ].includes(v) || (v==="production-ai-ranked35-roi-cooccurrence-v4" && value.latest_issued_target_round>=706);
   if (!validModel(value.latest_issued_policy) ||
       (value.latest_issued_target_round!==null &&
        (!validInt(value.latest_issued_target_round) ||
