@@ -661,13 +661,16 @@ export async function refresh(){
   if(busy)return;
   busy=true;const button=el("refresh");
   if(button)button.disabled=true;set("refresh-label","更新中");
+  let stage="公開JSON取得・検証";
   try{
     const now=new Date();
     const loaded=await loadPublishedSnapshot(fetch,now);
+    stage="表示データ変換";
     const ops=loaded.snapshot;
     const view=buildView(ops.sources,{},now);
     if(ops.outdated&&view.state==="ok"){view.state="watch";view.stateLabel="監視データが古くなっています";}
     if((ops.alerts.some(a=>a.severity==="block")||ops.operationsPlan.overall==="block")&&view.state!=="unknown"){view.state="block";view.stateLabel="一部の自動処理で異常を確認";}
+    stage="画面描画";
     renderOverview(view);
     set("fetched-at",
       "画面再取得: "+asJst(now.toISOString())+
@@ -681,10 +684,11 @@ export async function refresh(){
     set("alerts-count",view.handoffs.length+view.inconsistencies.length+ops.alerts.length+" 件");
     document.title=(view.state==="ok"?"● ":view.state==="watch"?"◐ ":"！ ")+"LOTO7 AI AGENT | 現在の状態";
   }catch(e){
-    set("overall-status","監視データを取得できません");
+    set("overall-status",stage+"に失敗しました");
+    set("fetched-at","更新失敗: "+new Date().toLocaleString("ja-JP",{timeZone:"Asia/Tokyo"})+" JST");
     const light=el("overall-light");if(light)light.className="status-light unknown";
     set("snapshot-freshness","未取得・通信状況を確認してください");
-    const list=clear("alert-list");list.append(node("p","error-line",String(e.message||"監視情報の取得失敗")));
+    const list=clear("alert-list");list?.append(node("p","error-line",stage+": "+String(e.message||"監視情報の取得失敗")));
     renderRoiCashV2({roiCashV2:{status:"unavailable"}});
     renderPredictionTabs(null,null);
     renderIssuedPredictions({issuedPrediction:{status:"not_published"}});
