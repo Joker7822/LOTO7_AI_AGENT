@@ -1,12 +1,12 @@
 # Online literature automatic verification
 
-- Research source draw (NOT current lottery result): #705
+- Research source draw (NOT current lottery result): #706
 - DOI candidates: 29
 - Attempted this cycle: 3 / 3 max
 - Next rotation index: 3
-- Source SHA256: `5aaad1526fa3c53276e93aac9c09c06695cf02031da29afa5e773bd6e9df06c3`
-- SHA chain tip: `1f3d8749b789ab2af148e34e9546501e86acdeeb2bcc619cc3aa1a98a720c01d`
-- Run (UTC): 2026-12-04T08:19:48+00:00
+- Source SHA256: `65167db138d9ea8d272a92ee8ab5d4d6744f9cafaf5286c72f3bd636fdad542f`
+- SHA chain tip: `c7d3919ad914e93cee3bacd7838e0fd5d24d29c9607c471d22dd02355a100cc9`
+- Run (UTC): 2026-12-05T21:18:33+00:00
 
 ## Bibliographic status
 - conflict_do_not_use: 0
