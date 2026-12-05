@@ -1,5 +1,5 @@
 import { predictionTabFromHash, predictionTabView } from "./prediction-tabs.mjs?v=20261126-live-v2-cohort";
-import { loadPublishedSnapshot, SERIES_TABS } from "./telemetry.mjs?v=20261205-policy-v4";
+import { loadPublishedSnapshot, SERIES_TABS } from "./telemetry.mjs?v=20261205-policy-v4-monitor";
 import {
   LEVEL_LABELS, buildView, percent, displayMetric
 } from "./model.mjs?v=20261123-simplified-view";
