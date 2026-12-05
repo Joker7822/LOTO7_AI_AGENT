@@ -7,18 +7,18 @@
 - Production promotion eligible: **NO**
 
 ## Bernoulli Inclusion Signal (sum p = 7)
-- mean Top7 hits: **1.5167**
-- mean actual inclusion probability: **0.189152**
-- mean Bernoulli log edge vs uniform: **-0.000089**
-- mean Bernoulli Brier edge vs uniform: **-0.000029**
+- mean Top7 hits: **1.5500**
+- mean actual inclusion probability: **0.189168**
+- mean Bernoulli log edge vs uniform: **-0.000068**
+- mean Bernoulli Brier edge vs uniform: **-0.000022**
 - mean model gate: **0.062**
 
 ## Expected-Utility Five-Ticket Portfolio
-- mean max hits: **2.5000** / random **2.4387**
-- >=3 round rate: **48.33%** / random **43.82%**
+- mean max hits: **2.4833** / random **2.4387**
+- >=3 round rate: **46.67%** / random **43.82%**
 - >=4 round rate: **10.00%** / random **7.03%**
-- score: **2.8712** / random **2.7772**
-- score delta: **+0.0940** (bootstrap 95% CI -0.1839〜+0.3856)
+- score: **2.8480** / random **2.7772**
+- score delta: **+0.0708** (bootstrap 95% CI -0.2044〜+0.3650)
 
 > v2は37数字を独立カテゴリ確率ではなく、合計7のinclusion probabilityとして校正します。
 > Research-only。Future OOS確認前にProductionへ昇格しません。
