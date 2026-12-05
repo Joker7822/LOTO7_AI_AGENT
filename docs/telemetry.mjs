@@ -148,6 +148,7 @@ export function normalizeIssuedPrediction(value) {
          "production-ai-ranked35-pairwise-combination-v1",
          "production-ai-ranked35-roi-cash-v2"]
       : [legacy];
+    if (value.target_round>=706) allowed.push("production-ai-ranked35-roi-cooccurrence-v4");
     if (!value.model.includes("+") || !allowed.includes(suffix)) {
       throw new Error("第702回以降のProduction配置方式が不正です");
     }
