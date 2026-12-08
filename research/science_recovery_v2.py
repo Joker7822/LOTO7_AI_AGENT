@@ -73,7 +73,7 @@ def grade_initial(root):
     source = root / "loto7_agent_output/source_validation.json"
     check = validate_trusted_source(root / "loto7.csv", source)
     report = json.loads(source.read_text())
-    if not check["trusted"] or check["round"] != FIRST or report.get("verification_status", report.get("status")) != "verified_two_result_sources":
+    if not check["trusted"] or check["round"] != FIRST or report.get("verification") != "verified_two_result_sources":
         raise ValueError("untrusted result")
     if hashlib.sha256(x[:FIRST-1].tobytes()).hexdigest() != frozen["history_sha"]:
         raise ValueError("historical prefix changed")
