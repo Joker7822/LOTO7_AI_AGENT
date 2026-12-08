@@ -1,11 +1,11 @@
 # Joint Set v2 Matched-Budget Null Calibration
 
-- worlds: **6 / 64**
+- worlds: **8 / 64**
 - observed strict True Nested score delta: **+0.070786**
-- empirical upper-tail p: **0.285714**
-- null median: **-0.076048**
-- null p95: **+0.130619**
-- null p99: **+0.147019**
+- empirical upper-tail p: **0.333333**
+- null median: **-0.062048**
+- null p95: **+0.155777**
+- null p99: **+0.157784**
 - calibration complete: **false**
 
 > 完全ランダム7/37世界でもv2と同じ探索・Gate・pair/regime・5口最適化予算を再実行します。
