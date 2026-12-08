@@ -28,3 +28,21 @@ def test_tamper_and_gap():
     f["inclusion"][0]=0.5
     with pytest.raises(ValueError):
         monitor(707,[(f,grade(f))],"a"*64)
+
+def test_initial_persistence(tmp_path, monkeypatch):
+    import json
+    from research import science_recovery_v2 as science
+    (tmp_path / "loto7_agent_output").mkdir()
+    payload = {"target_round": 707, "research_only": True}
+    record = dict(payload, sha256=science.digest(payload))
+    monkeypatch.setattr(science, "prepare", lambda root, now: record)
+    assert science.persist_initial(tmp_path, None) == record
+    path = tmp_path / "loto7_agent_output" / "science_recovery_v2_initial.json"
+    original = path.read_bytes()
+    assert json.loads(original) == record
+    monkeypatch.setattr(science, "prepare", lambda *args: pytest.fail("must not regenerate"))
+    assert science.persist_initial(tmp_path, None) == record
+    assert path.read_bytes() == original
+    path.write_text("{}")
+    with pytest.raises((ValueError, KeyError)):
+        science.persist_initial(tmp_path, None)
