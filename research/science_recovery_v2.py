@@ -86,12 +86,33 @@ def grade_initial(root):
     return dict(monitor(FIRST, [(frozen, grade)], frozen["manifest_sha"]),
                 status="graded", grade=grade)
 
+def research_report(root, historical=False):
+    result = grade_initial(root)
+    result["legacy_blocker"] = "missing_original_prefrozen_701"
+    result["research_only"] = True
+    result["application_gate"] = {
+        "promotion_eligible": False,
+        "reason": "independent prospective ROI evidence and release review required",
+        "auto_production_promotion": False,
+    }
+    if historical:
+        from advanced_validation_lab import historical_research
+        x, _, _ = ledger.validated_draws(root / "loto7.csv")
+        result["historical_lab"] = historical_research(x)
+        result["historical_evidence_type"] = "exploratory_only"
+    return result
+
 if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser()
     parser.add_argument("--persist-initial", action="store_true")
     parser.add_argument("--grade-initial", action="store_true")
+    parser.add_argument("--report", action="store_true")
+    parser.add_argument("--historical", action="store_true")
     args = parser.parse_args()
+    if args.report:
+        print(json.dumps(research_report(Path("."), args.historical), indent=2, allow_nan=False))
+        raise SystemExit(0)
     if args.grade_initial:
         print(json.dumps(grade_initial(Path(".")), indent=2, allow_nan=False))
         raise SystemExit(0)
