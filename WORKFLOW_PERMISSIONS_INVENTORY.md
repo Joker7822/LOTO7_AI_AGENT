@@ -1,8 +1,8 @@
 # Workflow Permissions Inventory
 
 _Generated from a full static audit of `.github/workflows/` on 2026-11-24; updated for the three-job-split migration and external integration retirement on 2026-11-25; strict OOS bootstrap, role council and bibliography split on 2026-11-26.
-Counts are measured, not estimated: 56 workflows, 39 with
-`contents: write`, 17 read-only. Every `contents: write` workflow was
+Counts are measured, not estimated: 57 workflows, 39 with
+`contents: write`, 18 read-only. Every `contents: write` workflow was
 checked for an actual `git push` — all 39 push their own research or
 production outputs back to `main`, so none of them can be downgraded to
 read-only without breaking their function. The risk to manage is
@@ -84,7 +84,7 @@ category B and the guard requirement applies).
 | `weekly_production_fallback.yml` | schedule, manual | - |
 | `weekly_production_publisher.yml` | push(main), schedule, manual, workflow_run (trusted main only) | - |
 
-### Read-only (17)
+### Read-only (18)
 
 `contents: read` only. Two watchdogs additionally hold `actions: write`
 and no contents write; that is dispatch-only privilege, used to start
@@ -105,6 +105,7 @@ another workflow via `gh workflow run`.
 | `production_roi_cash_v2_adoption.yml` | PR, manual | - |
 | `research_evolution_round2_replay.yml` | PR, schedule, manual | - |
 | `research_intelligence_core.yml` | PR, schedule, manual | - |
+| `prospective_recovery_v2.yml` | PR, manual | - |
 | `research_roi_cash_v2.yml` | PR, manual | - |
 | `round20_change_replay.yml` | PR, push(main), schedule, manual | - |
 | `signal_portfolio_factorial.yml` | PR, manual | - |
@@ -122,7 +123,7 @@ anywhere in the inventory.
 
 ## SHA pinning
 
-Every `uses:` reference (170 across 55 workflow files; one workflow uses
+Every `uses:` reference (172 across 56 workflow files; one workflow uses
 no actions) is pinned to a full 40-character commit SHA with the
 major-version tag kept as a trailing comment, e.g.
 `actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7`.
