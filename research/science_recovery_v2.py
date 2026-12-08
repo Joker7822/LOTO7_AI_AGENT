@@ -35,5 +35,27 @@ def prepare(root, now):
     record["sha256"] = digest(record)
     return record
 
+def persist_initial(root, now):
+    """Create only the first research freeze; never overwrite or restart."""
+    destination = root / "loto7_agent_output" / "science_recovery_v2_initial.json"
+    if destination.exists():
+        record = json.loads(destination.read_text())
+        payload = dict(record)
+        claimed = payload.pop("sha256")
+        if digest(payload) != claimed or record["target_round"] != FIRST:
+            raise ValueError("invalid existing initial freeze")
+        return record
+    record = prepare(root, now)
+    if record["target_round"] != FIRST:
+        raise ValueError("initial target missed; no automatic restart")
+    with destination.open("x", encoding="utf-8") as out:
+        out.write(json.dumps(record, indent=2, allow_nan=False) + "\\n")
+    return record
+
 if __name__ == "__main__":
-    print(json.dumps(prepare(Path("."), datetime.now(JST)), indent=2, allow_nan=False))
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--persist-initial", action="store_true")
+    args = parser.parse_args()
+    operation = persist_initial if args.persist_initial else prepare
+    print(json.dumps(operation(Path("."), datetime.now(JST)), indent=2, allow_nan=False))
