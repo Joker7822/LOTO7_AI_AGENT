@@ -24,10 +24,15 @@ def prepare(root, now):
     if now.tzinfo is None or now >= deadline:
         raise ValueError("freeze deadline passed")
     _, _, prediction = candidate.walk(x, last_n=1)
+    from research.prospective_recovery_v2 import seal
+    vector = [float(v) for v in prediction["inclusion_p_canonical"]]
+    manifest = candidate.manifest(root)
+    sealed = seal(target, latest, deadline.date(), now, vector, digest(manifest), hashlib.sha256(x.tobytes()).hexdigest(), "0"*64)
     record = {"version": "science-recovery-v2", "target_round": target,
               "frozen_at_jst": now.astimezone(JST).isoformat(),
               "deadline": deadline.isoformat(), "prediction": prediction,
-              "algorithm": candidate.manifest(root),
+              "algorithm": manifest,
+              "sequential_freeze": sealed,
               "source_sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
               "history_sha256": hashlib.sha256((root / "loto7.csv").read_bytes()).hexdigest(),
               "alpha": 0.05, "threshold": 20, "initial_e": 1,
