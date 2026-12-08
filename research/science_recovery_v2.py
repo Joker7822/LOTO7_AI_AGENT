@@ -9,6 +9,8 @@ from joint_set_v2_signal_oos_guard import validate_trusted_source
 
 JST = timezone(timedelta(hours=9))
 FIRST = 707
+# Original successful pre-draw run 48184107804, artifact 16227909138.
+INITIAL_SHA = "17209b874d56d3758d7a2393372144f5613d5bfe2f807b0917bcee835ad3ad1c"
 def digest(obj):
     return hashlib.sha256(json.dumps(obj, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()).hexdigest()
 
@@ -47,7 +49,7 @@ def persist_initial(root, now):
         record = json.loads(destination.read_text())
         payload = dict(record)
         claimed = payload.pop("sha256")
-        if digest(payload) != claimed or record["target_round"] != FIRST:
+        if digest(payload) != claimed or record["target_round"] != FIRST or claimed != INITIAL_SHA:
             raise ValueError("invalid existing initial freeze")
         return record
     record = prepare(root, now)
