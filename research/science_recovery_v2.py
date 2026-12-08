@@ -59,10 +59,41 @@ def persist_initial(root, now):
         out.write(json.dumps(record, indent=2, allow_nan=False) + "\n")
     return record
 
+def grade_initial(root):
+    """Score only the pinned first freeze against the verified current draw."""
+    from research.prospective_recovery_v2 import monitor
+    record = persist_initial(root, datetime.now(JST))
+    x, _, latest = ledger.validated_draws(root / "loto7.csv")
+    frozen = record["sequential_freeze"]
+    if latest < FIRST:
+        return {"status": "waiting_for_result", "verified_draws": 0,
+                "current_e_value": 1.0, "production_promotion": False}
+    if latest != FIRST:
+        raise ValueError("missed grading window; independent historical evidence required")
+    source = root / "loto7_agent_output/source_validation.json"
+    check = validate_trusted_source(root / "loto7.csv", source)
+    report = json.loads(source.read_text())
+    if not check["trusted"] or check["round"] != FIRST or report.get("verification_status", report.get("status")) != "verified_two_result_sources":
+        raise ValueError("untrusted result")
+    if hashlib.sha256(x[:FIRST-1].tobytes()).hexdigest() != frozen["history_sha"]:
+        raise ValueError("historical prefix changed")
+    if digest(candidate.manifest(root)) != frozen["manifest_sha"]:
+        raise ValueError("algorithm changed")
+    actual = [i+1 for i, v in enumerate(x[FIRST-1]) if v]
+    grade = dict(target=FIRST, freeze_sha=frozen["record_sha"],
+                 verification="verified_two_result_sources", actual=actual,
+                 source_sha256=hashlib.sha256(source.read_bytes()).hexdigest())
+    return dict(monitor(FIRST, [(frozen, grade)], frozen["manifest_sha"]),
+                status="graded", grade=grade)
+
 if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser()
     parser.add_argument("--persist-initial", action="store_true")
+    parser.add_argument("--grade-initial", action="store_true")
     args = parser.parse_args()
+    if args.grade_initial:
+        print(json.dumps(grade_initial(Path(".")), indent=2, allow_nan=False))
+        raise SystemExit(0)
     operation = persist_initial if args.persist_initial else prepare
     print(json.dumps(operation(Path("."), datetime.now(JST)), indent=2, allow_nan=False))
