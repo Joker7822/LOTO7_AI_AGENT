@@ -49,7 +49,7 @@ def persist_initial(root, now):
     if record["target_round"] != FIRST:
         raise ValueError("initial target missed; no automatic restart")
     with destination.open("x", encoding="utf-8") as out:
-        out.write(json.dumps(record, indent=2, allow_nan=False) + "\\n")
+        out.write(json.dumps(record, indent=2, allow_nan=False) + "\n")
     return record
 
 if __name__ == "__main__":
