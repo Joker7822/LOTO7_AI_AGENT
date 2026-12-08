@@ -35,6 +35,7 @@ def test_initial_persistence(tmp_path, monkeypatch):
     (tmp_path / "loto7_agent_output").mkdir()
     payload = {"target_round": 707, "research_only": True}
     record = dict(payload, sha256=science.digest(payload))
+    monkeypatch.setattr(science, "INITIAL_SHA", record["sha256"])
     monkeypatch.setattr(science, "prepare", lambda root, now: record)
     assert science.persist_initial(tmp_path, None) == record
     path = tmp_path / "loto7_agent_output" / "science_recovery_v2_initial.json"
