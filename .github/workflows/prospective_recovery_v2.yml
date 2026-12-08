@@ -22,3 +22,16 @@ jobs:
       - run: python -m pytest -q tests/test_prospective_recovery_v2.py
       - run: python -m compileall -q research/prospective_recovery_v2.py research/science_recovery_v2.py
       - run: git diff --exit-code
+      - name: Exercise actual initial freeze against trusted live input
+        run: |
+          python -m research.science_recovery_v2 --persist-initial
+          python -m research.science_recovery_v2 --persist-initial
+          python -m json.tool loto7_agent_output/science_recovery_v2_initial.json > /dev/null
+          git diff --exit-code
+      - name: Preserve research-only pre-draw evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: prospective-recovery-v2-initial-${{ github.run_id }}
+          path: loto7_agent_output/science_recovery_v2_initial.json
+          if-no-files-found: error
+          retention-days: 90
