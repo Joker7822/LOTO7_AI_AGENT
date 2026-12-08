@@ -53,8 +53,8 @@ def persist_initial(root, now):
             raise ValueError("invalid existing initial freeze")
         return record
     record = prepare(root, now)
-    if record["target_round"] != FIRST:
-        raise ValueError("initial target missed; no automatic restart")
+    if record["target_round"] != FIRST or record["sha256"] != INITIAL_SHA:
+        raise ValueError("original initial freeze required; no regeneration")
     with destination.open("x", encoding="utf-8") as out:
         out.write(json.dumps(record, indent=2, allow_nan=False) + "\n")
     return record
