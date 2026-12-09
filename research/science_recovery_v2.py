@@ -14,7 +14,7 @@ INITIAL_SHA = "17209b874d56d3758d7a2393372144f5613d5bfe2f807b0917bcee835ad3ad1c"
 def digest(obj):
     return hashlib.sha256(json.dumps(obj, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()).hexdigest()
 
-def prepare(root, now):
+def prepare(root, now, previous_sha="0"*64):
     x, _, latest = ledger.validated_draws(root / "loto7.csv")
     source = root / "loto7_agent_output/source_validation.json"
     check = validate_trusted_source(root / "loto7.csv", source)
@@ -29,7 +29,7 @@ def prepare(root, now):
     from research.prospective_recovery_v2 import seal
     vector = [float(v) for v in prediction["inclusion_p_canonical"]]
     manifest = candidate.manifest(root)
-    sealed = seal(target, latest, deadline.date(), now, vector, digest(manifest), hashlib.sha256(x.tobytes()).hexdigest(), "0"*64)
+    sealed = seal(target, latest, deadline.date(), now, vector, digest(manifest), hashlib.sha256(x.tobytes()).hexdigest(), previous_sha)
     record = {"version": "science-recovery-v2", "target_round": target,
               "frozen_at_jst": now.astimezone(JST).isoformat(),
               "deadline": deadline.isoformat(), "prediction": prediction,
@@ -86,6 +86,16 @@ def grade_initial(root):
     return dict(monitor(FIRST, [(frozen, grade)], frozen["manifest_sha"]),
                 status="graded", grade=grade)
 
+def prepare_successor(root, now):
+    result = grade_initial(root)
+    if result["status"] != "graded":
+        raise ValueError("first result not verified")
+    first = persist_initial(root, now)["sequential_freeze"]
+    successor = prepare(root, now, first["record_sha"])
+    if successor["target_round"] != FIRST + 1 or successor["sequential_freeze"]["manifest_sha"] != first["manifest_sha"]:
+        raise ValueError("invalid successor")
+    return {"grade": result["grade"], "next_freeze": successor}
+
 def research_report(root, historical=False):
     result = grade_initial(root)
     result["legacy_blocker"] = "missing_original_prefrozen_701"
@@ -109,7 +119,11 @@ if __name__ == "__main__":
     parser.add_argument("--grade-initial", action="store_true")
     parser.add_argument("--report", action="store_true")
     parser.add_argument("--historical", action="store_true")
+    parser.add_argument("--prepare-successor", action="store_true")
     args = parser.parse_args()
+    if args.prepare_successor:
+        print(json.dumps(prepare_successor(Path("."), datetime.now(JST)), indent=2, allow_nan=False))
+        raise SystemExit(0)
     if args.report:
         print(json.dumps(research_report(Path("."), args.historical), indent=2, allow_nan=False))
         raise SystemExit(0)
