@@ -112,6 +112,34 @@ def persist_successor(root, now):
         out.write(json.dumps(result, indent=2, allow_nan=False) + "\n")
     return result
 
+def audit_series(root):
+    """Audit contiguous saved research evidence against current history."""
+    from research.prospective_recovery_v2 import monitor
+    first = persist_initial(root, datetime.now(JST))["sequential_freeze"]
+    x, _, latest = ledger.validated_draws(root / "loto7.csv")
+    frozen = first
+    pairs = []
+    out = root / "loto7_agent_output"
+    target = FIRST
+    while (out / f"science_recovery_v2_{target+1}.json").exists():
+        saved = json.loads((out / f"science_recovery_v2_{target+1}.json").read_text())
+        payload = dict(saved)
+        if digest({k:v for k,v in payload.items() if k != "sha256"}) != payload["sha256"]:
+            raise ValueError("invalid successor digest")
+        grade = saved["grade"]
+        if latest < target or grade["actual"] != [i+1 for i,v in enumerate(x[target-1]) if v]:
+            raise ValueError("grade conflicts with history")
+        if hashlib.sha256(x[:target-1].tobytes()).hexdigest() != frozen["history_sha"]:
+            raise ValueError("history prefix changed")
+        pairs.append((frozen, grade))
+        frozen = saved["next_freeze"]["sequential_freeze"]
+        target += 1
+        if frozen["target"] != target or frozen["previous_sha"] != pairs[-1][0]["record_sha"] or frozen["manifest_sha"] != first["manifest_sha"]:
+            raise ValueError("broken successor chain")
+    result = monitor(FIRST, pairs, first["manifest_sha"])
+    return dict(result, pending_target=target, latest=latest,
+                status="blocked_pending_publication_audit" if pairs else "waiting_for_result")
+
 def research_report(root, historical=False):
     result = grade_initial(root)
     result["legacy_blocker"] = "missing_original_prefrozen_701"
