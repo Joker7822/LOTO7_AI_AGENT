@@ -6,6 +6,8 @@ on:
       - 'tests/test_prospective_recovery_v2.py'
       - '.github/workflows/prospective_recovery_v2.yml'
       - 'loto7_agent_output/science_recovery_v2_initial.json'
+  schedule:
+    - cron: '23 */6 * * *'
   workflow_dispatch:
 permissions:
   contents: read
@@ -29,6 +31,18 @@ jobs:
           python -m research.science_recovery_v2 --persist-initial
           python -m json.tool loto7_agent_output/science_recovery_v2_initial.json > /dev/null
           git diff --exit-code
+      - name: Run independent research report
+        run: |
+          python -m research.science_recovery_v2 --report --historical > /tmp/science_recovery_v2_report.json
+          python -m json.tool /tmp/science_recovery_v2_report.json > /dev/null
+          git diff --exit-code
+      - name: Preserve independent research report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: science-recovery-v2-report-${{ github.run_id }}
+          path: /tmp/science_recovery_v2_report.json
+          if-no-files-found: error
+          retention-days: 90
       - name: Preserve research-only pre-draw evidence
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
