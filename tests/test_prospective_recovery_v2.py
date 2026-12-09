@@ -47,3 +47,20 @@ def test_initial_persistence(tmp_path, monkeypatch):
     path.write_text("{}")
     with pytest.raises((ValueError, KeyError)):
         science.persist_initial(tmp_path, None)
+
+def test_successor_requires_verified_grade(tmp_path, monkeypatch):
+    from research import science_recovery_v2 as science
+    monkeypatch.setattr(science, "grade_initial", lambda root: {"status": "waiting_for_result"})
+    with pytest.raises(ValueError, match="first result not verified"):
+        science.prepare_successor(tmp_path, datetime.now(JST))
+
+def test_successor_links_original(tmp_path, monkeypatch):
+    from research import science_recovery_v2 as science
+    first = {"record_sha": "a"*64, "manifest_sha": "b"*64}
+    monkeypatch.setattr(science, "grade_initial", lambda root: {"status": "graded", "grade": {"target": 707}})
+    monkeypatch.setattr(science, "persist_initial", lambda *args: {"sequential_freeze": first})
+    def prepare(root, now, previous_sha):
+        assert previous_sha == first["record_sha"]
+        return {"target_round": 708, "sequential_freeze": {"manifest_sha": first["manifest_sha"]}}
+    monkeypatch.setattr(science, "prepare", prepare)
+    assert science.prepare_successor(tmp_path, datetime.now(JST))["next_freeze"]["target_round"] == 708
