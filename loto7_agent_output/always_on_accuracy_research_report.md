@@ -1,8 +1,8 @@
 # Always-on Accuracy Research — bounded hourly activities
 
-- Last executed: **2026-12-09T09:13:28+09:00**
-- Completed audit cycles: **136**
-- This cycle: **generalization** / 科学的事前凍結欠損のため監査のみ：過去モデル比較・多重比較を点検
+- Last executed: **2026-12-09T20:32:52+09:00**
+- Completed audit cycles: **137**
+- This cycle: **calibration** / 科学的事前凍結欠損のため監査のみ：未来の校正と逐次e値を点検
 - Network discovery: **not_scheduled**
 - Trusted draw latest: **706**, two-source: **True**
 - Registered science: **BLOCKED_MISSING_PREFROZEN_701**
@@ -14,7 +14,7 @@
 - 第701回の初回事前凍結欠損。登録済み将来検証・e値・モデル選定は停止。文献と入力資料の監査のみ。
 - 探索予算ガードがWAIT_FOR_NEW_DATA。既存データの無制限再探索は禁止。
 - 真正Future-OOSの実測がまだ不足。改善を断定しない。
-- 過去の4/5モデル比較は探索済み。独立した未来結果なしに選別・昇格しない。
+- 第701回事前凍結欠損：登録済みe値は更新せず、情報監査のみ継続。
 
 ## Online research leads (unreviewed; do NOT deploy as algorithms)
 - [A Reproducible Machine-Learning Framework for Probabilistic Earthquake Forecasting in Bangladesh: Temporal Validation, Calibration, and Ensemble Evaluation](https://doi.org/10.22541/essoar.15013058/v1) (2026) — UNREVIEWED
