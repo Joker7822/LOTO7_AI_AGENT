@@ -4,7 +4,8 @@ from datetime import datetime
 import re
 
 from dashboard_roi_cash_v2 import AUDITED_DRAW_COUNT, AUDITED_CANDIDATE_PAYOUT_YEN, AUDITED_LAST_ROUND, AUDIT_RUN
-from production_disjoint35_policy import ROI_CASH_VERSION, ROI_CASH_MIN_TARGET_ROUND
+from production_disjoint35_policy import (ROI_CASH_VERSION, ROI_CASH_MIN_TARGET_ROUND,
+    ROI_COOCCURRENCE_VERSION, ROI_COOCCURRENCE_MIN_TARGET_ROUND)
 from public_issued_prediction import forecast_group, grade, parse_round, trusted_draws, TRUST
 
 GRADES = tuple(f"{i}等" for i in range(1, 7)) + ("はずれ",)
@@ -58,8 +59,12 @@ def history(out=None, scorecard=None):
             "ticket_csv_sha256": "da3ae04a601aec74d1ad7b27d08e6ca3ff9408feee3bed877ddc546fc896c030"}
 
 
-def live(out, source, published, *, v2_only=False):
-    scope = "issued_roi_cash_v2" if v2_only else "issued_production"
+def live(out, source, published, *, v2_only=False, v4_only=False):
+    if v2_only and v4_only:
+        raise ValueError("choose only one model cohort")
+    policy = ROI_CASH_VERSION if v2_only else ROI_COOCCURRENCE_VERSION if v4_only else None
+    minimum = ROI_CASH_MIN_TARGET_ROUND if v2_only else ROI_COOCCURRENCE_MIN_TARGET_ROUND if v4_only else None
+    scope = "issued_roi_cash_v2" if v2_only else "issued_roi_cooccurrence_v4" if v4_only else "issued_production"
     try:
         # No number vectors leave this projection. Reuse the existing canonical
         # validation, with a conservative 18:00 JST cutoff for this cash tally.
@@ -77,14 +82,14 @@ def live(out, source, published, *, v2_only=False):
         by_target = {parse_round(r.get("target_round")) for r in active}
         if None in by_target:
             raise ValueError("malformed target")
-        def v2_model(row):
-            return re.fullmatch(r"baseline-[0-9a-f]{10}\+" + re.escape(ROI_CASH_VERSION),
+        def cohort_model(row):
+            return re.fullmatch(r"baseline-[0-9a-f]{10}\+" + re.escape(policy),
                                 row.get("model_version") or "") is not None
-        if v2_only:
+        if policy:
             # Select entire targets, not individual tickets; mixed-model groups
             # must fail validation rather than becoming a partial portfolio.
-            by_target = {parse_round(r["target_round"]) for r in active if v2_model(r)
-                         and parse_round(r["target_round"]) >= ROI_CASH_MIN_TARGET_ROUND}
+            by_target = {parse_round(r["target_round"]) for r in active if cohort_model(r)
+                         and parse_round(r["target_round"]) >= minimum}
         trusted = trusted_draws(out)
         raw = {parse_round(r["round"]): r for r in rows("actual_results.csv")
                if r.get("source_status") == "ok" and r.get("source_verification") == TRUST}
@@ -97,17 +102,17 @@ def live(out, source, published, *, v2_only=False):
             if rnd > target:
                 continue
             if rnd > latest:
-                if v2_only:
+                if policy:
                     try:
                         group = forecast_group(active, rnd, required=True)
                         if (rnd != target or len({r["model_version"] for r in group}) != 1
-                                or not all(v2_model(r) for r in group)
+                                or not all(cohort_model(r) for r in group)
                                 or published.get("model_version") != group[0]["model_version"]
                                 or len({r["prediction_created_at_jst"] for r in group}) != 1
                                 or len({r["target_draw_date_estimate"] for r in group}) != 1
                                 or datetime.fromisoformat(group[0]["prediction_created_at_jst"]) >=
                                    datetime.fromisoformat(group[0]["target_draw_date_estimate"] + "T18:00:00+09:00")):
-                            raise ValueError("unverified v2 pending issue")
+                            raise ValueError("unverified model cohort pending issue")
                     except (ValueError, TypeError, KeyError):
                         excluded += 1
                         continue
@@ -124,9 +129,9 @@ def live(out, source, published, *, v2_only=False):
                 continue
             try:
                 group = forecast_group(active, rnd, required=True)
-                if v2_only and (not all(v2_model(r) for r in group)
+                if policy and (not all(cohort_model(r) for r in group)
                                 or len({r["model_version"] for r in group}) != 1):
-                    raise ValueError("mixed v2 issuance")
+                    raise ValueError("mixed model cohort issuance")
                 cutoff = datetime.fromisoformat(draw["date"] + "T18:00:00+09:00")
                 if any(r["target_draw_date_estimate"] != draw["date"]
                        or datetime.fromisoformat(r["prediction_created_at_jst"]) >= cutoff
@@ -156,8 +161,8 @@ def live(out, source, published, *, v2_only=False):
         result = {**summary(scope, counts, settled, None if incomplete else payout,
                             excluded=excluded, pending=pending),
                   "first_settled": first, "last_settled": last}
-        if v2_only:
-            result.update(model=ROI_CASH_VERSION, start_target_round=ROI_CASH_MIN_TARGET_ROUND,
+        if policy:
+            result.update(model=policy, start_target_round=minimum,
                           independent_future_skill_confirmed=False)
             if not settled:
                 result["status"] = "awaiting_first_settlement" if not excluded else "unavailable"
@@ -169,4 +174,5 @@ def live(out, source, published, *, v2_only=False):
 def project(out, source, published, scorecard):
     return {"version": "dashboard-prize-totals-v2",
             "historical": history(out, scorecard), "live": live(out, source, published),
-            "live_v2": live(out, source, published, v2_only=True)}
+            "live_v2": live(out, source, published, v2_only=True),
+            "live_v4": live(out, source, published, v4_only=True)}

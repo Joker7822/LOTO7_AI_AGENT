@@ -24,3 +24,13 @@ test("live v2 starts without invented winnings or return rate",()=>{
  assert.equal(normalizePrizeTotals({...raw,live_v2:{...cohort,model:"legacy"}}).liveV2.status,"unavailable");
  assert.equal(normalizePrizeTotals({version:"dashboard-prize-totals-v2"}).liveV2.status,"unavailable");
 });
+
+test("live v4 starts without invented winnings or return rate",()=>{
+ const grades={"1等":0,"2等":0,"3等":0,"4等":0,"5等":0,"6等":0,"はずれ":0};
+ const cohort={scope:"issued_roi_cooccurrence_v4",model:"production-ai-ranked35-roi-cooccurrence-v4",start_target_round:706,independent_future_skill_confirmed:false,status:"awaiting_first_settlement",actual_purchase_verified:false,rounds:0,tickets:0,winning_tickets:0,grade_counts:grades,reference_cost_yen:0,reference_payout_yen:null,reference_roi:null,first_settled:null,last_settled:null,excluded_rounds:0,pending_rounds:1};
+ const raw={version:"dashboard-prize-totals-v2",live_v4:cohort};
+ assert.equal(normalizePrizeTotals(raw).liveV4.status,"awaiting_first_settlement");
+ assert.equal(normalizePrizeTotals({...raw,live_v4:{...cohort,reference_roi:0}}).liveV4.status,"unavailable");
+ assert.equal(normalizePrizeTotals({...raw,live_v4:{...cohort,model:"legacy"}}).liveV4.status,"unavailable");
+ assert.equal(normalizePrizeTotals({version:"dashboard-prize-totals-v2"}).liveV4.status,"unavailable");
+});
