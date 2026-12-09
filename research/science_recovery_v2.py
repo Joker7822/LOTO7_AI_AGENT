@@ -96,6 +96,22 @@ def prepare_successor(root, now):
         raise ValueError("invalid successor")
     return {"grade": result["grade"], "next_freeze": successor}
 
+def persist_successor(root, now):
+    """Persist a single successor without replacing any existing evidence."""
+    destination = root / "loto7_agent_output" / "science_recovery_v2_708.json"
+    if destination.exists():
+        saved = json.loads(destination.read_text())
+        payload = dict(saved)
+        claimed = payload.pop("sha256")
+        if digest(payload) != claimed:
+            raise ValueError("successor evidence changed")
+        return saved
+    result = prepare_successor(root, now)
+    result["sha256"] = digest(result)
+    with destination.open("x", encoding="utf-8") as out:
+        out.write(json.dumps(result, indent=2, allow_nan=False) + "\n")
+    return result
+
 def research_report(root, historical=False):
     result = grade_initial(root)
     result["legacy_blocker"] = "missing_original_prefrozen_701"
@@ -120,7 +136,11 @@ if __name__ == "__main__":
     parser.add_argument("--report", action="store_true")
     parser.add_argument("--historical", action="store_true")
     parser.add_argument("--prepare-successor", action="store_true")
+    parser.add_argument("--persist-successor", action="store_true")
     args = parser.parse_args()
+    if args.persist_successor:
+        print(json.dumps(persist_successor(Path("."), datetime.now(JST)), indent=2, allow_nan=False))
+        raise SystemExit(0)
     if args.prepare_successor:
         print(json.dumps(prepare_successor(Path("."), datetime.now(JST)), indent=2, allow_nan=False))
         raise SystemExit(0)
