@@ -450,12 +450,15 @@ export function normalizePredictionMetrics(value) {
 
 export function normalizePrizeTotals(value) {
   const empty={status:"unavailable"};
-  if(!value || !["dashboard-prize-totals-v1","dashboard-prize-totals-v2"].includes(value.version))return {historical:empty,live:empty,liveV2:empty};
+  if(!value || !["dashboard-prize-totals-v1","dashboard-prize-totals-v2"].includes(value.version))return {historical:empty,live:empty,liveV2:empty,liveV4:empty};
   const grades=["1等","2等","3等","4等","5等","6等","はずれ"];
   const int=n=>Number.isSafeInteger(n)&&n>=0;
   function one(v,scope){
-    const cohort=scope==="issued_roi_cash_v2";
-    if(cohort&&(!v||v.model!=="production-ai-ranked35-roi-cash-v2"||v.start_target_round!==705||v.independent_future_skill_confirmed!==false))return empty;
+    const cohort=scope==="issued_roi_cash_v2"||scope==="issued_roi_cooccurrence_v4";
+    const v4=scope==="issued_roi_cooccurrence_v4";
+    const minimum=v4?706:705;
+    const policy=v4?"production-ai-ranked35-roi-cooccurrence-v4":"production-ai-ranked35-roi-cash-v2";
+    if(cohort&&(!v||v.model!==policy||v.start_target_round!==minimum||v.independent_future_skill_confirmed!==false))return empty;
     if(cohort&&v.status==="awaiting_first_settlement"){
       if(v.scope!==scope||v.actual_purchase_verified!==false||v.rounds!==0||v.tickets!==0||v.winning_tickets!==0||v.reference_cost_yen!==0||v.reference_payout_yen!==null||v.reference_roi!==null||v.first_settled!==null||v.last_settled!==null||v.excluded_rounds!==0||!int(v.pending_rounds)||v.pending_rounds>1||!v.grade_counts||Object.keys(v.grade_counts).length!==grades.length||!grades.every(k=>v.grade_counts[k]===0))return empty;
       return v;
@@ -485,13 +488,13 @@ export function normalizePrizeTotals(value) {
         typeof x.created_at_jst==="string"&&x.created_at_jst.endsWith("+09:00")&&
         Number.isFinite(Date.parse(x.created_at_jst))&&
         Date.parse(x.created_at_jst)<Date.parse(x.draw_date+"T18:00:00+09:00");
-      if(!date(v.first_settled)||!date(v.last_settled)||(cohort&&v.first_settled.round<705)||v.last_settled.round-v.first_settled.round+1<v.rounds||
+      if(!date(v.first_settled)||!date(v.last_settled)||(cohort&&v.first_settled.round<minimum)||v.last_settled.round-v.first_settled.round+1<v.rounds||
          v.first_settled.draw_date>v.last_settled.draw_date||
          Date.parse(v.first_settled.created_at_jst)>Date.parse(v.last_settled.created_at_jst))return empty;
     }
     return v;
   }
-  return {historical:one(value.historical,"historical_roi_cash_v2"),live:one(value.live,"issued_production"),liveV2:value.version==="dashboard-prize-totals-v2"?one(value.live_v2,"issued_roi_cash_v2"):empty};
+  return {historical:one(value.historical,"historical_roi_cash_v2"),live:one(value.live,"issued_production"),liveV2:value.version==="dashboard-prize-totals-v2"?one(value.live_v2,"issued_roi_cash_v2"):empty,liveV4:value.version==="dashboard-prize-totals-v2"?one(value.live_v4,"issued_roi_cooccurrence_v4"):empty};
 }
 
 export function normalizeSnapshot(snapshot, now = new Date()) {

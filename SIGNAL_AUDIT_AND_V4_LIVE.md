@@ -1,0 +1,6 @@
+# Fixed signal audit and v4 LIVE cohort (2026-12-10 JST)
+
+- Fixed marginal experts: uniform, four frequency windows, and int64 lag-1 transition. All targets from round 2; same history and outcome for each expert; online selector chooses only from the preceding 52 scores, with uniform warm-up. Includes marginal log and Brier edges, hit counts, and 104-draw stability blocks. All historical results remain exploratory, not a fresh statistical confirmation.
+- Existing Research Evolution Round-2 Replay runs the audit without adding a workflow or writing tracked evidence. Report is archived beside the existing replay. No production forecast, purchase, promotion, or old freeze is changed.
+- v4 LIVE cohort uses the existing canonical issued group validation, trusted results and payout checks. Only actual v4-issued targets >=706. Invalid groups are excluded, missing payouts remain unknown, pending results do not become losses. v2 and legacy results stay separate.
+- The pinned recovery-v2 first freeze for round 707 already exists. This PR does not regenerate it or claim recovery of round 701. Successor persistence beyond round 708, full candidate ROI replay, pre-registration of new comparator studies, migration of frozen int8 models and automatic promotion decisions are separate changes.
