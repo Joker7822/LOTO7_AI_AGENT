@@ -4,9 +4,9 @@
 - DOI candidates: 29
 - Attempted this cycle: 3 / 3 max
 - Next rotation index: 3
-- Source SHA256: `f1ea7c4fe49179d3fa45009ac04938109ab2f9f2a87f8c5c2649630ac77e0d46`
-- SHA chain tip: `399cf378ded9a5cb83486ca7bca64f0392aa2de76534e679c57476460aa79d4a`
-- Run (UTC): 2026-12-08T19:31:06+00:00
+- Source SHA256: `43fbe7aceb91cffaf7f80f6d977dac950924f9a733003a2be30b058cb6f3ccf5`
+- SHA chain tip: `91a758a2df045cb3d11a0dc0f45512566467a405c6c5c34dbd1afa7cd05621a9`
+- Run (UTC): 2026-12-09T12:42:01+00:00
 
 ## Bibliographic status
 - conflict_do_not_use: 0
