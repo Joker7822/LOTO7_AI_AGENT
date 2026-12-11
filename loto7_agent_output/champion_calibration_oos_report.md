@@ -3,25 +3,25 @@
 - protocol: **champion-calibration-oos-v1**
 - role: **Research diagnostic only; no Production authority**
 - locked base model: **baseline-5fdb8dc2ad**
-- fixed prospective horizon: **14/26 trusted draws**
+- fixed prospective horizon: **15/26 trusted draws**
 - status: **active**
-- current target: **round 707**
+- current target: **round 708**
 - pre-frozen: **YES**
 - current calibration: **shrink-0p93-1209c16b93** (T=1.00, uniform_mix=0.93)
-- frozen at JST: **2026-12-05T17:19:34+09:00**
-- base q SHA-256: `fb02c44874afabc84d62b8461d4852410146cba968b5a4f62a4d5c8efe47e92c`
-- calibrated q SHA-256: `311eaea2ca4faf808e179b8bc7ce85cc47c6150e8d170166a018c7ac9c2bd6d5`
+- frozen at JST: **2026-12-12T00:39:33+09:00**
+- base q SHA-256: `7291b24dbfd99d663ec391866cbf356149f155292de1ba680e2a8b3e518e6116`
+- calibrated q SHA-256: `cae679b1aee62eac91a9bbb0d157f00bba9506c4607d4fedd1609e4faad82aa3`
 - rank preserved: **true**
 
 ## Trusted cumulative diagnostics
 
-- mean log delta vs locked base: **+0.15754556**
-- mean Brier improvement vs locked base: **+0.01632306**
-- mean log delta vs Uniform: **-0.00064015**
-- mean Brier improvement vs Uniform: **-0.00003538**
-- mean actual-mass delta vs Uniform: **+0.00016851**
+- mean log delta vs locked base: **+0.15942650**
+- mean Brier improvement vs locked base: **+0.01638010**
+- mean log delta vs Uniform: **-0.00127161**
+- mean Brier improvement vs Uniform: **-0.00007204**
+- mean actual-mass delta vs Uniform: **+0.00003227**
 - mean Top-7 delta vs locked base: **+0.00000000**
-- rank preserved trusted draws: **14/14**
+- rank preserved trusted draws: **15/15**
 
 ## Claim policy
 
