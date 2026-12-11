@@ -49,6 +49,8 @@ jobs:
     timeout-minutes: 45
     env:
       TZ: Asia/Tokyo
+      # Explicit one-time operator recovery, limited in Python to 2026-12-11 #707.
+      LOTO7_LATE_707: ${{ github.event_name == 'push' && '1' || '0' }}
 
     steps:
       - name: Checkout
@@ -120,7 +122,7 @@ jobs:
           fi
 
           # Recover GitHub-delayed runs only before the user-selected cutoff.
-          if [ "${HM}" -ge 1700 ]; then
+          if [ "${HM}" -ge 1700 ] && ! { [ "$LOTO7_LATE_707" = "1" ] && [ "$(TZ=Asia/Tokyo date +%F)" = "2026-12-11" ] && [ "${HM}" -lt 1750 ]; }; then
             echo "publish=false" >> "${GITHUB_OUTPUT}"
             if [ "$BACKUP_HEARTBEAT" = true ]; then
               echo "Heartbeat is too late; no publication attempted."
@@ -134,7 +136,11 @@ jobs:
           if [ "${HM}" -lt 1500 ]; then
             echo "[PRODUCTION] normal publication allowed inside Friday 13:00-14:59 JST"
           else
-            echo "[PRODUCTION] delayed GitHub recovery allowed until 16:59 JST"
+            if [ "${HM}" -ge 1700 ]; then
+              echo "[PRODUCTION] operator-authorized late #707 recovery; cutoff 17:50 JST"
+            else
+              echo "[PRODUCTION] delayed GitHub recovery allowed until 16:59 JST"
+            fi
           fi
 
       - name: Set up Python
@@ -213,7 +219,7 @@ jobs:
         run: |
           set -euo pipefail
           # New Production and its prospective control must both precede 17:00 JST.
-          if [ "$(TZ=Asia/Tokyo date +%H%M)" -lt 1700 ]; then
+          if python production_publication_deadline.py; then
             python first_prize_research.py --mode freeze
             python first_prize_research.py --mode verify
           else

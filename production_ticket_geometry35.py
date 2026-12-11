@@ -44,7 +44,8 @@ def production_window_guard(now: datetime) -> None:
         raise RuntimeError("Production clock must be timezone-aware")
     local = now.astimezone(JST)
     hour_min = local.hour * 100 + local.minute
-    if local.weekday() != 4 or not (1300 <= hour_min < 1700):
+    from production_publication_deadline import late_707_window
+    if not late_707_window(now) and (local.weekday() != 4 or not (1300 <= hour_min < 1700)):
         raise RuntimeError("refusing disjoint35 Production outside Friday 13:00-16:59 JST")
 
 
@@ -135,7 +136,11 @@ def prepare_new_production_outputs(
         raise RuntimeError("invalid Production target sequence")
     if target_round < MIN_TARGET_ROUND:
         raise RuntimeError("round 701 and earlier must use existing publisher unchanged")
-    production_window_guard(now or datetime.now(JST))
+    clock = now or datetime.now(JST)
+    production_window_guard(clock)
+    from production_publication_deadline import late_707_window
+    if late_707_window(clock) and (target_round != 707 or latest_round != 706):
+        raise RuntimeError("one-time recovery restricted to round 707")
     if fingerprint_file(csv_path) != data_sha:
         raise RuntimeError("Production source data hash mismatch")
     verify_source(csv_path, source_path, latest_round)

@@ -166,6 +166,13 @@ def publish(
         v4.write_json(out_dir / "weekly_production_prediction_state.json", result)
         return result
 
+    from production_publication_deadline import late_707_window, check
+    late = late_707_window(datetime.fromisoformat(checked_at))
+    if late:
+        if target_round != 707:
+            raise RuntimeError("one-time recovery restricted to round 707")
+        check(v4.load_json(out_dir / "source_validation.json", {}), datetime.fromisoformat(checked_at))
+
     # Frozen predictions are handled above; the new ranked layout starts
     # only with unfrozen targets 705+. Research promotion gates are untouched.
     if target_round >= geometry35.MIN_TARGET_ROUND:
@@ -263,11 +270,11 @@ def publish(
         "checked_at_jst": checked_at,
         "published_at_jst": checked_at,
         "published": True,
-        "reason": "frozen_to_canonical_prediction_ledger",
+        "reason": "late_operator_authorized_707" if late else "frozen_to_canonical_prediction_ledger",
         "data_sha256": data_sha,
         "model_version": frozen[0].get("model_version", champion.version()),
         "target_round": f"第{target_round}回",
-        "schedule_policy": "Friday 13:00-15:00 JST",
+        "schedule_policy": "2026-12-11 #707 one-time recovery before 17:50 JST" if late else "Friday 13:00-15:00 JST",
         "production_promotion_method": state.get(
             "production_promotion_method", "future_oos_only"
         ),
