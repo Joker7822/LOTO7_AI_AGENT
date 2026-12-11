@@ -3,30 +3,30 @@
 - protocol: **signal-expert-attribution-oos-v1**
 - role: **Research diagnostic only; no Production authority**
 - locked base: **baseline-5fdb8dc2ad**
-- fixed observation horizon: **14/26 trusted draws**
+- fixed observation horizon: **15/26 trusted draws**
 - status: **active**
-- current target: **round 707**
+- current target: **round 708**
 - pre-frozen: **YES**
 - interim model changes allowed: **false**
-- frozen at JST: **2026-12-05T17:58:27+09:00**
+- frozen at JST: **2026-12-12T01:19:31+09:00**
 - expert count: **11**
-- final q SHA-256: `fb02c44874afabc84d62b8461d4852410146cba968b5a4f62a4d5c8efe47e92c`
+- final q SHA-256: `7291b24dbfd99d663ec391866cbf356149f155292de1ba680e2a8b3e518e6116`
 - decomposition max abs error: **1.388e-17**
 - calibration-shadow crosscheck: **matched**
 
 ## Current pre-frozen effective weights
 
-- ewma_10: **0.476479**
-- hot_20: **0.169342**
-- momentum: **0.121129**
-- pair_context: **0.086014**
-- ewma_30: **0.035960**
-- hot_50: **0.025864**
-- overdue: **0.023899**
-- ewma_60: **0.017243**
-- recent_cold: **0.015051**
-- hot_100: **0.014932**
-- hot_200: **0.014087**
+- ewma_10: **0.472570**
+- hot_20: **0.162576**
+- momentum: **0.115988**
+- pair_context: **0.101398**
+- ewma_30: **0.036091**
+- hot_50: **0.025218**
+- overdue: **0.023925**
+- ewma_60: **0.017553**
+- hot_100: **0.015369**
+- recent_cold: **0.015202**
+- hot_200: **0.014109**
 
 ## Interpretation boundary
 
