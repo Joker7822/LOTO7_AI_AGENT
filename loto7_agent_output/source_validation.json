@@ -1,28 +1,31 @@
 {
-  "checked_at_jst": "2026-12-11T21:12:41+09:00",
+  "checked_at_jst": "2026-12-12T00:00:35+09:00",
   "attempt": 1,
   "status": "ok",
   "verification": "verified_two_result_sources",
   "primary_source": "Rakuten backnumber via scrapingloto7.py",
-  "secondary_policy": "Mizuho or Rakuten Bank preferred; when bank pages are blocked, an explicitly identified independently operated non-official publisher may corroborate a previously recorded Rakuten primary, if exact round/date/main/bonus and live response provenance all match.",
+  "secondary_policy": "Mizuho preferred; Rakuten Bank direct result, or an explicitly non-official, independently operated LOTO7通信 result page with live fetched response SHA as fallback",
   "latest": {
-    "round": 706,
-    "date": "2026-12-04",
+    "round": 707,
+    "date": "2026-12-11",
     "main": [
-      3,
-      9,
+      8,
       12,
+      15,
+      17,
       21,
-      25,
-      30,
-      35
+      31,
+      37
     ],
     "bonus": [
-      18,
-      24
+      5,
+      16
     ]
   },
-  "freshness_expected": null,
+  "freshness_expected": {
+    "round": 707,
+    "date": "2026-12-11"
+  },
   "freshness_policy": "require_current_draw_after_friday_20_jst",
   "sources": {
     "mizuho": {
@@ -34,26 +37,26 @@
       "error": "HTTP Error 403: Forbidden"
     },
     "loto7_tsushin": {
-      "round": 706,
-      "date": "2026-12-04",
+      "round": 707,
+      "date": "2026-12-11",
       "main": [
-        3,
-        9,
+        8,
         12,
+        15,
+        17,
         21,
-        25,
-        30,
-        35
+        31,
+        37
       ],
       "bonus": [
-        18,
-        24
+        5,
+        16
       ],
-      "url": "https://loto7.money-plan.net/round/706/",
+      "url": "https://loto7.money-plan.net/round/707/",
       "transport": "direct_independent_publisher_page",
       "publisher": "LOTO7通信 (non-official, independent web publisher)",
-      "fetched_at_jst": "2026-12-11T21:12:41+09:00",
-      "response_sha256": "962b8e8d659a88175275522180a439600fd510c30893359a809169bc92d6d2b5",
+      "fetched_at_jst": "2026-12-12T00:00:34+09:00",
+      "response_sha256": "d42ac6262f657304dbad1b11e770e2279c1810567f15438d643ac9341c66ceb3",
       "source_tier": "independent_non_official"
     },
     "official_schedule": {
@@ -61,21 +64,24 @@
       "date": "2026-12-18"
     }
   },
+  "schedule_continuity": {
+    "status": "continuous",
+    "expected_next_round": 708,
+    "observed_schedule_round": 708,
+    "missing_round_count": 0
+  },
+  "result_freshness": "verified_latest_result",
   "verification_provenance": {
     "primary_domain": "takarakuji.rakuten.co.jp",
     "primary_method": "recorded_published_csv_result",
     "secondary_domain": "loto7.money-plan.net",
-    "secondary_fetch": "live_https_response",
     "secondary_official": false,
-    "independent_domains": true,
-    "draw_csv_sha256": "b123fdd73c3b555048f0c6ee34c69fb481da9aefc710e4d4f7507048a28c7b90"
+    "source_tier": "independent_non_official",
+    "draw_csv_sha256": "8c9cbd09b7602d51321b28265addcf082154d7277deeb4e5f80d1df219ec1b81"
   },
   "notes": [
     "LOTO7通信 independent non-official result matches Rakuten primary round/date/main/bonus",
     "next schedule listing tier=organizer_site: round=708 date=2026-12-18; this does not independently corroborate the draw result",
-    "result verification succeeded using at least two published result endpoints",
-    "LOTO7通信 independently published result confirms the stored Rakuten primary.",
-    "Secondary is non-official; Mizuho and Rakuten Bank result pages may remain unavailable.",
-    "No retrospective future prediction freeze, score or model is amended."
+    "result verification succeeded using at least two published result endpoints"
   ]
 }
