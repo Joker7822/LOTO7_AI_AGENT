@@ -50,10 +50,14 @@ jobs:
 
       - name: Compile
         run: python -m compileall -q .
+      - name: Validate generation transition in isolated CI checkout
+        run: python research_generation_sync.py --apply
       - name: Verify newest actual draw, trusted OOS boundaries and autonomous safety
         run: python -m pytest -q tests/test_live_evidence_boundaries.py tests/test_autonomous_evolution_lab.py
       - name: Check AI Production adoption audit fails closed
         run: python -m pytest -q tests/test_production_model_adoption_audit.py
+      - name: Restore checkout after isolated live validation
+        run: git restore --worktree -- loto7_agent_output
       - name: Full historical regression suite on isolated pinned 699 evidence
         run: bash scripts/ci_verify_frozen_regressions.sh
       - name: Audit GitHub Actions graph and risky triggers (report-only)

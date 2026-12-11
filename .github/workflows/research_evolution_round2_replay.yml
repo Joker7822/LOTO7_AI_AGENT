@@ -51,7 +51,37 @@ jobs:
         run: |
           python -m compileall -q research_cycle_round2_replay.py
           python -m pytest -q tests/test_research_cycle_round2_replay.py tests/test_recursive_self_evolution_agent.py
+      - name: Check recursive checkpoint readiness
+        id: checkpoint
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          from recursive_self_evolution_agent import reload_checkpoint
+          from joint_set_v2_signal_oos_guard import validate_trusted_source
+          from loto7_evolving_agent import fingerprint_file
+          root=Path(".")
+          out=root/"loto7_agent_output"
+          state,chain=reload_checkpoint(out)
+          proof=validate_trusted_source(root/"loto7.csv",out/"source_validation.json")
+          if not state or not chain:
+              raise ValueError("missing recursive checkpoint")
+          latest=proof["round"]
+          same=state["evaluation_data_sha256"]==fingerprint_file(root/"loto7.csv")
+          if same and state["recorded_rounds"]!=latest:
+              raise ValueError("inconsistent recursive checkpoint round")
+          if not same and state["recorded_rounds"]!=latest-1:
+              raise ValueError("unexpected recursive checkpoint generation gap")
+          ready=bool(proof.get("trusted") and same)
+          status="READY" if ready else "WAITING_FOR_VERIFIED_RECURSIVE_CHECKPOINT"
+          print(status)
+          with open(os.environ["GITHUB_OUTPUT"],"a") as f:
+              f.write("ready="+str(ready).lower()+"\n")
+          with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as f:
+              f.write(status+"\n")
+          PY
       - name: Replay research champion from draw 2 to the latest verified result
+        if: steps.checkpoint.outputs.ready == 'true'
         run: |
           python research_cycle_round2_replay.py \
             --repo-root . \
@@ -77,6 +107,7 @@ jobs:
           # No tracked files may be rewritten by this research replay.
           git diff --exit-code -- loto7.csv STATUS.md loto7_agent_output/ research/
       - name: Add research-only summary
+        if: steps.checkpoint.outputs.ready == 'true'
         run: |
           python - <<'PY'
           import json
@@ -92,6 +123,7 @@ jobs:
               f.write("- Selected with hindsight: **not independent evidence; no Production change**\n")
           PY
       - name: Archive every target prediction and result
+        if: steps.checkpoint.outputs.ready == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: verified-research-round2-reforecast

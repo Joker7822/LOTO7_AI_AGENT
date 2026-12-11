@@ -19,6 +19,7 @@ on:
       - "separated_optimizer.py"
       - "robust_signal_optimizer.py"
       - "research_cycle_guard.py"
+      - "research_generation_sync.py"
       - "precision_random_baseline.py"
       - "null_search_calibration.py"
       - "matched_budget_null_calibration.py"
@@ -49,6 +50,10 @@ on:
     # While WAIT_FOR_NEW_DATA, continue result checks after the Friday draw.
     # 09:00-13:00 UTC = 18:00-22:00 JST.
     - cron: "0 9-13 * * 5"
+  workflow_run:
+    workflows: ["Friday Result Check Watchdog", "LOTO7 Independent Result Corroboration"]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -57,10 +62,17 @@ permissions:
 
 concurrency:
   group: continuous-loto7-evolution
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   continuous-research:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_branch == 'main' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        github.event.workflow_run.event != 'pull_request'))
     runs-on: ubuntu-latest
     timeout-minutes: 330
     env:
@@ -101,6 +113,31 @@ jobs:
           python -m pip install -r requirements.txt
           python -m pip install pytest
 
+      - name: Synchronize verified research generation before live checks
+        id: generation_sync
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "loto7-ai-agent[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for ATTEMPT in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            GITHUB_SHA="$(git rev-parse HEAD)" python research_generation_sync.py --apply --github-output
+            python -m pytest -q tests/test_live_evidence_boundaries.py
+            if [ -z "$(git status --porcelain -- loto7_agent_output)" ]; then
+              exit 0
+            fi
+            git diff --exit-code -- loto7.csv loto7_agent_output/source_validation.json loto7_agent_output/predictions.csv loto7_agent_output/prediction_corrections.csv loto7_agent_output/weekly_production_prediction_state.json loto7_agent_output/latest_prediction.txt loto7_agent_output/candidate_tickets.csv loto7_agent_output/agent_state.json
+            git add -- loto7_agent_output
+            git commit -m "research: synchronize verified new draw and prospective registries"
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+          done
+          echo "::error::Could not persist generation synchronization safely"
+          exit 1
+
       - name: Verify newest evidence and locked historical regressions
         run: |
           python -m compileall -q .
@@ -108,6 +145,7 @@ jobs:
           bash scripts/ci_verify_frozen_regressions.sh
 
       - name: Run continuous v4 research
+        if: github.event_name != 'workflow_run' || steps.generation_sync.outputs.status == 'SYNCED'
         shell: bash
         run: |
           set -euo pipefail
@@ -480,7 +518,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Dispatch successor runner
-        if: ${{ success() && github.ref == 'refs/heads/main' }}
+        if: ${{ success() && github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || steps.generation_sync.outputs.status == 'SYNCED') }}
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
