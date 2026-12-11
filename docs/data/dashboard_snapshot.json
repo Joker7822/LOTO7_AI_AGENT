@@ -1,7 +1,7 @@
 {
   "version": "loto7-ops-snapshot-v1",
-  "generated_at_jst": "2026-12-11T09:09:40+09:00",
-  "source_commit": "48fd9225f1d972153ec175bfcc371d4549fdd3d0",
+  "generated_at_jst": "2026-12-11T18:10:40+09:00",
+  "source_commit": "c7eb206bb8d4f160552b6933dfbf5938db71e13d",
   "state_hashes_sha256": "173892bb3e2a8dcdb2d1e169a376c3393417e4e1fffdd8ee42bb529af7086a89",
   "sources": {
     "source": {
@@ -201,13 +201,13 @@
     {
       "file": "continuous_loto7_v4.yml",
       "label": "継続研究",
-      "health": "ok",
+      "health": "block",
       "status": "completed",
-      "conclusion": "success",
-      "run_id": 48487811223,
-      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/48487811223",
-      "updated_at": "2026-12-10T06:32:44Z",
-      "recent_failure_count": 0
+      "conclusion": "failure",
+      "run_id": 48743522021,
+      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/48743522021",
+      "updated_at": "2026-12-11T08:19:51Z",
+      "recent_failure_count": 2
     },
     {
       "file": "continuous_learning_agent.yml",
@@ -237,9 +237,9 @@
       "health": "ok",
       "status": "completed",
       "conclusion": "success",
-      "run_id": 48491864151,
-      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/48491864151",
-      "updated_at": "2026-12-10T07:03:20Z",
+      "run_id": 48681315613,
+      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/48681315613",
+      "updated_at": "2026-12-11T00:29:18Z",
       "recent_failure_count": 0
     },
     {
@@ -256,12 +256,12 @@
     {
       "file": "agent_role_council.yml",
       "label": "役割監査",
-      "health": "ok",
+      "health": "warning",
       "status": "completed",
-      "conclusion": "success",
-      "run_id": 48586707791,
-      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/48586707791",
-      "updated_at": "2026-12-10T16:01:36Z",
+      "conclusion": "skipped",
+      "run_id": 48743852503,
+      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/48743852503",
+      "updated_at": "2026-12-11T08:20:00Z",
       "recent_failure_count": 0
     },
     {
@@ -278,13 +278,13 @@
     {
       "file": "weekly_production_publisher.yml",
       "label": "本番発行",
-      "health": "ok",
+      "health": "block",
       "status": "completed",
-      "conclusion": "success",
-      "run_id": 48678042659,
-      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/48678042659",
-      "updated_at": "2026-12-11T00:05:08Z",
-      "recent_failure_count": 0
+      "conclusion": "failure",
+      "run_id": 48743010428,
+      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/48743010428",
+      "updated_at": "2026-12-11T08:15:21Z",
+      "recent_failure_count": 1
     },
     {
       "file": "friday_result_check_watchdog.yml",
@@ -1019,13 +1019,13 @@
   "limitations": "Read-only point-in-time repository state; API run statuses sampled separately. Historical charts never constitute prospective proof. No Production promotion.",
   "operations_plan": {
     "version": "agent-operations-command-center-v1",
-    "source_commit": "48fd9225f1d972153ec175bfcc371d4549fdd3d0",
-    "snapshot_generated_at_jst": "2026-12-11T09:09:40+09:00",
-    "computed_at_jst": "2026-12-11T00:09:40+00:00",
-    "overall": "watch",
+    "source_commit": "c7eb206bb8d4f160552b6933dfbf5938db71e13d",
+    "snapshot_generated_at_jst": "2026-12-11T18:10:40+09:00",
+    "computed_at_jst": "2026-12-11T09:10:40+00:00",
+    "overall": "block",
     "counts": {
-      "block": 0,
-      "watch": 1,
+      "block": 2,
+      "watch": 2,
       "info": 1
     },
     "checkpoints": {
@@ -1044,6 +1044,32 @@
     },
     "tasks": [
       {
+        "id": "923ea51e5f832037",
+        "priority": "block",
+        "code": "WORKFLOW_FAILED:continuous_loto7_v4.yml",
+        "owner": "研究復旧エージェント",
+        "title": "継続研究：最新実行が失敗",
+        "detail": "直近の実行が失敗しています。過去の修正だけで復旧済みとは判定しません。",
+        "evidence": "48743522021",
+        "recommended_action": "研究CIの直近ログを確認し、修正後の実行を別途検証してください。",
+        "requires_existing_workflow_or_human_review": true,
+        "autonomous_mutation_allowed": false,
+        "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/48743522021"
+      },
+      {
+        "id": "02145970ea4b967e",
+        "priority": "block",
+        "code": "WORKFLOW_FAILED:weekly_production_publisher.yml",
+        "owner": "本番運用エージェント",
+        "title": "本番発行：最新実行が失敗",
+        "detail": "直近の実行が失敗しています。過去の修正だけで復旧済みとは判定しません。",
+        "evidence": "48743010428",
+        "recommended_action": "公開期限と既存のProduction運用手順を人が確認してください。事後発行は禁止です。",
+        "requires_existing_workflow_or_human_review": true,
+        "autonomous_mutation_allowed": false,
+        "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/48743010428"
+      },
+      {
         "id": "bef623a2503719e7",
         "priority": "watch",
         "code": "COUNCIL:PAIR_CONTEXT_INT8_OVERFLOW",
@@ -1055,6 +1081,19 @@
         "requires_existing_workflow_or_human_review": true,
         "autonomous_mutation_allowed": false,
         "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/blob/main/loto7_agent_output/agent_role_council_report.md"
+      },
+      {
+        "id": "d0e28c176c46c848",
+        "priority": "watch",
+        "code": "WORKFLOW_WARNING:agent_role_council.yml",
+        "owner": "監査エージェント",
+        "title": "役割監査：スキップ・キャンセルなどを確認",
+        "detail": "最新の実行が正常終了として記録されていません。",
+        "evidence": "48743852503",
+        "recommended_action": "監査結果と入力データの整合性を確認してください。",
+        "requires_existing_workflow_or_human_review": true,
+        "autonomous_mutation_allowed": false,
+        "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/48743852503"
       },
       {
         "id": "615a36ffa6f66937",
