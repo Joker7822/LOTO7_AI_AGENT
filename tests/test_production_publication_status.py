@@ -85,3 +85,14 @@ def test_actual_csv_fingerprint_and_post_draw_result(tmp_path):
     source.write_text(json.dumps(data))
     # The historical issuance fingerprint is not the newer result CSV hash.
     assert inspect(tmp_path,clock(20))["status"]=="VERIFIED_PUBLISHED"
+
+
+def test_after_cutoff_research_wakeup_is_benign_but_final_audit_fails(tmp_path):
+    out=setup(tmp_path)
+    assert inspect(tmp_path,clock(17,1),skip_after_cutoff=True)["status"]=="SKIPPED_OUTSIDE_WINDOW"
+    assert inspect(tmp_path,clock(17,1))["status"]=="MISSED_DEADLINE"
+    p=out/"source_validation.json"
+    s=json.loads(p.read_text())
+    s["sources"]["official_schedule"]={"round":709,"date":"2026-12-25"}
+    p.write_text(json.dumps(s))
+    assert inspect(tmp_path,clock(20))["target_round"]==708

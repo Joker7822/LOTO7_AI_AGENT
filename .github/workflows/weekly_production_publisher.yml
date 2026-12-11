@@ -65,7 +65,11 @@ jobs:
           set -euo pipefail
           git fetch --no-tags origin main
           git reset --hard origin/main
-          python3 production_publication_status.py --github-output --summary-label "Initial canonical publication check"
+          ARGS=()
+          if [ "$GITHUB_EVENT_NAME" != "workflow_dispatch" ]; then
+            ARGS+=(--skip-after-cutoff)
+          fi
+          python3 production_publication_status.py --github-output --summary-label "Initial canonical publication check" "${ARGS[@]}"
 
       - name: Set up Python
         if: steps.publication_gate.outputs.publish == 'true'

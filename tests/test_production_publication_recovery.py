@@ -40,3 +40,13 @@ def test_watchdog_cannot_publish_outside_friday_gate_and_uses_canonical_dispatch
     assert "weekly_production_fallback.yml" in text
     assert "python weekly_production_prediction.py" not in text
     assert "git push" not in text
+
+
+def test_single_final_alert_and_automatic_after_cutoff_noops():
+    watchdog=(ROOT/"friday_production_publication_watchdog.yml").read_text()
+    assert "github.event.schedule == '1 8 * * 5'" in watchdog
+    assert "ARGS+=(--skip-after-cutoff)" in watchdog
+    for name in ("weekly_production_publisher.yml","weekly_production_fallback.yml"):
+        text=(ROOT/name).read_text()
+        assert 'if [ "$GITHUB_EVENT_NAME" != "workflow_dispatch" ]; then' in text
+        assert "ARGS+=(--skip-after-cutoff)" in text

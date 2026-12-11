@@ -2,60 +2,104 @@ name: Friday Result Check Watchdog
 
 on:
   schedule:
-    # GitHub scheduled workflows can be delayed around minute 00.
-    # Check seven minutes after each primary Friday draw-time slot.
-    # 09:07-13:07 UTC = 18:07-22:07 JST.
-    - cron: "7 9-13 * * 5"
-    # Extra fallback for the important 20:00 JST result-check window.
-    # 11:27 UTC = 20:27 JST.
-    - cron: "27 11 * * 5"
+    # 20:07-23:37 JST, independent of the long research CI.
+    - cron: "7,37 11-14 * * 5"
+    # Catch up outstanding results every day, including weekends.
+    - cron: "27 3,11 * * *"
+  workflow_run:
+    workflows:
+      - "Always-on Accuracy Research"
+      - "Research Evolution Round-2 Replay"
+      - "Autonomous Research Data Quality and Priority Recovery"
+      - "Online Evidence Intelligence and Practical Research Handoff"
+    types: [completed]
+    branches: [main]
   push:
     branches: [main]
     paths:
       - ".github/workflows/friday_result_check_watchdog.yml"
+      - "result_recovery_status.py"
   workflow_dispatch:
 
 permissions:
-  actions: write
-  contents: read
+  contents: write
 
 concurrency:
-  group: friday-result-check-watchdog
+  group: loto7-independent-result-recovery
   cancel-in-progress: false
 
 jobs:
   ensure-result-check:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.head_branch == 'main' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        github.event.workflow_run.event != 'pull_request'))
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
+    env:
+      TZ: Asia/Tokyo
     steps:
-      - name: Dispatch continuous result check when missing
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TARGET_WORKFLOW: continuous_loto7_v4.yml
+      - name: Checkout latest main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Determine whether verified results are missing
+        id: recovery
+        run: python3 result_recovery_status.py
+
+      - name: Set up Python
+        if: steps.recovery.outputs.recover == 'true'
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        if: steps.recovery.outputs.recover == 'true'
+        run: python -m pip install -r requirements.txt
+
+      - name: Fetch and verify two independent result sources
+        if: steps.recovery.outputs.recover == 'true'
+        run: |
+          python fetch_validate.py --csv loto7.csv --report loto7_agent_output/source_validation.json \
+            --max-attempts 2 --interval-seconds 30 --months 3 --require-two-result-sources
+
+      - name: Reconcile saved predictions without generating new tickets
+        if: steps.recovery.outputs.recover == 'true'
+        run: |
+          python audit_ledger.py --loto-csv loto7.csv --tickets-csv loto7_agent_output/candidate_tickets.csv \
+            --out-dir loto7_agent_output --status-md STATUS.md
+
+      - name: Commit only verified result and derived reconciliation
+        if: steps.recovery.outputs.recover == 'true'
         shell: bash
         run: |
           set -euo pipefail
-
-          # A push of this watchdog (including this deployment) and a manual dispatch
-          # are explicit requests, so run the target immediately. Scheduled watchdogs
-          # only dispatch when the target has not started in the last 20 minutes.
-          if [ "${GITHUB_EVENT_NAME}" = "push" ] || [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then
-            echo "[WATCHDOG] explicit trigger; dispatching ${TARGET_WORKFLOW}"
-            gh workflow run "${TARGET_WORKFLOW}" --repo "${GITHUB_REPOSITORY}" --ref main
+          git config user.name "loto7-ai-agent[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git diff --exit-code -- loto7_agent_output/predictions.csv loto7_agent_output/weekly_production_prediction_state.json
+          git add -- loto7.csv STATUS.md loto7_agent_output/source_validation.json
+          for NAME in actual_results.csv reconciliation.csv recovered_prediction_reconciliation.csv prediction_history.csv prediction_corrections.csv latest_prediction.txt prediction_results.txt; do
+            if [ -f "loto7_agent_output/$NAME" ]; then
+              git add -- "loto7_agent_output/$NAME"
+            fi
+          done
+          if git diff --cached --quiet; then
+            echo "Result reconciliation already current" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-
-          CUTOFF=$(date -u -d '20 minutes ago' +%Y-%m-%dT%H:%M:%SZ)
-          RECENT=$(gh api \
-            -H 'Accept: application/vnd.github+json' \
-            "/repos/${GITHUB_REPOSITORY}/actions/workflows/${TARGET_WORKFLOW}/runs?per_page=20" \
-            --jq "[.workflow_runs[] | select(.created_at >= \"${CUTOFF}\")] | length")
-
-          echo "[WATCHDOG] recent target runs since ${CUTOFF}: ${RECENT}"
-          if [ "${RECENT}" -gt 0 ]; then
-            echo "[WATCHDOG] target already ran recently; no duplicate dispatch"
-            exit 0
+          git commit -m "chore: independently recover verified draw results"
+          # Never force push or overwrite a concurrent writer's evidence.
+          git pull --rebase
+          python result_recovery_status.py
+          if ! git diff --quiet; then
+            exit 1
           fi
-
-          echo "[WATCHDOG] scheduled target run missing; dispatching ${TARGET_WORKFLOW}"
-          gh workflow run "${TARGET_WORKFLOW}" --repo "${GITHUB_REPOSITORY}" --ref main
+          git push origin HEAD:main
+          git fetch --no-tags origin main
+          git merge-base --is-ancestor HEAD origin/main
+          echo "Verified results and reconciliation committed to main" >> "$GITHUB_STEP_SUMMARY"

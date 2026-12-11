@@ -34,7 +34,7 @@ def stamp(value):
         raise ValueError("timezone required")
     return d.astimezone(JST)
 
-def inspect(root,now):
+def inspect(root,now,*,skip_after_cutoff=False):
     if now.tzinfo is None:
         raise ValueError("timezone required")
     local=now.astimezone(JST)
@@ -44,6 +44,8 @@ def inspect(root,now):
                     ticket_count=5 if status=="VERIFIED_PUBLISHED" else 0)
     if local.weekday()!=4 or local.time()<time(13):
         return result("SKIPPED_OUTSIDE_WINDOW","Outside Friday publication window")
+    if skip_after_cutoff and local.time()>=time(17):
+        return result("SKIPPED_OUTSIDE_WINDOW","After 17:00 JST; final scheduled audit is responsible for missed-deadline alert")
     out=root/"loto7_agent_output"
     try:
         src=read_json(out/"source_validation.json")
@@ -57,6 +59,12 @@ def inspect(root,now):
             target=latest["round"]
         elif schedule.get("date")==today and type(schedule.get("round")) is int and type(latest.get("round")) is int and schedule["round"]==latest["round"]+1:
             target=schedule["round"]
+        # A listing may have advanced to the following draw before the current result is fetched.
+        if (target is None and type(latest.get("round")) is int
+                and type(schedule.get("round")) is int and schedule["round"]==latest["round"]+2):
+            from datetime import date
+            if (date.fromisoformat(latest["date"])+timedelta(days=7)).isoformat()==today:
+                target=latest["round"]+1
         published_today=False
         if state.get("published") is True:
             published=stamp(state["published_at_jst"])
@@ -107,9 +115,10 @@ def main():
     p.add_argument("--require-published",action="store_true")
     p.add_argument("--expected-target",type=int)
     p.add_argument("--github-output",action="store_true")
+    p.add_argument("--skip-after-cutoff",action="store_true")
     p.add_argument("--summary-label",default="Publication check")
     args=p.parse_args()
-    report=inspect(args.repo_root,datetime.now(JST))
+    report=inspect(args.repo_root,datetime.now(JST),skip_after_cutoff=args.skip_after_cutoff and not args.require_published)
     status=report["status"]
     print(json.dumps(report,ensure_ascii=False,sort_keys=True))
     if args.github_output:

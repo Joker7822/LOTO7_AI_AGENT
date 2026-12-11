@@ -340,3 +340,26 @@ def test_authoritative_official_schedule_skips_retailer_fallback(monkeypatch):
     assert snapshot["official_schedule"] == {
         "round": 703, "date": "2026-11-13"}
     assert validation.RAKUTEN_LOTO_SALES_URL not in called
+
+
+def test_missing_round_remains_due_after_friday():
+    before={"回別":"第706回","抽せん日":"2026-12-04"}
+    for day in (12,13,18):
+        now=dt.datetime(2026,12,day,9,tzinfo=validation.JST)
+        assert expected_new_round(before,now)==(707,"2026-12-11")
+    assert expected_new_round(before,dt.datetime(2026,12,11,19,59,tzinfo=validation.JST)) is None
+
+def test_observed_holiday_schedule_and_gap():
+    before={"回別":"第709回","抽せん日":"2026-12-25"}
+    now=dt.datetime(2027,1,2,9,tzinfo=validation.JST)
+    assert expected_new_round(before,now,{"round":710,"date":"2027-01-08"}) is None
+    assert validation.schedule_continuity({"round":706},{"round":708,"date":"2026-12-18"})=={
+        "status":"missing_result_gap","expected_next_round":707,"observed_schedule_round":708,"missing_round_count":1}
+
+def test_fresh_result_must_not_skip_missing_round():
+    def row(number,date):
+        return {"回別":f"第{number}回","抽せん日":date,"本数字":"01 02 03 04 05 06 07","ボーナス数字":"08 09"}
+    later=row(708,"2026-12-18")
+    with pytest.raises(RuntimeError,match="contiguous"):
+        validation.verify_fresh_result([later],validation.validate_row(later),(707,"2026-12-11"))
+    validation.verify_fresh_result([row(707,"2026-12-11"),later],validation.validate_row(later),(707,"2026-12-11"))

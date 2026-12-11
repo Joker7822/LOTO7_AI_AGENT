@@ -58,10 +58,18 @@ jobs:
 
       - name: Verify canonical publication against actual ledger
         id: publication
+        env:
+          FINAL_ALERT: ${{ github.event_name == 'schedule' && github.event.schedule == '1 8 * * 5' }}
         shell: bash
         run: |
           set -euo pipefail
-          python3 production_publication_status.py --github-output --summary-label "Watchdog canonical check"
+          # Only the dedicated 17:01 schedule raises the weekly missed-deadline alarm.
+          # Event-driven probes must not turn one missed issue into repeated failures.
+          ARGS=()
+          if [ "$GITHUB_EVENT_NAME" != "schedule" ] || [ "$FINAL_ALERT" != "true" ]; then
+            ARGS+=(--skip-after-cutoff)
+          fi
+          python3 production_publication_status.py --github-output --summary-label "Watchdog canonical check" "${ARGS[@]}"
 
       - name: Dispatch recovery when needed
         if: steps.publication.outputs.publish == 'true'
@@ -80,7 +88,7 @@ jobs:
           done
           git fetch --no-tags --depth=1 origin main
           git reset --hard FETCH_HEAD
-          STATUS=$(python3 production_publication_status.py --summary-label "Final recovery check" | python3 -c 'import sys,json; print(json.load(sys.stdin)["status"])')
+          STATUS=$(python3 production_publication_status.py --skip-after-cutoff --summary-label "Final recovery check" | python3 -c 'import sys,json; print(json.load(sys.stdin)["status"])')
           if [ "$STATUS" != "NEEDS_PUBLICATION" ]; then
             exit 0
           fi

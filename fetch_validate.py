@@ -107,12 +107,15 @@ def validate_row(row: Dict[str, str]) -> Dict[str, object]:
     return {"round": round_no, "date": date.isoformat(), "main": list(main), "bonus": list(bonus)}
 
 
-def expected_new_round(before: Optional[Dict[str, str]], now: Optional[dt.datetime] = None) -> Optional[Tuple[int, str]]:
+def expected_new_round(before: Optional[Dict[str, str]], now: Optional[dt.datetime] = None,
+                       schedule: Optional[dict] = None) -> Optional[Tuple[int, str]]:
+    """Keep the oldest missing next round due until retrieved, even on later days."""
     if before is None:
         return None
     now = now or now_jst()
-    if now.weekday() != 4 or (now.hour, now.minute) < (20, 0):
-        return None
+    if now.tzinfo is None:
+        raise ValueError("timezone-aware clock required")
+    now = now.astimezone(JST)
     r = parse_round(before.get("回別", ""))
     if r is None:
         return None
@@ -120,20 +123,57 @@ def expected_new_round(before: Optional[Dict[str, str]], now: Optional[dt.dateti
         d = dt.date.fromisoformat(before.get("抽せん日", ""))
     except ValueError:
         return None
-    if d + dt.timedelta(days=7) == now.date():
-        return r + 1, now.date().isoformat()
+    due = d + dt.timedelta(days=7)
+    if isinstance(schedule, dict) and schedule.get("round") == r + 1:
+        try:
+            observed = dt.date.fromisoformat(schedule["date"])
+            if observed > d and observed.weekday() == 4:
+                due = observed
+        except (KeyError, TypeError, ValueError):
+            pass
+    if now >= dt.datetime.combine(due, dt.time(20), JST):
+        return r + 1, due.isoformat()
     return None
 
 
-def freshness_expected(
-    before: Optional[Dict[str, str]],
-    production_snapshot: bool = False,
-    now: Optional[dt.datetime] = None,
-) -> Optional[Tuple[int, str]]:
-    """Return a required fresh round unless Production is validating a pre-draw snapshot."""
+def freshness_expected(before: Optional[Dict[str, str]], production_snapshot: bool = False,
+                       now: Optional[dt.datetime] = None, schedule: Optional[dict] = None) -> Optional[Tuple[int, str]]:
     if production_snapshot:
         return None
-    return expected_new_round(before, now)
+    return expected_new_round(before, now, schedule)
+
+
+def schedule_continuity(primary: dict, schedule: dict) -> dict:
+    """A sales schedule is not proof that an intervening result was obtained."""
+    observed = schedule.get("round") if isinstance(schedule, dict) else None
+    expected = int(primary["round"]) + 1
+    if type(observed) is not int:
+        return {"status": "unverified_schedule", "expected_next_round": expected}
+    return {"status": ("continuous" if observed == expected else "missing_result_gap" if observed > expected else "stale_schedule"),
+            "expected_next_round": expected, "observed_schedule_round": observed,
+            "missing_round_count": max(0, observed - expected)}
+
+
+def verify_fresh_result(rows, primary, expected):
+    if expected is None:
+        return
+    expected_round, earliest_date = expected
+    through = int(primary["round"])
+    by_round = {}
+    for row in rows:
+        number = parse_round(row.get("回別", ""))
+        if number is not None and expected_round <= number <= through:
+            if number in by_round:
+                raise RuntimeError("duplicate fresh result round")
+            by_round[number] = row
+    if through < expected_round or sorted(by_round) != list(range(expected_round, through + 1)):
+        raise RuntimeError(f"fresh result not available yet: expected contiguous round={expected_round}; got={through}")
+    first = validate_row(by_round[expected_round])
+    if first["date"] < earliest_date:
+        raise RuntimeError("fresh result date precedes expected draw date")
+    for number in range(expected_round+1, through+1):
+        if validate_row(by_round[number])["date"] <= validate_row(by_round[number-1])["date"]:
+            raise RuntimeError("fresh result dates are not increasing")
 
 
 def _round_segments(text: str, target_round: Optional[int]) -> List[str]:
@@ -516,7 +556,14 @@ def main() -> int:
 
     before_rows = read_rows(args.csv)
     before = latest_row(before_rows)
-    expected = freshness_expected(before, production_snapshot=args.production_snapshot)
+    prior_schedule = None
+    try:
+        previous = json.loads(args.report.read_text(encoding="utf-8"))
+        if previous.get("status") == "ok" and previous.get("verification") == "verified_two_result_sources" and before and previous.get("latest") == validate_row(before):
+            prior_schedule = (previous.get("sources") or {}).get("official_schedule")
+    except (OSError, ValueError, TypeError, KeyError):
+        pass
+    expected = freshness_expected(before, production_snapshot=args.production_snapshot, schedule=prior_schedule)
     last_error = ""
     prior_csv_sha256 = hashlib.sha256(args.csv.read_bytes()).hexdigest() if args.csv.is_file() else ""
     transient_only = True
@@ -533,15 +580,16 @@ def main() -> int:
                 raise RuntimeError("loto7.csv is empty after fetch")
             primary = validate_row(latest)
 
-            if expected is not None:
-                expected_round, expected_date = expected
-                if int(primary["round"]) < expected_round or str(primary["date"]) != expected_date:
-                    raise RuntimeError(
-                        f"fresh result not available yet: expected round={expected_round} date={expected_date}; "
-                        f"got round={primary['round']} date={primary['date']}"
-                    )
-
+            # Re-evaluate the due round during a long retry window as well.
+            due = expected or freshness_expected(before, production_snapshot=args.production_snapshot, schedule=prior_schedule)
+            verify_fresh_result(rows, primary, due)
+            expected = due
             sources = source_snapshot(int(primary["round"]))
+            continuity = schedule_continuity(primary, sources.get("official_schedule", {}))
+            if not args.production_snapshot and continuity["status"] == "missing_result_gap":
+                # After 20:00, a schedule jump cannot be accepted as a fresh result.
+                if expected is not None or expected_new_round(latest) is not None:
+                    raise RuntimeError("official next schedule advances past missing result round(s)")
             verification, notes = compare_sources(primary, sources)
             if verification == "degraded_single_result_source":
                 prior_secondary = previously_verified_secondary(args.report, args.csv, primary)
@@ -578,6 +626,8 @@ def main() -> int:
                     else "require_current_draw_after_friday_20_jst"
                 ),
                 "sources": sources,
+                "schedule_continuity": continuity,
+                "result_freshness": "pending_missing_round" if continuity["status"] == "missing_result_gap" else "verified_latest_result" if verification == "verified_two_result_sources" else "unverified_latest_result",
                 "verification_provenance": {
                     "primary_domain": "takarakuji.rakuten.co.jp",
                     "primary_method": "recorded_published_csv_result",
