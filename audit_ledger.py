@@ -411,7 +411,8 @@ def append_current_predictions(
 def append_actual_snapshots(
     loto_rows,preds:Path,actuals:Path,source_report:Path,corrections:Optional[Path]=None
 )->int:
-    targets={rno(r.get("target_round","")) for r in active_prediction_rows(preds,corrections)}-{None}
+    observed=active_prediction_rows(preds,corrections)+recovered_prediction_rows(preds,corrections)
+    targets={rno(r.get("target_round","")) for r in observed}-{None}
     existing=read_csv(actuals)
     latest_by={}
     for r in existing:
@@ -465,9 +466,9 @@ def append_actual_snapshots(
 
 
 def reconcile(
-    preds:Path,actuals:Path,recon:Path,corrections:Optional[Path]=None
+    preds:Path,actuals:Path,recon:Path,corrections:Optional[Path]=None, *, recovered_only: bool=False
 )->List[Dict[str,str]]:
-    ps=active_prediction_rows(preds,corrections)
+    ps=recovered_prediction_rows(preds,corrections) if recovered_only else active_prediction_rows(preds,corrections)
     aa=read_csv(actuals)
     latest={}
     for a in aa:
@@ -478,6 +479,8 @@ def reconcile(
         n=rno(p.get("target_round",""))
         a=latest.get(n)
         if not a:
+            continue
+        if recovered_only and (a.get("source_status") != "ok" or a.get("source_verification") != "verified_two_result_sources"):
             continue
         pred=nums(p.get("predicted_numbers",""))
         main=nums(a.get("main_numbers",""))
@@ -493,13 +496,70 @@ def reconcile(
             "predicted_numbers":p.get("predicted_numbers",""),"actual_draw_date":a.get("draw_date",""),
             "actual_main_numbers":a.get("main_numbers",""),"actual_bonus_numbers":a.get("bonus_numbers",""),
             "main_hits":str(mh),"bonus_hits":str(bh),"grade":g,"prize_amount":amount,
-            "purchase_cost":f"{cost}円",
-            "net_result":f"{val-cost}円" if val is not None else "確認できません",
+            "purchase_cost":"" if recovered_only else f"{cost}円",
+            "net_result":"" if recovered_only else (f"{val-cost}円" if val is not None else "確認できません"),
             "model_version":p.get("model_version",""),"prediction_id":p.get("prediction_id",""),
             "result_id":a.get("result_id","")
         })
     write_csv(recon,rows,RECON_FIELDS)
     return rows
+
+
+RECOVERY_REASON = "publication_failed_recovered_from_predraw_log_not_formally_issued"
+
+
+def recovered_prediction_rows(preds: Path, corrections: Optional[Path]) -> List[Dict[str,str]]:
+    """Actual pre-draw predictions recovered after failed publication; not issued."""
+    if corrections is None:
+        return []
+    events = {r["prediction_id"]: r for r in read_csv(corrections)
+              if r.get("action") == "invalidate" and r.get("reason") == RECOVERY_REASON}
+    grouped = {}
+    for row in read_csv(preds):
+        if row.get("prediction_id") in events:
+            grouped.setdefault(rno(row.get("target_round","")), []).append(row)
+    result = []
+    for target, rows in grouped.items():
+        try:
+            geometry35.validate_issued_rows(rows, target)
+            rows.sort(key=lambda r: int(r["ticket"]))
+            if len({r["prediction_id"] for r in rows}) != 5:
+                continue
+            if any(len({r.get(key) for r in rows}) != 1 for key in (
+                    "prediction_created_at_jst","base_round","base_draw_date",
+                    "target_draw_date_estimate","model_version","data_sha256")):
+                continue
+            first = rows[0]
+            times = {events[r["prediction_id"]]["corrected_at_jst"] for r in rows}
+            if len(times) != 1 or rno(first["base_round"]) != target - 1:
+                continue
+            made = dt.datetime.fromisoformat(first["prediction_created_at_jst"])
+            recovered = dt.datetime.fromisoformat(next(iter(times)))
+            cutoff = dt.datetime.fromisoformat(first["target_draw_date_estimate"] + "T18:00:00+09:00")
+            if made.tzinfo is None or recovered.tzinfo is None or not made < cutoff <= recovered:
+                continue
+            result.extend(rows)
+        except (ValueError, KeyError, TypeError):
+            continue
+    return result
+
+
+def render_recovered_prediction(preds: Path, corrections: Optional[Path], target: Optional[int]) -> Optional[str]:
+    rows = [r for r in recovered_prediction_rows(preds, corrections)
+            if rno(r["target_round"]) == target]
+    if not rows:
+        return None
+    first = rows[0]
+    events = {r["prediction_id"]: r for r in read_csv(corrections)
+              if r.get("reason") == RECOVERY_REASON}
+    recovered = events[first["prediction_id"]]["corrected_at_jst"]
+    lines = ["LOTO7 最新予測", "=" * 56, f"対象回: 第{target}回",
+             "Production: 実予測生成済み（復旧登録・正式発行は未完了）",
+             f"予測基準: {first['base_round']} / {first['base_draw_date']}",
+             f"予測作成(JST): {first['prediction_created_at_jst']}",
+             f"復旧登録(JST): {recovered}", f"モデル: {first['model_version']}", ""]
+    lines += [f"{r['ticket']}. {r['predicted_numbers']}" for r in rows]
+    return "\n".join(lines) + "\n"
 
 
 def render_latest(
@@ -510,6 +570,9 @@ def render_latest(
         ps=[p for p in ps if (rno(p.get("target_round","")) or -1)>latest_actual_round]
     if not ps:
         next_round=(latest_actual_round+1) if latest_actual_round is not None else None
+        recovered=render_recovered_prediction(preds,corrections,next_round)
+        if recovered is not None:
+            return recovered
         lines=["LOTO7 最新予測","="*56]
         if next_round is not None:
             lines.append(f"対象回: 第{next_round}回")
@@ -666,6 +729,8 @@ def main()->int:
         write_csv(actuals,[],ACTUAL_FIELDS)
     append_actual_snapshots(loto,preds,actuals,sr,corrections)
     rec=reconcile(preds,actuals,recon,corrections)
+    if recovered_prediction_rows(preds,corrections):
+        reconcile(preds,actuals,out/"recovered_prediction_reconciliation.csv",corrections,recovered_only=True)
     write_prediction_history_view(history,preds,rec,corrections)
 
     latest_actual=max((rno(r.get("回別","")) or -1 for r in loto),default=-1)

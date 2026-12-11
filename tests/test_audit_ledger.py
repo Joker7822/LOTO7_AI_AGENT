@@ -121,3 +121,39 @@ def test_audit_checkpoint_source_does_not_auto_freeze_candidate_tickets():
     text=Path("audit_ledger.py").read_text(encoding="utf-8")
     main_body=text.split("def main()->int:",1)[1]
     assert "append_current_predictions(" not in main_body
+
+
+def test_actual_recovered_predictions_visible_and_separately_graded(tmp_path):
+    from audit_ledger import (render_latest, recovered_prediction_rows, reconcile,
+                              CORRECTION_FIELDS, ACTUAL_FIELDS, RECOVERY_REASON)
+    preds=tmp_path/"predictions.csv"
+    corrections=tmp_path/"prediction_corrections.csv"
+    actuals=tmp_path/"actual_results.csv"
+    rows=[]
+    for i in range(5):
+        rows.append(dict(prediction_id=f"recovery-{i}", ticket=str(i+1),
+            target_round="第707回", base_round="第706回", base_draw_date="2026-12-04",
+            target_draw_date_estimate="2026-12-11", prediction_created_at_jst="2026-12-11T17:15:18+09:00",
+            predicted_numbers=" ".join(f"{n:02d}" for n in range(i*7+1,i*7+8)),
+            model_version="baseline-5fdb8dc2ad+production-ai-ranked35-roi-cooccurrence-v4",
+            data_sha256="a"*64))
+    write_csv(preds,rows,PRED_FIELDS)
+    write_csv(corrections,[dict(prediction_id=r["prediction_id"], action="invalidate",
+        reason=RECOVERY_REASON, corrected_at_jst="2026-12-11T18:12:07+09:00")
+        for r in rows],CORRECTION_FIELDS)
+    assert len(read_csv(preds))==len(recovered_prediction_rows(preds,corrections))==5
+    assert active_prediction_rows(preds,corrections)==[]
+    assert "実予測生成済み" in render_latest(preds,corrections,706)
+    assert "1. 01 02 03 04 05 06 07" in render_latest(preds,corrections,706)
+    assert "第708回" in render_latest(preds,corrections,707)
+    actual=dict(round="第707回",draw_date="2026-12-11",main_numbers="01 02 03 04 05 06 07",
+        bonus_numbers="36 37",source_status="ok",source_verification="verified_two_result_sources",
+        **{"1等当選金額":"100円"})
+    write_csv(actuals,[actual],ACTUAL_FIELDS)
+    assert reconcile(preds,actuals,tmp_path/"formal.csv",corrections)==[]
+    grades=reconcile(preds,actuals,tmp_path/"recovered.csv",corrections,recovered_only=True)
+    assert len(grades)==5 and grades[0]["grade"]=="1等"
+    assert all(r["purchase_cost"]==r["net_result"]=="" for r in grades)
+    actual["source_status"]="historical"
+    write_csv(actuals,[actual],ACTUAL_FIELDS)
+    assert reconcile(preds,actuals,tmp_path/"recovered.csv",corrections,recovered_only=True)==[]
