@@ -10,7 +10,7 @@ def test_weekly_prediction_cron_is_owned_by_dedicated_publisher():
     assert '- cron: "7 2 * * 5"' in publisher
     assert '- cron: "13 3 * * 5"' in publisher
     assert '- cron: "17 4 * * 5"' in publisher
-    assert "lead-time probe" in publisher
+    assert "production_publication_status.py --github-output" in publisher
     assert "weekly_production_prediction.py" in publisher
     assert "--production-snapshot" in publisher
     assert '- cron: "0 4 * * 5"' not in continuous
@@ -27,24 +27,17 @@ def test_event_driven_recovery_wakes_publisher_after_delayed_scheduler():
     assert '"Pair Context v2 Numeric Diagnostics"' in publisher
     assert "    branches: [main]" in publisher
     assert "Gate Production publication window" in publisher
-    assert 'TZ=Asia/Tokyo date +%u' in publisher
-    assert '[ "${HM}" -lt 1300 ]' in publisher
-    assert '[ "${HM}" -ge 1700 ]' in publisher
-    assert "today's Production is already published; clean no-op" in publisher
-    assert "lead-time probe completed before 13:00 JST; clean no-op" in publisher
-    assert "fail-closed cutoff" in publisher
-    assert "delayed GitHub recovery allowed until 16:59 JST" in publisher
+    assert "production_publication_status.py --github-output" in publisher
     assert "steps.publication_gate.outputs.publish == 'true'" in publisher
+    assert "Remote canonical publication verification" in publisher
 
 
 def test_fallback_noops_after_success_and_fails_closed_after_cutoff():
     fallback = Path(".github/workflows/weekly_production_fallback.yml").read_text(encoding="utf-8")
-
     assert "Gate Production publication window" in fallback
-    assert "today's Production is already published; clean no-op" in fallback
-    assert '[ "${HM}" -ge 1700 ]' in fallback
-    assert "fail-closed cutoff" in fallback
-    assert "delayed GitHub recovery allowed until 16:59 JST" in fallback
+    assert "production_publication_status.py --github-output" in fallback
+    assert "production_publication_deadline.py --before-push" in fallback
+    assert "Remote canonical publication verification" in fallback
     assert "steps.publication_gate.outputs.publish == 'true'" in fallback
 
 

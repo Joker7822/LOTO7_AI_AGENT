@@ -2,29 +2,18 @@
 from __future__ import annotations
 import argparse
 import json
-import os
 from datetime import datetime, time, timezone, timedelta
 from pathlib import Path
 
 JST = timezone(timedelta(hours=9))
 
-def late_707_window(now):
-    """Operator-authorized one-time recovery; normal 17:00 cutoff stays intact."""
-    if now.tzinfo is None:
-        return False
-    local = now.astimezone(JST)
-    return (os.environ.get("LOTO7_LATE_707") == "1"
-            and local.date().isoformat() == "2026-12-11"
-            and time(17) <= local.time() < time(17, 50))
-
 def check(source, now, *, before_push=False):
     if now.tzinfo is None:
         raise RuntimeError("timezone-aware clock required")
     local = now.astimezone(JST)
-    late = late_707_window(now)
-    if not late and (local.weekday() != 4 or not time(13) <= local.time() < time(17)):
+    if local.weekday() != 4 or not time(13) <= local.time() < time(17):
         raise RuntimeError("new Production allowed only Friday 13:00 to before 17:00 JST")
-    if before_push and local.time() >= (time(17,49) if late else time(16,59)):
+    if before_push and local.time() >= time(16,59):
         raise RuntimeError("insufficient time for safe push before 17:00 JST")
     if source.get("status") != "ok" or source.get("verification") != "verified_two_result_sources":
         raise RuntimeError("independent source verification required")
@@ -34,8 +23,6 @@ def check(source, now, *, before_push=False):
             upcoming.get("round") != latest["round"] + 1 or
             upcoming.get("date") != local.date().isoformat()):
         raise RuntimeError("today's next unobserved draw schedule not verified")
-    if late and (latest["round"] != 706 or upcoming["round"] != 707):
-        raise RuntimeError("one-time recovery restricted to round 707")
     return upcoming["round"]
 
 def main():

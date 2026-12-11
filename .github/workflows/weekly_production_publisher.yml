@@ -49,99 +49,23 @@ jobs:
     timeout-minutes: 45
     env:
       TZ: Asia/Tokyo
-      # Explicit one-time operator recovery, limited in Python to 2026-12-11 #707.
-      LOTO7_LATE_707: ${{ github.event_name == 'push' && '1' || '0' }}
 
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          ref: main
           persist-credentials: true
           fetch-depth: 0
 
       - name: Gate Production publication window
         id: publication_gate
-        env:
-          BACKUP_HEARTBEAT: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.name == 'Recursive Code and Meta Evolution' }}
         shell: bash
         run: |
           set -euo pipefail
-
-          DOW=$(TZ=Asia/Tokyo date +%u)
-          HM=$(TZ=Asia/Tokyo date +%H%M)
-
-          ALREADY_PUBLISHED=$(python3 - <<'PY'
-          import json
-          from datetime import datetime, timezone, timedelta
-          from pathlib import Path
-
-          path = Path("loto7_agent_output/weekly_production_prediction_state.json")
-          if not path.exists():
-              print("false")
-              raise SystemExit
-
-          try:
-              state = json.loads(path.read_text(encoding="utf-8"))
-          except Exception:
-              print("false")
-              raise SystemExit
-
-          today = datetime.now(timezone(timedelta(hours=9))).date().isoformat()
-          published_at = str(state.get("published_at_jst", ""))
-          print("true" if state.get("published") is True and published_at.startswith(today) else "false")
-          PY
-          )
-
-          if [ "${ALREADY_PUBLISHED}" = "true" ]; then
-            echo "publish=false" >> "${GITHUB_OUTPUT}"
-            echo "[PRODUCTION] today's Production is already published; clean no-op"
-            exit 0
-          fi
-
-          # Friday-only. Scheduled/workflow-run probes outside the publication day are benign.
-          if [ "${DOW}" != "5" ]; then
-            echo "publish=false" >> "${GITHUB_OUTPUT}"
-            if [ "${GITHUB_EVENT_NAME}" = "schedule" ] || [ "${GITHUB_EVENT_NAME}" = "workflow_run" ] || [ "${GITHUB_EVENT_NAME}" = "push" ]; then
-              echo "[PRODUCTION] automatic wake-up ignored outside Friday"
-              exit 0
-            fi
-            echo "::error::Production publisher manually triggered outside Friday publication day"
-            exit 1
-          fi
-
-          # 11:00/12:00 JST lead probes are intentionally early. If GitHub runs them on time,
-          # they are clean no-ops; if GitHub delays them into 13:00-16:59, they become recovery runs.
-          if [ "${HM}" -lt 1300 ]; then
-            echo "publish=false" >> "${GITHUB_OUTPUT}"
-            if [ "${GITHUB_EVENT_NAME}" = "schedule" ] || [ "${GITHUB_EVENT_NAME}" = "workflow_run" ] || [ "${GITHUB_EVENT_NAME}" = "push" ]; then
-              echo "[PRODUCTION] lead-time probe completed before 13:00 JST; clean no-op"
-              exit 0
-            fi
-            echo "::error::Manual Production publication is not allowed before Friday 13:00 JST"
-            exit 1
-          fi
-
-          # Recover GitHub-delayed runs only before the user-selected cutoff.
-          if [ "${HM}" -ge 1700 ] && ! { [ "$LOTO7_LATE_707" = "1" ] && [ "$(TZ=Asia/Tokyo date +%F)" = "2026-12-11" ] && [ "${HM}" -lt 1750 ]; }; then
-            echo "publish=false" >> "${GITHUB_OUTPUT}"
-            if [ "$BACKUP_HEARTBEAT" = true ]; then
-              echo "Heartbeat is too late; no publication attempted."
-              exit 0
-            fi
-            echo "::error::Production was not published before the 17:00 JST fail-closed cutoff"
-            exit 1
-          fi
-
-          echo "publish=true" >> "${GITHUB_OUTPUT}"
-          if [ "${HM}" -lt 1500 ]; then
-            echo "[PRODUCTION] normal publication allowed inside Friday 13:00-14:59 JST"
-          else
-            if [ "${HM}" -ge 1700 ]; then
-              echo "[PRODUCTION] operator-authorized late #707 recovery; cutoff 17:50 JST"
-            else
-              echo "[PRODUCTION] delayed GitHub recovery allowed until 16:59 JST"
-            fi
-          fi
+          git fetch --no-tags origin main
+          git reset --hard origin/main
+          python3 production_publication_status.py --github-output --summary-label "Initial canonical publication check"
 
       - name: Set up Python
         if: steps.publication_gate.outputs.publish == 'true'
@@ -218,10 +142,16 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          # New Production and its prospective control must both precede 17:00 JST.
-          if python production_publication_deadline.py; then
-            python first_prize_research.py --mode freeze
-            python first_prize_research.py --mode verify
+          if [ "$(TZ=Asia/Tokyo date +%H%M)" -lt 1700 ]; then
+            git diff --exit-code -- research/first_prize_oos
+            if python first_prize_research.py --mode freeze && python first_prize_research.py --mode verify; then
+              echo "Research control: VERIFIED" >> "$GITHUB_STEP_SUMMARY"
+            else
+              git restore --source=HEAD --staged --worktree -- research/first_prize_oos
+              git clean -f -- research/first_prize_oos
+              echo "::warning::Independent research freeze failed; no research evidence will be committed."
+              echo "Research control: FAILED (excluded from prospective OOS)" >> "$GITHUB_STEP_SUMMARY"
+            fi
           else
             echo "::error::New publication cannot proceed at/after 17:00 JST"
             exit 1
@@ -252,12 +182,20 @@ jobs:
           print(obj.get('target_round', 'unknown'))
           PY
             )
+            python production_publication_status.py --require-published --summary-label "Local ledger verification"
             git commit -m "chore: freeze weekly Production ${TARGET}"
             git pull --rebase
             python production_publication_deadline.py --before-push
+            python production_publication_status.py --require-published --summary-label "Rebased ledger verification"
             timeout 30s git push origin HEAD:main
+            PUBLISHED_COMMIT=$(git rev-parse HEAD)
+            git fetch --no-tags origin main
+            git merge-base --is-ancestor "$PUBLISHED_COMMIT" origin/main
+            git reset --hard origin/main
+            python production_publication_status.py --require-published --expected-target "$(printf %s "$TARGET" | tr -cd 0-9)" --summary-label "Remote canonical publication verification"
           else
             echo "[PRODUCTION] canonical Production already current"
+            python production_publication_status.py --require-published --summary-label "Canonical no-change verification"
           fi
 
       - name: Show Production state

@@ -30,18 +30,8 @@ def test_both_publishers_recheck_before_generation_and_push():
         assert w.index("git pull --rebase") < w.index("python production_publication_deadline.py --before-push") < w.index("timeout 30s git push")
 
 
-def test_one_time_recovery_707(monkeypatch):
+def test_expired_emergency_override_cannot_bypass_deadline(monkeypatch):
     monkeypatch.setenv("LOTO7_LATE_707","1")
     s={**SOURCE,"latest":{"round":706},"sources":{"official_schedule":{"round":707,"date":"2026-12-11"}}}
-    assert check(s,datetime(2026,12,11,17,15,tzinfo=JST))==707
-    with pytest.raises(RuntimeError):
-        check(s,datetime(2026,12,11,17,50,tzinfo=JST))
-    with pytest.raises(RuntimeError):
-        check(s,datetime(2026,12,11,17,49,tzinfo=JST),before_push=True)
-    with pytest.raises(RuntimeError):
-        check(SOURCE,datetime(2026,11,27,17,15,tzinfo=JST))
-    with pytest.raises(RuntimeError):
-        check({**s,"latest":{"round":707},"sources":{"official_schedule":{"round":708,"date":"2026-12-11"}}},datetime(2026,12,11,17,15,tzinfo=JST))
-    monkeypatch.delenv("LOTO7_LATE_707")
     with pytest.raises(RuntimeError):
         check(s,datetime(2026,12,11,17,15,tzinfo=JST))

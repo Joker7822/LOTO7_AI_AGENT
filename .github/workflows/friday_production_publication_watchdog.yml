@@ -2,16 +2,33 @@ name: Friday Production Publication Watchdog
 
 on:
   schedule:
-    # Redundant checks at non-zero minutes (UTC -> JST +09:00).
-    - cron: "37 4 * * 5"   # Friday 13:37 JST
-    - cron: "41 5 * * 5"   # Friday 14:41 JST
-    - cron: "19 7 * * 5"   # Friday 16:19 JST
-    - cron: "49 7 * * 5"   # Friday 16:49 JST
-    - cron: "1 8 * * 5"    # Friday 17:01 JST, alert only
+    # UTC 04:00-07:45 = JST 13:00-16:45, 16 checks.
+    - cron: "0,15,30,45 4-7 * * 5"
+    # Alert only after 17:00 JST.
+    - cron: "1 8 * * 5"
+  workflow_run:
+    workflows:
+      - "Champion Calibration Future OOS"
+      - "Signal Expert Attribution Future OOS"
+      - "Pair Context v2 Numeric Diagnostics"
+      - "Recursive Code and Meta Evolution"
+      - "Continuous LOTO7 Research v4"
+      - "Always-on Accuracy Research"
+      - "Research Evolution Round-2 Replay"
+      - "Autonomous Research Data Quality and Priority Recovery"
+      - "Open-ended Autonomous Evolution"
+      - "Frequent Online Research Discovery and Verified Applications"
+      - "Continuous Learning Agent Prospective"
+      - "Advanced Statistical Validation Lab"
+      - "Online Evidence Intelligence and Practical Research Handoff"
+      - "Evidence-Grounded Research Intelligence Core"
+    types: [completed]
+    branches: [main]
   push:
     branches: [main]
     paths:
       - ".github/workflows/friday_production_publication_watchdog.yml"
+      - "production_publication_status.py"
   workflow_dispatch:
 
 permissions:
@@ -24,7 +41,12 @@ concurrency:
 
 jobs:
   verify-and-recover:
-    if: github.ref == 'refs/heads/main'
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.head_branch == 'main' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        github.event.workflow_run.event != 'pull_request'))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -34,65 +56,33 @@ jobs:
           ref: main
           persist-credentials: false
 
-      - name: Check publication and dispatch canonical publisher when missing
+      - name: Verify canonical publication against actual ledger
+        id: publication
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 production_publication_status.py --github-output --summary-label "Watchdog canonical check"
+
+      - name: Dispatch recovery when needed
+        if: steps.publication.outputs.publish == 'true'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          # Never create a post-outcome forecast, even when push/dispatch is late.
-          DOW=$(TZ=Asia/Tokyo date +%u)
-          HM=$(TZ=Asia/Tokyo date +%H%M)
-          if [ "${DOW}" != "5" ] || [ "${HM}" -lt 1300 ]; then
-            echo "[PRODUCTION-WATCHDOG] Outside Friday from 13:00 JST; no dispatch"
-            exit 0
-          fi
-
-          # Refresh from main: the queued checkout SHA might precede a publication.
-          git fetch --no-tags --depth=1 origin main
-          git reset --hard FETCH_HEAD
-
-          ALREADY_PUBLISHED=$(python3 - <<'PY'
-          import json
-          from datetime import datetime, timedelta, timezone
-          from pathlib import Path
-
-          p = Path("loto7_agent_output/weekly_production_prediction_state.json")
-          try:
-              state = json.loads(p.read_text(encoding="utf-8"))
-          except (OSError, ValueError):
-              state = {}
-          today = datetime.now(timezone(timedelta(hours=9))).date().isoformat()
-          issued_today = state.get("published") is True and str(
-              state.get("published_at_jst", "")
-          ).startswith(today)
-          print("true" if issued_today else "false")
-          PY
-          )
-          if [ "${ALREADY_PUBLISHED}" = "true" ]; then
-            echo "[PRODUCTION-WATCHDOG] Today's canonical prediction is already issued"
-            exit 0
-          fi
-
-          if [ "${HM}" -ge 1700 ]; then
-            echo "::error::17:00 JST cutoff missed; do not create a new prediction."
-            exit 1
-          fi
-          if [ "${HM}" -ge 1500 ]; then
-            echo "::warning::Canonical prediction is late (after 15:00 JST)."
-            echo "Production publication overdue; recovery requested before 17:00 JST." >> "$GITHUB_STEP_SUMMARY"
-          fi
-
-          # Avoid redundant dispatches while the publisher/fallback is active.
-          for WF in weekly_production_publisher.yml weekly_production_fallback.yml; do
+          for WF in weekly_production_publisher.yml weekly_production_fallback.yml publish_production_now.yml; do
             ACTIVE=$(gh api "/repos/${GITHUB_REPOSITORY}/actions/workflows/${WF}/runs?per_page=100" \
-              --jq '[.workflow_runs[] | select(.head_branch == "main" and (.status == "queued" or .status == "in_progress" or .status == "waiting" or .status == "pending"))] | length')
+              --jq '[.workflow_runs[] | select(.head_branch == "main" and (.status == "queued" or .status == "in_progress" or .status == "waiting" or .status == "pending" or .status == "requested"))] | length')
             if [ "${ACTIVE}" -gt 0 ]; then
-              echo "[PRODUCTION-WATCHDOG] ${WF} already active: ${ACTIVE}; no duplicate"
+              echo "Recovery status: PUBLISHER_ACTIVE (${WF})" >> "$GITHUB_STEP_SUMMARY"
               exit 0
             fi
           done
-
-          echo "[PRODUCTION-WATCHDOG] Missing canonical publication; dispatching guarded publisher"
+          git fetch --no-tags --depth=1 origin main
+          git reset --hard FETCH_HEAD
+          STATUS=$(python3 production_publication_status.py --summary-label "Final recovery check" | python3 -c 'import sys,json; print(json.load(sys.stdin)["status"])')
+          if [ "$STATUS" != "NEEDS_PUBLICATION" ]; then
+            exit 0
+          fi
           gh workflow run weekly_production_publisher.yml --repo "${GITHUB_REPOSITORY}" --ref main
-          echo "Canonical Production publisher dispatched for pre-draw recovery." >> "${GITHUB_STEP_SUMMARY}"
+          echo "Recovery status: DISPATCHED (not yet published)" >> "$GITHUB_STEP_SUMMARY"
