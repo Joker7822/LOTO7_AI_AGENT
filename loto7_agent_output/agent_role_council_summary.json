@@ -1,9 +1,9 @@
 {
   "version": "loto7-agent-role-council-v1",
-  "checked_at_jst": "2026-12-11T01:01:30+09:00",
+  "checked_at_jst": "2026-12-11T18:29:29+09:00",
   "latest_resolved_round": 706,
   "overall": "watch",
-  "input_snapshot_sha256": "b2522e5e25c3133ada356eca8f463de504d1d5bf05d841b5f0f4fe708e63b3b5",
+  "input_snapshot_sha256": "d7edc3d0c9781c2e40a2766e570b2a6a9796257447e2191aa914d9483abe35a4",
   "governance": {
     "authority": "read_only_advisory",
     "permissions": {
@@ -76,13 +76,13 @@
       ]
     },
     "release_operations": {
-      "status": "ok",
+      "status": "watch",
       "findings": [
         {
-          "level": "ok",
-          "code": "RELEASE_SCHEDULE_GUARD",
-          "evidence": "next=707 on 2026-12-11; already_published=False",
-          "next_action": "Continue predeclared workflow."
+          "level": "watch",
+          "code": "DRAW_SCHEDULE_NOT_VERIFIED",
+          "evidence": "expected target=707",
+          "next_action": "Verify the official next draw date; do not infer publishing deadlines."
         }
       ]
     }
@@ -103,6 +103,15 @@
       "issue_code": "NO_EARLY_PORTFOLIO_CLAIM",
       "evidence": "holdout=13/26",
       "next_action": "Keep all comparator evidence and wait until 26/26 for independent confirmation.",
+      "existing_workflow_or_human_required": true,
+      "autonomous_production_write_allowed": false
+    },
+    {
+      "priority": "watch",
+      "owner": "release_operations",
+      "issue_code": "DRAW_SCHEDULE_NOT_VERIFIED",
+      "evidence": "expected target=707",
+      "next_action": "Verify the official next draw date; do not infer publishing deadlines.",
       "existing_workflow_or_human_required": true,
       "autonomous_production_write_allowed": false
     }
