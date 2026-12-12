@@ -1,7 +1,7 @@
 # Open-ended Autonomous Evolution
 
-- Total research generations: **267798** (no predefined global cap)
-- Latest execution: **1318** candidate evaluations
+- Total research generations: **269200** (no predefined global cap)
+- Latest execution: **1402** candidate evaluations
 - Data SHA256: 8c9cbd09b7602d51321b28265addcf082154d7277deeb4e5f80d1df219ec1b81
 - Source verification: verified_two_result_sources
 - Latest unverified draw excluded: False
