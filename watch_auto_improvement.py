@@ -104,7 +104,7 @@ def compare_prefixes(x: np.ndarray, n: int = MAX_BACKTEST_ROUNDS) -> dict:
     }
 
 
-def evaluate(root: Path, *, now: datetime | None = None) -> dict:
+def evaluate(root: Path, *, now: datetime | None = None, refresh_council: bool = False) -> dict:
     root = root.resolve()
     out = root / "loto7_agent_output"
     watch_file = out / "agent_role_council_summary.json"
@@ -123,16 +123,26 @@ def evaluate(root: Path, *, now: datetime | None = None) -> dict:
     model = json.loads(champion.read_text(encoding="utf-8"))
     x, clean = make_history(read_csv_flexible(csv))
     latest = council.round_id(clean["回別"].iloc[-1])
-    if (watch.get("latest_resolved_round") != latest
-            or not isinstance(watch.get("handoff_tasks"), list)
-            or guard.get("data_sha256") != before["loto7.csv"]):
+    if guard.get("data_sha256") != before["loto7.csv"]:
         raise ValueError("stale council or research guard; no automatic repair claim")
-    codes = [t.get("issue_code") for t in watch["handoff_tasks"]]
-    if len(codes) != len(set(codes)):
-        raise ValueError("duplicate operational WATCH action")
+    # Re-evaluate the advisory council without modifying its persisted reports.
+    if refresh_council:
+        watch = council.evaluate(root, now)
+        if (watch.get("governance", {}).get("authority") != "read_only_advisory"
+                or watch.get("governance", {}).get("production_promotion_eligible") is not False
+                or not isinstance(watch.get("input_snapshot_sha256"), str)
+                or len(watch["input_snapshot_sha256"]) != 64):
+            raise ValueError("invalid read-only council evidence")
+    if (watch.get("latest_resolved_round") != latest
+            or not isinstance(watch.get("handoff_tasks"), list)):
+        raise ValueError("stale council or research guard; no automatic repair claim")
     if any(not isinstance(t, dict) or t.get("priority") not in {"watch", "block"}
+           or not isinstance(t.get("issue_code"), str) or not t["issue_code"]
            for t in watch["handoff_tasks"]):
         raise ValueError("malformed operational watch handoff")
+    codes = [t["issue_code"] for t in watch["handoff_tasks"]]
+    if len(codes) != len(set(codes)):
+        raise ValueError("duplicate operational WATCH action")
     trust = False
     if (source.get("status") == "ok"
             and source.get("verification") == "verified_two_result_sources"
@@ -211,6 +221,11 @@ def evaluate(root: Path, *, now: datetime | None = None) -> dict:
         "watched_incident_codes": codes,
         "issues": issues,
         "source_files_sha256": before,
+        "council_evidence_origin": "fresh_read_only_review" if refresh_council else "saved_council_report",
+        "council_input_snapshot_sha256": watch.get("input_snapshot_sha256"),
+        "council_checked_at_jst": watch.get("checked_at_jst"),
+        "council_overall": watch.get("overall"),
+        "council_report_sha256": hashlib.sha256(json.dumps(watch, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8")).hexdigest(),
         "new_optimizer_trials": 0,
         "past_frozen_vectors_recomputed": False,
         "registered_future_oos_modified": False,
@@ -229,6 +244,7 @@ def markdown(result: dict) -> str:
         f"- Result: **{result['status']}**",
         f"- Trusted source: {result['source_two_result_verified']}; round #{result['source_round']}",
         f"- Champion (unchanged): `{result['champion_version']}`",
+        f"- Council evidence: {result.get('council_evidence_origin', 'unknown')}; snapshot {result.get('council_input_snapshot_sha256', '')}",
         f"- Budget: {result['guard_mode']} / {result['same_data_trials_used']}/{result['same_data_trials_limit']}",
         "",
     ]
@@ -261,8 +277,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Bounded safe handling of operational watch items")
     parser.add_argument("--repo-root", type=Path, default=Path("."))
     parser.add_argument("--out-dir", type=Path, default=Path("loto7_agent_output"))
+    parser.add_argument("--refresh-council", action="store_true", help="Evaluate fresh read-only council evidence without writing its report")
     args = parser.parse_args()
-    result = evaluate(args.repo_root)
+    result = evaluate(args.repo_root, refresh_council=args.refresh_council)
     args.out_dir.mkdir(parents=True, exist_ok=True)
     (args.out_dir / REPORT_FILE).write_text(
         json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False) + "\n",

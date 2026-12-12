@@ -203,3 +203,44 @@ def test_workflow_has_only_two_report_outputs_and_trigger_from_council():
     assert "loto7_agent_output/watch_auto_improvement_report.json" in workflow
     assert "loto7_agent_output/watch_auto_improvement_report.md" in workflow
     assert "model_champion.json" not in workflow.split("git add --", 1)[1].split("\n", 4)[0]
+
+
+def test_refresh_council_uses_current_read_only_evidence_without_writing(project, monkeypatch):
+    p=project/"loto7_agent_output/agent_role_council_summary.json"
+    current=council.round_id(make_history(read_csv_flexible(project/"loto7.csv"))[1]["回別"].iloc[-1])
+    fresh=json.loads(p.read_text())
+    fresh.update(latest_resolved_round=current, input_snapshot_sha256="a"*64,
+                 governance={"authority":"read_only_advisory","production_promotion_eligible":False})
+    update(p,lambda j:j.update(latest_resolved_round=current-1))
+    before=p.read_bytes()
+    monkeypatch.setattr(council,"evaluate",lambda *a: fresh)
+    result=auto.evaluate(project,now=NOW,refresh_council=True)
+    assert result["source_round"]==current
+    assert result["council_evidence_origin"]=="fresh_read_only_review"
+    assert result["council_input_snapshot_sha256"]=="a"*64
+    assert result["new_optimizer_trials"]==0
+    assert p.read_bytes()==before
+
+def test_refresh_council_cannot_override_corrupt_guard(project, monkeypatch):
+    p=project/"loto7_agent_output/research_cycle_guard.json"
+    update(p,lambda j:j.update(data_sha256="0"*64))
+    def never(*args):
+        pytest.fail("must not refresh council against mismatched research guard")
+    monkeypatch.setattr(council,"evaluate",never)
+    with pytest.raises(ValueError,match="stale council"):
+        auto.evaluate(project,now=NOW,refresh_council=True)
+
+def test_refresh_council_rejects_unauthorized_evidence(project, monkeypatch):
+    monkeypatch.setattr(council,"evaluate",lambda *a: {"governance":{"authority":"write","production_promotion_eligible":True}})
+    with pytest.raises(ValueError,match="invalid read-only council"):
+        auto.evaluate(project,now=NOW,refresh_council=True)
+
+def test_workflow_waits_for_sync_and_reviews_live_council():
+    w=(ROOT/".github/workflows/watch_auto_improvement.yml").read_text()
+    assert "PENDING_GENERATION_SYNC" in w
+    assert "--refresh-council" in w
+    assert "github.event.workflow_run.head_repository.full_name == github.repository" in w
+    assert "github.event.workflow_run.event != 'pull_request'" in w
+    assert "steps.triage.outputs.report_ready == 'true'" in w
+    owner=(ROOT/".github/workflows/continuous_loto7_v4.yml").read_text()
+    assert 'gh workflow run agent_role_council.yml --ref main' in owner

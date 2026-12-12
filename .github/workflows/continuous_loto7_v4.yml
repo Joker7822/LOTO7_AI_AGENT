@@ -138,6 +138,13 @@ jobs:
           echo "::error::Could not persist generation synchronization safely"
           exit 1
 
+      # Bot checkpoint pushes do not trigger push workflows.
+      - name: Request fresh role council after committed generation sync
+        if: steps.generation_sync.outputs.status == 'SYNCED'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run agent_role_council.yml --ref main --repo "$GITHUB_REPOSITORY"
+
       - name: Verify newest evidence and locked historical regressions
         run: |
           python -m compileall -q .

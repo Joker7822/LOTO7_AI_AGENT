@@ -8,6 +8,7 @@ on:
   workflow_run:
     workflows: ["LOTO7 Agent Role Council"]
     types: [completed]
+    branches: [main]
   push:
     branches: [main]
     paths:
@@ -30,7 +31,13 @@ concurrency:
 
 jobs:
   bounded-auto-triage:
-    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
+    if: >-
+      (github.event_name == 'pull_request' || github.ref == 'refs/heads/main') &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_branch == 'main' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        github.event.workflow_run.event != 'pull_request'))
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
@@ -53,17 +60,21 @@ jobs:
           python -m compileall -q watch_auto_improvement.py
           python -m pytest -q tests/test_watch_auto_improvement.py
           bash scripts/ci_verify_frozen_regressions.sh tests/test_agent_role_council.py
+      - name: Check current research generation
+        id: generation
+        run: python research_generation_sync.py --github-output
       - name: PR only - check real incident with absolutely no tracked-data writes
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && steps.generation.outputs.ready == 'true'
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p /tmp/loto7-watch-triage
-          python watch_auto_improvement.py --repo-root . --out-dir /tmp/loto7-watch-triage
+          python watch_auto_improvement.py --repo-root . --out-dir /tmp/loto7-watch-triage --refresh-council
           git diff --exit-code --
           test -z "$(git ls-files --others --exclude-standard)"
       - name: Investigate WATCH and record research-only correction
-        if: github.event_name != 'pull_request'
+        id: triage
+        if: github.event_name != 'pull_request' && steps.generation.outputs.ready == 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -72,11 +83,19 @@ jobs:
           for attempt in 1 2 3 4 5; do
             git fetch origin main
             git reset --hard origin/main
-            python watch_auto_improvement.py --repo-root . --out-dir loto7_agent_output
+            READY=$(python research_generation_sync.py | python -c 'import sys,json; print(json.load(sys.stdin)["status"])')
+            if [ "$READY" = PENDING_GENERATION_SYNC ]; then
+              echo "WAITING_FOR_GENERATION_SYNC: no repair claim" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            test "$READY" = CURRENT
+            python watch_auto_improvement.py --repo-root . --out-dir loto7_agent_output --refresh-council
             python - <<'PY'
           import json
           from pathlib import Path
           j=json.loads(Path("loto7_agent_output/watch_auto_improvement_report.json").read_text())
+          assert j["council_evidence_origin"] == "fresh_read_only_review"
+          assert len(j["council_input_snapshot_sha256"]) == 64
           assert j["new_optimizer_trials"] == 0
           assert j["production_modified"] is False
           assert j["champion_modified"] is False
@@ -101,11 +120,13 @@ jobs:
             test -z "$unexpected" || { echo "::error::Forbidden staged path: $unexpected"; exit 1; }
             if git diff --cached --quiet; then
               echo "No WATCH triage report change"
+              echo "report_ready=true" >> "$GITHUB_OUTPUT"
               break
             fi
             git commit -m "research: audit WATCH and test wide-integer research repair"
             if git push origin HEAD:main; then
               echo "Research-only WATCH improvement verified and published"
+              echo "report_ready=true" >> "$GITHUB_OUTPUT"
               break
             fi
             if [ "$attempt" = 5 ]; then
@@ -114,7 +135,7 @@ jobs:
             fi
           done
       - name: Publish transparent triage in Actions summary
-        if: success()
+        if: success() && ((github.event_name == 'pull_request' && steps.generation.outputs.ready == 'true') || steps.triage.outputs.report_ready == 'true')
         shell: bash
         run: |
           {
@@ -125,7 +146,7 @@ jobs:
             fi
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Archive safe repair research and evidence
-        if: github.event_name != 'pull_request' && success()
+        if: github.event_name != 'pull_request' && success() && steps.triage.outputs.report_ready == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: watch-automated-research-improvement
