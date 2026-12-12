@@ -1,20 +1,20 @@
 # Always-on Accuracy Research — bounded hourly activities
 
-- Last executed: **2026-12-11T20:14:04+09:00**
-- Completed audit cycles: **144**
-- This cycle: **budget_and_plan** / 科学的事前凍結欠損のため監査のみ：試行予算を守り次の検証を計画
-- Network discovery: **not_scheduled**
-- Trusted draw latest: **706**, two-source: **True**
+- Last executed: **2026-12-12T12:29:02+09:00**
+- Completed audit cycles: **145**
+- This cycle: **literature_search** / 科学的事前凍結欠損のため監査のみ：インターネットから最新の研究論文を検索
+- Network discovery: **searched**
+- Trusted draw latest: **707**, two-source: **True**
 - Registered science: **BLOCKED_MISSING_PREFROZEN_701**
 - Observation only: **True**; no future e-value calculation or model selection
-- Research guard: **WAIT_FOR_NEW_DATA**, same-data trials: **602/800**
-- Future actuals: portfolio 13/26, v2 6, fifth-expert 0
+- Research guard: **SEARCH**, same-data trials: **442/800**
+- Future actuals: portfolio 14/26, v2 7, fifth-expert 0
 
 ## Completed evidence review
 - 第701回の初回事前凍結欠損。登録済み将来検証・e値・モデル選定は停止。文献と入力資料の監査のみ。
-- 探索予算ガードがWAIT_FOR_NEW_DATA。既存データの無制限再探索は禁止。
 - 真正Future-OOSの実測がまだ不足。改善を断定しない。
-- 同一履歴の新規試行予算 602/800
+- オンライン論文の検索結果は未査読・未検証の研究候補であり、コードを自動採用しない。
+- オンライン検索: searched / 新規候補 0件
 
 ## Online research leads (unreviewed; do NOT deploy as algorithms)
 - [A Reproducible Machine-Learning Framework for Probabilistic Earthquake Forecasting in Bangladesh: Temporal Validation, Calibration, and Ensemble Evaluation](https://doi.org/10.22541/essoar.15013058/v1) (2026) — UNREVIEWED
