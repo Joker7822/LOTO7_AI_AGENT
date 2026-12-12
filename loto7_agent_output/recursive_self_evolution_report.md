@@ -1,7 +1,7 @@
 # Recursive self-evolution (research-only)
 
-- Total evolving program generations: **428638** (no global cap)
-- Last-run generations: **2123**
+- Total evolving program generations: **430445** (no global cap)
+- Last-run generations: **1807**
 - Mutation policy learned: **{'restart': 0.199, 'splice': 0.199, 'tune': 0.205, 'wrap': 0.199, 'crossover': 0.199}**
 - Historical selection fitness: **+0.00629221**
 - Independent draw-source verified: **True**
