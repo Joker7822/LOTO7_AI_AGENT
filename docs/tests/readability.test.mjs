@@ -16,7 +16,10 @@ test("simple initial screen shows draw, adopted ROI v2, 5 issued tickets and fut
   assert.match(html,/過去の仮想回収率/);
   assert.match(html,/旧モデルv1/);
   assert.match(html,/実際の購入/);
-  assert.match(html,/最新の予測5口/);
+  assert.match(html,/直近の正式発行5口/);
+  assert.match(html,/復旧登録した実予測の照合/);
+  assert.match(html,/次回の正式発行/);
+  assert.match(html,/正式発行・Future OOS・LIVE累計には加算しません/);
   assert.match(html,/確認できた情報だけ/);
 });
 

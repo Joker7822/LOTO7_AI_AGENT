@@ -90,3 +90,21 @@ def test_tampered_payout_or_issued_claim_is_hidden(tmp_path):
 
 def test_missing_archive_compatible_with_old_snapshot(tmp_path):
     assert preview(tmp_path,{})==({"version":"recovered-unissued-result-public-v1","status":"not_available","tickets":[]},{})
+
+
+def test_actual_recovery_archive_when_present():
+    """Pinned historical fixtures predate recovery; live CI checks all five real files."""
+    import pytest
+    root=Path(".")
+    out=root/"loto7_agent_output"
+    if not (out/"production_publication_recovery_ledger.jsonl").exists():
+        pytest.skip("no recovery archive in historical fixture")
+    source=json.loads((out/"source_validation.json").read_text(encoding="utf-8"))
+    if source["latest"]["round"]<707 or source.get("verification")!="verified_two_result_sources":
+        pytest.skip("current result not independently verified")
+    view,_=preview(root,source)
+    assert view["status"]=="verified_recovered_unissued"
+    assert view["officially_issued"] is False
+    if view["round"]==707:
+        assert view["reference_payout_yen"]==1500
+        assert [t["grade"] for t in view["tickets"]]==["はずれ","はずれ","5等","はずれ","はずれ"]
