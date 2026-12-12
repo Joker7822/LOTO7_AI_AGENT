@@ -1,9 +1,9 @@
 # LOTO7 AI Agent — Role Council
 
-- checked JST: **2026-12-11T23:58:25+09:00**
-- latest round: **706**
+- checked JST: **2026-12-12T10:34:24+09:00**
+- latest round: **707**
 - overall: **WATCH**
-- input snapshot SHA256: 56b7b6ea48dd63d7d491625b09645547acd26c013f55aef95213f7649e6b4cfd
+- input snapshot SHA256: 09677b47ce8d6aeca1adcc3b3e64ef178ac58dcf8ba88cfe64e7a1973cb70ea5
 - **Read-only advice; never promote, publish, freeze or backfill.**
 
 ## Role checks
@@ -13,22 +13,17 @@
 | prospective_signal_custodian | OK | V2_LOCK_AND_IMMUTABLE_HISTORY |
 | oos_risk_officer | WATCH | OOS_REFERENCE_CONSISTENCY, NO_EARLY_PORTFOLIO_CLAIM |
 | research_skeptic | OK | DIAGNOSTIC_RESEARCH_ISOLATION |
-| release_operations | WATCH | DRAW_SCHEDULE_NOT_VERIFIED |
+| release_operations | OK | RELEASE_SCHEDULE_GUARD |
 
 ## Prioritized handoffs
 ### WATCH — data_steward: PAIR_CONTEXT_INT8_OVERFLOW
-- evidence: legacy_int8_corrupted_cooccurrence_cells=27; corrected_int64_corrupted_cooccurrence_cells=0; history_draws=706; corrected_candidate_version=pair-context-v2-int64-prospective-candidate; candidate_report=current_independently_verified
-- next action: The separate v2 int64 candidate is independently numerically verified for this exact code/data snapshot. Legacy frozen v1 remains unchanged; new pre-registered Future-OOS and explicit approval are required before any Production migration.
+- evidence: legacy_int8_corrupted_cooccurrence_cells=27; corrected_int64_corrupted_cooccurrence_cells=0; history_draws=707; corrected_candidate_version=pair-context-v2-int64-prospective-candidate; candidate_report=missing_or_stale_do_not_claim_verified
+- next action: Refresh the separate v2 numerical evidence using its existing workflow. Legacy frozen v1 remains unchanged; new pre-registered Future-OOS and explicit approval are required before any Production migration.
 - executor: **existing workflow / human review only**
 
 ### WATCH — oos_risk_officer: NO_EARLY_PORTFOLIO_CLAIM
-- evidence: holdout=13/26
+- evidence: holdout=14/26
 - next action: Keep all comparator evidence and wait until 26/26 for independent confirmation.
-- executor: **existing workflow / human review only**
-
-### WATCH — release_operations: DRAW_SCHEDULE_NOT_VERIFIED
-- evidence: expected target=707
-- next action: Verify the official next draw date; do not infer publishing deadlines.
 - executor: **existing workflow / human review only**
 
 

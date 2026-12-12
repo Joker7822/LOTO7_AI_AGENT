@@ -1,9 +1,9 @@
 {
   "version": "loto7-agent-role-council-v1",
-  "checked_at_jst": "2026-12-11T23:58:25+09:00",
-  "latest_resolved_round": 706,
+  "checked_at_jst": "2026-12-12T10:34:24+09:00",
+  "latest_resolved_round": 707,
   "overall": "watch",
-  "input_snapshot_sha256": "56b7b6ea48dd63d7d491625b09645547acd26c013f55aef95213f7649e6b4cfd",
+  "input_snapshot_sha256": "09677b47ce8d6aeca1adcc3b3e64ef178ac58dcf8ba88cfe64e7a1973cb70ea5",
   "governance": {
     "authority": "read_only_advisory",
     "permissions": {
@@ -25,14 +25,14 @@
         {
           "level": "ok",
           "code": "TRUSTED_RESULT_EXACT_MATCH",
-          "evidence": "round=706; secondary=loto7_tsushin",
+          "evidence": "round=707; secondary=loto7_tsushin",
           "next_action": "Continue predeclared workflow."
         },
         {
           "level": "watch",
           "code": "PAIR_CONTEXT_INT8_OVERFLOW",
-          "evidence": "legacy_int8_corrupted_cooccurrence_cells=27; corrected_int64_corrupted_cooccurrence_cells=0; history_draws=706; corrected_candidate_version=pair-context-v2-int64-prospective-candidate; candidate_report=current_independently_verified",
-          "next_action": "The separate v2 int64 candidate is independently numerically verified for this exact code/data snapshot. Legacy frozen v1 remains unchanged; new pre-registered Future-OOS and explicit approval are required before any Production migration."
+          "evidence": "legacy_int8_corrupted_cooccurrence_cells=27; corrected_int64_corrupted_cooccurrence_cells=0; history_draws=707; corrected_candidate_version=pair-context-v2-int64-prospective-candidate; candidate_report=missing_or_stale_do_not_claim_verified",
+          "next_action": "Refresh the separate v2 numerical evidence using its existing workflow. Legacy frozen v1 remains unchanged; new pre-registered Future-OOS and explicit approval are required before any Production migration."
         }
       ]
     },
@@ -42,7 +42,7 @@
         {
           "level": "ok",
           "code": "V2_LOCK_AND_IMMUTABLE_HISTORY",
-          "evidence": "locked_manifest=e38bc090fe5d691f; trusted=6/26; target=707",
+          "evidence": "locked_manifest=e38bc090fe5d691f; trusted=7/26; target=708",
           "next_action": "Continue predeclared workflow."
         }
       ]
@@ -53,13 +53,13 @@
         {
           "level": "ok",
           "code": "OOS_REFERENCE_CONSISTENCY",
-          "evidence": "champion=baseline-5fdb8dc2ad; frozen=707; trusted=13/26",
+          "evidence": "champion=baseline-5fdb8dc2ad; frozen=708; trusted=14/26",
           "next_action": "Continue predeclared workflow."
         },
         {
           "level": "watch",
           "code": "NO_EARLY_PORTFOLIO_CLAIM",
-          "evidence": "holdout=13/26",
+          "evidence": "holdout=14/26",
           "next_action": "Keep all comparator evidence and wait until 26/26 for independent confirmation."
         }
       ]
@@ -70,19 +70,19 @@
         {
           "level": "ok",
           "code": "DIAGNOSTIC_RESEARCH_ISOLATION",
-          "evidence": "history reused; mode=WAIT_FOR_NEW_DATA; trials=602/800",
+          "evidence": "history reused; mode=SEARCH; trials=330/800",
           "next_action": "Continue predeclared workflow."
         }
       ]
     },
     "release_operations": {
-      "status": "watch",
+      "status": "ok",
       "findings": [
         {
-          "level": "watch",
-          "code": "DRAW_SCHEDULE_NOT_VERIFIED",
-          "evidence": "expected target=707",
-          "next_action": "Verify the official next draw date; do not infer publishing deadlines."
+          "level": "ok",
+          "code": "RELEASE_SCHEDULE_GUARD",
+          "evidence": "next=708 on 2026-12-18; already_published=False",
+          "next_action": "Continue predeclared workflow."
         }
       ]
     }
@@ -92,8 +92,8 @@
       "priority": "watch",
       "owner": "data_steward",
       "issue_code": "PAIR_CONTEXT_INT8_OVERFLOW",
-      "evidence": "legacy_int8_corrupted_cooccurrence_cells=27; corrected_int64_corrupted_cooccurrence_cells=0; history_draws=706; corrected_candidate_version=pair-context-v2-int64-prospective-candidate; candidate_report=current_independently_verified",
-      "next_action": "The separate v2 int64 candidate is independently numerically verified for this exact code/data snapshot. Legacy frozen v1 remains unchanged; new pre-registered Future-OOS and explicit approval are required before any Production migration.",
+      "evidence": "legacy_int8_corrupted_cooccurrence_cells=27; corrected_int64_corrupted_cooccurrence_cells=0; history_draws=707; corrected_candidate_version=pair-context-v2-int64-prospective-candidate; candidate_report=missing_or_stale_do_not_claim_verified",
+      "next_action": "Refresh the separate v2 numerical evidence using its existing workflow. Legacy frozen v1 remains unchanged; new pre-registered Future-OOS and explicit approval are required before any Production migration.",
       "existing_workflow_or_human_required": true,
       "autonomous_production_write_allowed": false
     },
@@ -101,17 +101,8 @@
       "priority": "watch",
       "owner": "oos_risk_officer",
       "issue_code": "NO_EARLY_PORTFOLIO_CLAIM",
-      "evidence": "holdout=13/26",
+      "evidence": "holdout=14/26",
       "next_action": "Keep all comparator evidence and wait until 26/26 for independent confirmation.",
-      "existing_workflow_or_human_required": true,
-      "autonomous_production_write_allowed": false
-    },
-    {
-      "priority": "watch",
-      "owner": "release_operations",
-      "issue_code": "DRAW_SCHEDULE_NOT_VERIFIED",
-      "evidence": "expected target=707",
-      "next_action": "Verify the official next draw date; do not infer publishing deadlines.",
       "existing_workflow_or_human_required": true,
       "autonomous_production_write_allowed": false
     }
