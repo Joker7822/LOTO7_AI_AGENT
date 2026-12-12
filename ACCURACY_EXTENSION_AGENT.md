@@ -53,3 +53,20 @@ Run:
 For developer/synthetic PR scenarios, use --out-dir /tmp/accuracy-extension-test and --null-worlds 2. Artificial draw 700/701 fixtures are created **only** in isolated temporary directories.
 
 **Success criterion**: more verified, genuinely future-only observations; not simply more backtests or apparently favorable historical Top7 scores. A genuinely fair lottery offers no guaranteed exploitable predictive edge.
+
+
+## 2026-12-13: missed legacy freeze and independent continuation
+
+The original #701 registration exists, but its first freeze was never recorded.
+It remains blocked, not silently repaired or restarted. Its registered code
+and files are unchanged. Lifecycle tests use the existing SHA-pinned #699
+fixture, rather than attempting a first registration on the real #707 history.
+
+The separate #707 science-recovery-v2 freeze (original pinned SHA) is the
+only starting point for the new continuation. The owner workflow audits it,
+grades the current independently corroborated draw, and creates one new
+append-only successor file containing both the grade, exact source report and
+next freeze. Subsequent runs audit the whole chain before doing anything.
+The next freeze deadline is midnight JST on the scheduled draw date.
+A missing grade, mismatched hash or missed deadline stops the pipeline.
+This is descriptive research evidence only and does not authorize Production.

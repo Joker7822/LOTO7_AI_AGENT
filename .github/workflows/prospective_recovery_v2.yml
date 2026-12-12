@@ -4,6 +4,7 @@ on:
     paths:
       - 'research/*recovery_v2.py'
       - 'tests/test_prospective_recovery_v2.py'
+      - 'tests/test_accuracy_extension_recovery.py'
       - '.github/workflows/prospective_recovery_v2.yml'
       - 'loto7_agent_output/science_recovery_v2_initial.json'
   schedule:
@@ -22,7 +23,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install -r requirements.txt pytest
-      - run: python -m pytest -q tests/test_prospective_recovery_v2.py
+      - run: python -m pytest -q tests/test_prospective_recovery_v2.py tests/test_accuracy_extension_recovery.py
       - run: python -m compileall -q research/prospective_recovery_v2.py research/science_recovery_v2.py
       - run: git diff --exit-code
       - name: Exercise actual initial freeze against trusted live input
@@ -33,7 +34,7 @@ jobs:
           git diff --exit-code
       - name: Run independent research report
         run: |
-          python -m research.science_recovery_v2 --report --historical > /tmp/science_recovery_v2_report.json
+          python -m research.accuracy_extension_recovery > /tmp/science_recovery_v2_report.json
           python -m json.tool /tmp/science_recovery_v2_report.json > /dev/null
           git diff --exit-code
       - name: Preserve independent research report
