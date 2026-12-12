@@ -1,9 +1,9 @@
 # Autonomous research data-quality audit
 
-- Checked: 2026-12-11T15:08:32+09:00
-- Draw history: 1..706; rows=706
+- Checked: 2026-12-12T10:53:25+09:00
+- Draw history: 1..707; rows=707
 - Two independent published sources matched: True
-- Next official result deadline: 2026-12-11T20:30:00+09:00
+- Next official result deadline: 2026-12-18T20:30:00+09:00
 - Awaiting scheduled draw without error: True
 - Status: attention
 - Allowed existing recovery workflow: advanced_validation_lab.yml
