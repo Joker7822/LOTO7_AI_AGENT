@@ -1,6 +1,6 @@
 # Full-History Feedback Optimizer — Signal / Portfolio Separated
 
-- generation: **7542**
+- generation: **7543**
 - incumbent: **signal-g06845-c01-6183c9b064**
 - trials: **2**
 - accepted: **なし**
@@ -10,8 +10,8 @@
 - overlap_penalty探索範囲: **0.25〜2.0**
 - Production昇格証拠: **使用しない**
 
-- feedback-g07542-c01-8a652f6c19: portfolio gain **-0.1609** / signal **-0.0577** / accepted **NO**
-- feedback-g07542-c02-b05281e215: portfolio gain **-0.4434** / signal **-0.2155** / accepted **NO**
+- feedback-g07543-c01-bc0a1822e3: portfolio gain **-0.2623** / signal **-0.0583** / accepted **NO**
+- feedback-g07543-c02-0fc92ee71b: portfolio gain **-0.3031** / signal **-0.3241** / accepted **NO**
 
 > 5口分散で最大一致だけを上げる候補を防ぐため、確率分布そのもののSignalを別ゲートで評価します。
 > このoptimizerは過去データへの研究最適化です。独立精度の証明は未来OOSのみです。
