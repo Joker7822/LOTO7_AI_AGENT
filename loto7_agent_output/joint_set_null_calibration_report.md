@@ -1,11 +1,11 @@
 # Joint Set Matched-Budget Null Calibration
 
-- worlds: **14 / 64**
-- observed strict True Nested score delta: **+0.237286**
-- empirical upper-tail p: **0.133333**
-- null median: **+0.037452**
-- null p95: **+0.256502**
-- null p99: **+0.287529**
+- worlds: **2 / 64**
+- observed strict True Nested score delta: **+0.260786**
+- empirical upper-tail p: **0.333333**
+- null median: **+0.105536**
+- null p95: **+0.136811**
+- null p99: **+0.139591**
 - calibration complete: **false**
 
 > 完全ランダム7/37世界でも、実データと同じconfig family・選択窓・Dynamic Gate・Joint pair/regime・5口scenario最適化を実行します。
