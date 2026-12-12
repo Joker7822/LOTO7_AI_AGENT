@@ -73,3 +73,21 @@ def test_cache_key_changes_with_model_or_data():
     k3 = rf.cache_key("data-a", b, 100, 350, 8)
     assert k1 != k2
     assert k1 != k3
+
+
+def test_rejected_same_data_feedback_is_batched_without_discarding_urgent_save():
+    assert not rf.feedback_checkpoint_required({}, data_changed=False, accepted_candidate=False)
+    assert not rf.feedback_checkpoint_required({"force_checkpoint": False}, data_changed=False, accepted_candidate=False)
+    assert rf.feedback_checkpoint_required({"force_checkpoint": True}, data_changed=False, accepted_candidate=False)
+    assert rf.feedback_checkpoint_required({}, data_changed=True, accepted_candidate=False)
+    assert rf.feedback_checkpoint_required({}, data_changed=False, accepted_candidate=True)
+
+def test_periodic_and_final_checkpoint_paths_remain_enabled():
+    from pathlib import Path
+    workflow=Path(".github/workflows/continuous_loto7_v4.yml").read_text()
+    assert 'CHECKPOINT_EVERY: 10' in workflow
+    assert 'MAX_CHECKPOINT_SECONDS: 900' in workflow
+    assert 'ITERATION % CHECKPOINT_EVERY' in workflow
+    assert 'NOW - LAST_CHECKPOINT' in workflow
+    assert 'Matched worlds are expensive; persist every completed world' in workflow
+    assert '          done\n\n          checkpoint\n' in workflow

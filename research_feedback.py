@@ -292,6 +292,11 @@ def apply_parent_to_research_state(state: Dict[str, object], candidate: v2.Model
     state["research_feedback_accepts"] = int(state.get("research_feedback_accepts", 0)) + int(bool(feedback.get("candidate_accepted")))
 
 
+def feedback_checkpoint_required(events: Dict[str, object], *, data_changed: bool, accepted_candidate: bool) -> bool:
+    """Preserve urgent evidence saves; batch rejected historical-only trials."""
+    return bool(events.get("force_checkpoint") or data_changed or accepted_candidate)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Replay each new v4 Research Winner over all historical rounds and feed results into the next research parent")
     ap.add_argument("--csv", type=Path, default=Path("loto7.csv"))
@@ -439,7 +444,10 @@ def main() -> int:
     events["research_feedback_replayed"] = True
     events["research_feedback_candidate_accepted"] = bool(accepted_candidate)
     events["research_feedback_parent"] = selected.version()
-    events["force_checkpoint"] = True
+    # Rejected candidates are still recorded in research_feedback_history.jsonl.
+    # They need not push main independently of the periodic/final checkpoint.
+    events["force_checkpoint"] = feedback_checkpoint_required(
+        events, data_changed=data_changed, accepted_candidate=bool(accepted_candidate))
     write_json(events_path, events)
 
     print(

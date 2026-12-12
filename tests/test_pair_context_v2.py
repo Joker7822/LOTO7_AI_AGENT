@@ -228,3 +228,15 @@ def test_scheduled_publisher_script_parses_as_valid_bash():
     assert result.returncode == 0, result.stderr
     assert "python - <<'PY'" in shell
     assert "\nPY\n" in shell
+
+
+def test_pair_context_refresh_after_verified_results_is_main_only():
+    workflow=Path(".github/workflows/pair_context_v2.yml").read_text()
+    assert 'workflows: ["Friday Result Check Watchdog", "LOTO7 Independent Result Corroboration"]' in workflow
+    assert 'github.event.workflow_run.head_repository.full_name == github.repository' in workflow
+    assert "github.event.workflow_run.event != 'pull_request'" in workflow
+    assert "github.ref == 'refs/heads/main'" in workflow
+    assert "validate_trusted_source(csv,source_path)" in workflow
+    assert 'obj["data_sha256"] == source["verification_provenance"]["draw_csv_sha256"]' in workflow
+    assert 'obj["history_draws"] == source["latest"]["round"]' in workflow
+    assert 'git add -- loto7_agent_output/pair_context_v2_validation.json' in workflow

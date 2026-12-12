@@ -57,3 +57,14 @@ def test_verified_results_trigger_registered_701_freeze_workflows():
     assert "assert after_target == before_target + 1" in v2
     assert "assert after_count == before_count + 1" in v2
     assert 'git diff --exit-code -- loto7.csv loto7_agent_output/' in v2
+
+
+def test_dashboard_pushes_only_wake_for_public_evidence_not_every_research_file():
+    w=(ROOT/".github/workflows/dashboard_ops_snapshot.yml").read_text()
+    push=w.split("  push:\n",1)[1].split("  schedule:\n",1)[0]
+    assert '"loto7_agent_output/**"' not in push
+    for name in ("loto7.csv","loto7_agent_output/source_validation.json",
+                 "loto7_agent_output/weekly_production_prediction_state.json",
+                 "loto7_agent_output/predictions.csv","loto7_agent_output/prediction_corrections.csv"):
+        assert f'"{name}"' in push
+    assert '- cron: "13,43 * * * *"' in w

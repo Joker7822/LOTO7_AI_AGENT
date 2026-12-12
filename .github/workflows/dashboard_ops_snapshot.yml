@@ -42,7 +42,12 @@ on:
       - "docs/telemetry.mjs"
       - "docs/tests/**"
       - ".github/workflows/dashboard_ops_snapshot.yml"
-      - "loto7_agent_output/**"
+      - "loto7.csv"
+      - "loto7_agent_output/source_validation.json"
+      - "loto7_agent_output/weekly_production_prediction_state.json"
+      - "loto7_agent_output/predictions.csv"
+      - "loto7_agent_output/prediction_corrections.csv"
+      - "loto7_agent_output/recovered_prediction_reconciliation.csv"
   schedule:
     # Half-hour snapshot cadence; no longer publish after every research job.
     - cron: "13,43 * * * *"

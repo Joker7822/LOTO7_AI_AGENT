@@ -19,6 +19,10 @@ on:
   schedule:
     # Refresh research evidence when draw history changes via bot-authored commit.
     - cron: "8 0 * * *"
+  workflow_run:
+    workflows: ["Friday Result Check Watchdog", "LOTO7 Independent Result Corroboration"]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -30,6 +34,12 @@ concurrency:
 
 jobs:
   test-corrected-math:
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_branch == 'main' &&
+       github.event.workflow_run.head_repository.full_name == github.repository &&
+       github.event.workflow_run.event != 'pull_request')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -72,7 +82,15 @@ jobs:
 
   publish-research-only-report:
     needs: test-corrected-math
-    if: github.event_name != 'pull_request'
+    if: >-
+      github.event_name != 'pull_request' &&
+      github.ref == 'refs/heads/main' &&
+      needs.test-corrected-math.result == 'success' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_branch == 'main' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        github.event.workflow_run.event != 'pull_request'))
     permissions:
       contents: write
     runs-on: ubuntu-latest
@@ -96,12 +114,37 @@ jobs:
           for attempt in 1 2 3 4 5; do
             git fetch origin main
             git reset --hard origin/main
+            # Publish current history only after independent result validation.
+            # Same data + identical implementation + complete report is a no-op.
+            python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          from joint_set_v2_signal_oos_guard import validate_trusted_source
+          out=Path("loto7_agent_output")
+          csv=Path("loto7.csv")
+          source_path=out/"source_validation.json"
+          source=json.loads(source_path.read_text(encoding="utf-8"))
+          proof=validate_trusted_source(csv,source_path)
+          if not proof.get("trusted"):
+              raise SystemExit("Independent result not verified; no new diagnostic may be published")
+          sha=hashlib.sha256(csv.read_bytes()).hexdigest()
+          assert proof.get("secondary")
+          assert source.get("verification_provenance",{}).get("draw_csv_sha256")==sha
+          assert source["latest"]["round"]==proof["round"]
+          print("Verified result round:",proof["round"],"SHA:",sha)
+          PY
             python pair_context_v2.py --csv loto7.csv \
               --out loto7_agent_output/pair_context_v2_validation.json --last-n 60
             python - <<'PY'
-          import json
+          import hashlib, json
           from pathlib import Path
           obj = json.loads(Path("loto7_agent_output/pair_context_v2_validation.json").read_text())
+          source=json.loads(Path("loto7_agent_output/source_validation.json").read_text())
+          assert obj["data_sha256"] == hashlib.sha256(Path("loto7.csv").read_bytes()).hexdigest()
+          assert obj["data_sha256"] == source["verification_provenance"]["draw_csv_sha256"]
+          assert obj["history_draws"] == source["latest"]["round"]
+          assert obj["latest_draw_date"] == source["latest"]["date"]
+          assert obj["implementation_sha256"] == hashlib.sha256(Path("pair_context_v2.py").read_bytes()).hexdigest()
           check = obj["numerical_verification"]
           assert check["status"] == "pass"
           assert check["matrix_cells_checked"] == 37 ** 2
