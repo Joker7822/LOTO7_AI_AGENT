@@ -1,6 +1,6 @@
 {
   "optimizer_version": "robust-signal-era-gated-v1",
-  "generation": 7613,
+  "generation": 7614,
   "data_sha256": "8c9cbd09b7602d51321b28265addcf082154d7277deeb4e5f80d1df219ec1b81",
   "incumbent_version": "signal-g06845-c01-6183c9b064",
   "signal_accepted": false,
@@ -47,11 +47,50 @@
   ],
   "signal_trials": [
     {
-      "version": "signal-g07613-c01-3c9127d74f",
+      "version": "signal-g07614-c01-4dde76815d",
       "accepted": false,
-      "candidate_signal_objective": -0.074287919426978,
+      "candidate_signal_objective": -0.05173166169456533,
       "incumbent_signal_objective": -0.05113275475902724,
-      "signal_gain": -0.023155164667950763,
+      "signal_gain": -0.0005989069355380877,
+      "checks": {
+        "signal_objective_improves": false,
+        "full_log_not_regressed": true,
+        "recent120_log_not_regressed": true,
+        "full_brier_not_regressed": true
+      },
+      "era_checks": {
+        "all_eras_not_materially_regressed": true,
+        "multiple_eras_improve": false,
+        "worst_era_not_regressed": true
+      },
+      "era_deltas": [
+        0.00015238004892287327,
+        0.001087609048494538,
+        -0.001963888877560341,
+        0.00012456643684567725
+      ],
+      "candidate_era_objectives": [
+        -0.032502531409743865,
+        -0.04497381586215268,
+        -0.07425314634978714,
+        -0.03328456415505407
+      ],
+      "incumbent_era_objectives": [
+        -0.03265491145866674,
+        -0.04606142491064722,
+        -0.0722892574722268,
+        -0.03340913059189975
+      ],
+      "improved_era_count": 1,
+      "candidate_worst_era": -0.07425314634978714,
+      "incumbent_worst_era": -0.0722892574722268
+    },
+    {
+      "version": "signal-g07614-c02-5a41ed7cec",
+      "accepted": false,
+      "candidate_signal_objective": -0.41998230546726484,
+      "incumbent_signal_objective": -0.05113275475902724,
+      "signal_gain": -0.3688495507082376,
       "checks": {
         "signal_objective_improves": false,
         "full_log_not_regressed": false,
@@ -64,16 +103,16 @@
         "worst_era_not_regressed": false
       },
       "era_deltas": [
-        -0.028433738550115925,
-        -0.024982919420805196,
-        -0.017421607209753026,
-        -0.02477824336640866
+        -0.32000946724764046,
+        -0.34382575820592076,
+        -0.2903754585093563,
+        -0.3190148782697707
       ],
       "candidate_era_objectives": [
-        -0.06108865000878266,
-        -0.07104434433145242,
-        -0.08971086468197982,
-        -0.058187373958308405
+        -0.3526643787063072,
+        -0.389887183116568,
+        -0.3626647159815831,
+        -0.35242400886167047
       ],
       "incumbent_era_objectives": [
         -0.03265491145866674,
@@ -82,46 +121,7 @@
         -0.03340913059189975
       ],
       "improved_era_count": 0,
-      "candidate_worst_era": -0.08971086468197982,
-      "incumbent_worst_era": -0.0722892574722268
-    },
-    {
-      "version": "signal-g07613-c02-913c7cfa6d",
-      "accepted": false,
-      "candidate_signal_objective": -0.05288402539985719,
-      "incumbent_signal_objective": -0.05113275475902724,
-      "signal_gain": -0.0017512706408299508,
-      "checks": {
-        "signal_objective_improves": false,
-        "full_log_not_regressed": false,
-        "recent120_log_not_regressed": true,
-        "full_brier_not_regressed": false
-      },
-      "era_checks": {
-        "all_eras_not_materially_regressed": false,
-        "multiple_eras_improve": false,
-        "worst_era_not_regressed": false
-      },
-      "era_deltas": [
-        -0.003058152513141052,
-        -0.0024556458304435466,
-        -0.0034050895837495626,
-        -0.0026411546894083426
-      ],
-      "candidate_era_objectives": [
-        -0.03571306397180779,
-        -0.04851707074109077,
-        -0.07569434705597636,
-        -0.03605028528130809
-      ],
-      "incumbent_era_objectives": [
-        -0.03265491145866674,
-        -0.04606142491064722,
-        -0.0722892574722268,
-        -0.03340913059189975
-      ],
-      "improved_era_count": 0,
-      "candidate_worst_era": -0.07569434705597636,
+      "candidate_worst_era": -0.389887183116568,
       "incumbent_worst_era": -0.0722892574722268
     }
   ],
