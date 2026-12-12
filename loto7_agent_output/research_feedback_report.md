@@ -1,7 +1,7 @@
 # Research Winner Full-History Replay Feedback
 
-- generation: **7648**
-- provisional winner: **evo-g07648-c01-19137684ae**
+- generation: **7649**
+- provisional winner: **evo-g07649-c02-f2c889242c**
 - incumbent research parent: **signal-g06845-c01-6183c9b064**
 - accepted research parent: **signal-g06845-c01-6183c9b064**
 - candidate accepted: **NO**
@@ -10,13 +10,13 @@
 
 | 指標 | Candidate | Incumbent |
 |---|---:|---:|
-| feedback objective | 0.0123 | 0.2211 |
-| full score Δ vs random | +0.0543 | +0.2099 |
-| 120 score Δ vs random | +0.0847 | +0.1844 |
-| 60 score Δ vs random | -0.0386 | +0.2909 |
-| 30 score Δ vs random | -0.2860 | +0.2497 |
+| feedback objective | -0.0393 | 0.2211 |
+| full score Δ vs random | +0.1090 | +0.2099 |
+| 120 score Δ vs random | -0.0378 | +0.1844 |
+| 60 score Δ vs random | -0.1947 | +0.2909 |
+| 30 score Δ vs random | -0.2523 | +0.2497 |
 
-- objective gain: **-0.2088**
+- objective gain: **-0.2604**
 - checks: `{"full_max_hits_not_regressed": false, "objective_improves": false, "recent120_score_not_regressed": false}`
 
 > 最新モデルを過去へ再適用した結果はselection leakageを含み得るため、独立精度とは扱いません。未来OOSガバナンスは変更しません。
