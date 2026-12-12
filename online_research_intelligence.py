@@ -221,6 +221,24 @@ def frozen_inputs(root: Path) -> tuple[list[dict], dict, dict, dict, dict, dict,
     papers, historical_snapshot = _chain_anchored_frozen_papers(
         state, chain, reviewed, current_papers, live_state_sha
     )
+    # The review and bibliography can belong to different verified generations.
+    # Compare each mode with its own anchored journal, never the live mode.
+    review_mode = state["research_mode"]
+    if historical_snapshot:
+        anchor = next(row for row in chain if row["record_sha256"] == reviewed["discovery_chain_tip"])
+        review_mode = anchor["research_mode"]
+        if review_mode != state["research_mode"]:
+            # A cross-mode transition requires the exact committed state, not
+            # merely a plausible historical hash or a copied mode label.
+            old_state = _committed_state(root, reviewed["discovery_state_sha256"])
+            if (old_state.get("research_mode") != review_mode
+                    or old_state.get("last_record_sha256") != anchor["record_sha256"]
+                    or old_state.get("sequence") != anchor["sequence"]
+                    or old_state.get("latest_resolved_round") != reviewed.get("last_resolved_round")):
+                raise ValueError("historical review mode does not trace to source audit")
+            historical_catalog = review.checked_papers(old_state, chain[:anchor["sequence"]])
+            if {x["doi"]: x for x in historical_catalog} != {x["doi"]: x for x in papers}:
+                raise ValueError("historical DOI catalog does not trace to source audit")
     plans = read(out / review.DESIGN_FILE)
     verified = read(out / verification.EVIDENCE)
     readiness = read(out / gate.STATUS_FILE)
@@ -235,7 +253,7 @@ def frozen_inputs(root: Path) -> tuple[list[dict], dict, dict, dict, dict, dict,
     if (reviewed.get("version") != review.VERSION
             or reviewed.get("discovery_state_sha256") != state_hash
             or reviewed.get("discovery_chain_tip") != tip
-            or reviewed.get("research_mode") != state["research_mode"]
+            or reviewed.get("research_mode") != review_mode
             or reviewed.get("reviews") != expected_reviews
             or reviewed.get("count") != len(papers)
             or reviewed.get("full_text_reviewed_count") != 0
@@ -244,7 +262,7 @@ def frozen_inputs(root: Path) -> tuple[list[dict], dict, dict, dict, dict, dict,
         raise ValueError("online reviewed metadata is stale or altered against SHA chain")
     if (plans.get("discovery_state_sha256") != state_hash
             or plans.get("discovery_chain_tip") != tip
-            or plans.get("research_mode") != state["research_mode"]
+            or plans.get("research_mode") != review_mode
             or reviewed.get("draw_history_sha256") != plans.get("draw_history_sha256")
             or reviewed.get("last_resolved_round") != plans.get("last_resolved_round")):
         raise ValueError("research designs and reviewed sources have inconsistent lineage")
@@ -257,7 +275,7 @@ def frozen_inputs(root: Path) -> tuple[list[dict], dict, dict, dict, dict, dict,
     # unrelated research budget. Doing otherwise rejects correct old plans
     # whenever a new draw flips WAIT_FOR_NEW_DATA into SEARCH.
     frozen_mode = plans.get("research_mode")
-    if frozen_mode not in {"SEARCH", "WAIT_FOR_NEW_DATA"}:
+    if frozen_mode not in {"SEARCH", "WAIT_FOR_NEW_DATA", "VALIDATION_ONLY"}:
         raise ValueError("unrecognized frozen research budget mode")
     frozen_search = frozen_mode == "SEARCH"
     if (plans.get("draw_history_sha256") == guard.get("data_sha256")
@@ -282,14 +300,17 @@ def frozen_inputs(root: Path) -> tuple[list[dict], dict, dict, dict, dict, dict,
         and verified.get("latest_round") == state.get("latest_resolved_round")
     )
     if (verified.get("version") != verification.VERSION
-            or verified.get("research_mode") != state["research_mode"]
             or readiness.get("input_draw_sha256") != plans["draw_history_sha256"]
             or readiness.get("latest_round") != plans["last_resolved_round"]
-            or readiness.get("research_mode") != state["research_mode"]):
+            or readiness.get("research_mode") != review_mode):
         raise ValueError("online verification/readiness does not trace to source audit")
     if aligned:
+        if verified.get("research_mode") != review_mode:
+            raise ValueError("online verification/readiness does not trace to source audit")
         bibliography_papers = papers
     elif live_bibliography:
+        if verified.get("research_mode") != state["research_mode"]:
+            raise ValueError("online verification/readiness does not trace to source audit")
         bibliography_papers = current_papers
     elif historical_snapshot:
         bibliography_papers = _intermediate_bibliography_papers(

@@ -5,6 +5,12 @@ on:
   schedule:
     # Every six hours at 12:57 / 18:57 / 00:57 / 06:57 JST, best effort.
     - cron: "57 3,9,15,21 * * *"
+  push:
+    branches: [main]
+    paths:
+      - "online_research_intelligence.py"
+      - "tests/test_online_research_intelligence.py"
+      - ".github/workflows/research_intelligence_core.yml"
   pull_request:
     paths:
       - "research_intelligence_core.py"

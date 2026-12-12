@@ -435,3 +435,28 @@ def test_intermediate_incident_missing_git_history_fails_closed(intermediate_inc
     shutil.rmtree(intermediate_incident / ".git")
     with pytest.raises(ValueError, match="does not trace"):
         intel.frozen_inputs(intermediate_incident)
+
+
+def test_each_online_evidence_generation_uses_its_own_research_mode():
+    papers, reviewed, plans, verified, readiness, guard, statuses = intel.frozen_inputs(ROOT)
+    chain = intel.discovery.read_chain(ROOT / "loto7_agent_output" / intel.discovery.LEDGER)
+    by_tip = {row["record_sha256"]: row for row in chain}
+    review_mode = by_tip[reviewed["discovery_chain_tip"]]["research_mode"]
+    doi_mode = by_tip[verified["discovery_tip_sha256"]]["research_mode"]
+    assert reviewed["research_mode"] == plans["research_mode"] == readiness["research_mode"] == review_mode
+    assert verified["research_mode"] == doi_mode
+    assert set(statuses) == {p["doi"] for p in papers}
+    assert not intel.run(ROOT)["auto_promotion_authorized"]
+
+
+def test_forged_bibliography_mode_fails_against_its_own_anchor(monkeypatch):
+    original = intel.read
+    def fake(path):
+        obj = original(path)
+        if path.name == intel.verification.EVIDENCE:
+            obj = copy.deepcopy(obj)
+            obj["research_mode"] = "SEARCH" if obj["research_mode"] != "SEARCH" else "WAIT_FOR_NEW_DATA"
+        return obj
+    monkeypatch.setattr(intel, "read", fake)
+    with pytest.raises(ValueError, match="does not trace"):
+        intel.frozen_inputs(ROOT)

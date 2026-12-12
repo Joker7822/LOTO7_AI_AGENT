@@ -209,7 +209,9 @@ def test_only_verified_discovery_state_matters_not_old_lottery_snapshot(repo):
     assert report["latest_round"] == discovery.read_json(
         repo / "loto7_agent_output" / discovery.STATE
     )["latest_resolved_round"]
-    assert report["research_mode"] == "WAIT_FOR_NEW_DATA"
+    assert report["research_mode"] == discovery.read_json(
+        repo / "loto7_agent_output" / discovery.STATE
+    )["research_mode"]
     assert report["automatic_adoption"] is False
 
 
