@@ -236,6 +236,41 @@ export function normalizeIssuedPrediction(value) {
   };
 }
 
+// Recovery is deliberately NOT normalized as a formally issued forecast.
+export function normalizeRecoveredPrediction(value, source) {
+  const empty={status:"not_available",tickets:[]};
+  if(value==null || value.status==="not_available")return empty;
+  const invalid={status:"inconsistent",tickets:[]};
+  if(value.status!=="verified_recovered_unissued" || value.version!=="recovered-unissued-result-public-v1" ||
+     value.officially_issued!==false || value.purchase_verified!==false ||
+     value.excluded_from_formal_issued_roi!==true || value.excluded_from_prospective_oos!==true ||
+     source?.status!=="ok" || source?.verification!=="verified_two_result_sources" ||
+     !Number.isInteger(value.round) || value.round<702 || !Number.isInteger(source.latest?.round) ||
+     value.round>source.latest.round || !/^\d{4}-\d\d-\d\d$/.test(value.draw_date) ||
+     !Array.isArray(value.tickets) || value.tickets.length!==5 || value.reference_cost_yen!==1500) return invalid;
+  const valid=(ns,n)=>Array.isArray(ns)&&ns.length===n&&ns.every((v,i)=>Number.isInteger(v)&&v>=1&&v<=37&&(!i||ns[i-1]<v));
+  if(!valid(value.main,7)||!valid(value.bonus,2)||value.bonus.some(n=>value.main.includes(n)))return invalid;
+  if(value.round===source.latest.round&&(value.draw_date!==source.latest.date||
+      JSON.stringify(value.main)!==JSON.stringify(source.latest.main)||JSON.stringify(value.bonus)!==JSON.stringify(source.latest.bonus)))return invalid;
+  const cutoff=Date.parse(value.draw_date+"T18:00:00+09:00");
+  const made=Date.parse(value.generated_at_jst), registered=Date.parse(value.registered_at_jst);
+  if(!/[+-]\d\d:\d\d$/.test(value.generated_at_jst)||!/[+-]\d\d:\d\d$/.test(value.registered_at_jst)||
+      !(made<cutoff&&cutoff<=registered))return invalid;
+  let payout=0;const seen=new Set();
+  for(let i=0;i<5;i++){
+    const t=value.tickets[i];
+    if(!t||t.ticket!==i+1||!valid(t.numbers,7)||t.numbers.some(n=>seen.has(n)))return invalid;
+    t.numbers.forEach(n=>seen.add(n));
+    const mh=t.numbers.filter(n=>value.main.includes(n)).length,bh=t.numbers.filter(n=>value.bonus.includes(n)).length;
+    const g=mh===7?"1等":mh===6&&bh?"2等":mh===6?"3等":mh===5?"4等":mh===4?"5等":mh===3&&bh?"6等":"はずれ";
+    if(t.main_hits!==mh||t.bonus_hits!==bh||t.grade!==g||!Number.isSafeInteger(t.reference_payout_yen)||
+       t.reference_payout_yen<0||(g==="はずれ"&&t.reference_payout_yen!==0))return invalid;
+    payout+=t.reference_payout_yen;
+  }
+  if(seen.size!==35||!Number.isSafeInteger(payout)||payout!==value.reference_payout_yen)return invalid;
+  return {...value};
+}
+
 export function normalizeRoiCashV2(value, latestRound, issued) {
   if (value==null) return {status:"unavailable",reference:null};
   const validInt=x=>Number.isSafeInteger(x)&&x>=0;
@@ -592,6 +627,7 @@ export function normalizeSnapshot(snapshot, now = new Date()) {
     throw new Error("AI司令塔の優先順位と件数が一致しません");
   }
   const issuedPrediction = normalizeIssuedPrediction(snapshot.latest_prediction);
+  const recoveredPrediction = normalizeRecoveredPrediction(snapshot.recovered_prediction, snapshot.sources.source);
   const roiCashV2 = normalizeRoiCashV2(snapshot.roi_cash_v2, snapshot.sources.source?.latest?.round, issuedPrediction);
   const scientificValidation = normalizeScientificValidation(snapshot.scientific_validation);
   const alwaysOnActivity = normalizeAlwaysOnActivity(snapshot.always_on_accuracy, now);
@@ -628,6 +664,7 @@ export function normalizeSnapshot(snapshot, now = new Date()) {
     ageMinutes, outdated, workflows, series, alerts,
     sources: snapshot.sources,
     issuedPrediction,
+    recoveredPrediction,
     roiCashV2,
     scientificValidation,
     alwaysOnActivity,

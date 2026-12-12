@@ -22,6 +22,7 @@ from typing import Any
 from agent_operations_planner import build_plan
 from evaluation_scorecard import build_scorecard
 from public_issued_prediction import preview as issued_production_preview
+from public_recovered_prediction import preview as recovered_prediction_preview
 from dashboard_roi_cash_v2 import project_roi_cash_v2
 from dashboard_prize_totals import project as project_prize_totals
 from loto7_evolving_agent import fingerprint_file
@@ -573,6 +574,8 @@ def create_snapshot(root: Path, workflows: list[dict], *, now: datetime | None =
         root, sources["source"], read_object(out / "weekly_production_prediction_state.json")
     )
     sha.update(prediction_hashes)
+    recovered_prediction, recovery_hashes = recovered_prediction_preview(root, sources["source"])
+    sha.update(recovery_hashes)
     roi_cash_v2 = project_roi_cash_v2(root, sources, latest_prediction)
     scientific, research_hash = scientific_research_projection(root, out)
     always_on, activity_hash = always_on_research_projection(
@@ -617,6 +620,7 @@ def create_snapshot(root: Path, workflows: list[dict], *, now: datetime | None =
         "sources": sources, "workflows": workflow_rows, "series": series,
         "scientific_validation": scientific,
         "latest_prediction": latest_prediction,
+        "recovered_prediction": recovered_prediction,
         "roi_cash_v2": roi_cash_v2,
         "always_on_accuracy": always_on,
         "research_application": application,

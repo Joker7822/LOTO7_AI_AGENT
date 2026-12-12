@@ -1,5 +1,5 @@
 import { predictionTabFromHash, predictionTabView } from "./prediction-tabs.mjs?v=20261126-live-v2-cohort";
-import { loadPublishedSnapshot, SERIES_TABS } from "./telemetry.mjs?v=20261205-policy-v4-monitor";
+import { loadPublishedSnapshot, SERIES_TABS } from "./telemetry.mjs?v=20261212-recovery-scope";
 import {
   LEVEL_LABELS, buildView, percent, displayMetric
 } from "./model.mjs?v=20261123-simplified-view";
@@ -66,18 +66,41 @@ function renderOverview(v) {
   balls("bonus-balls", v.latestBonus, "bonus");
 }
 function renderQuickPrediction(ops) {
-  const issued=ops.issuedPrediction;
-  const roi=ops.roiCashV2;
-  if (issued.status!=="published") {
-    set("quick-prediction-state","未発行");
-    set("quick-prediction-note","予測が正式発行されるとここに表示します");
+  const issued=ops.issuedPrediction,source=ops.sources?.source;
+  const schedule=source?.sources?.official_schedule;
+  const next=Number.isInteger(source?.latest?.round)&&schedule?.round===source.latest.round+1?schedule.round:null;
+  const previous=issued.status==="published"?" ／ 直近正式発行 第"+issued.targetRound+"回":"";
+  if(next===null||ops.outdated){
+    set("quick-prediction-state","確認待ち");
+    set("quick-prediction-note","次回の最新発行状態は未確認"+previous);
+  }else if(issued.status==="published"&&issued.targetRound===next){
+    set("quick-prediction-state","第"+next+"回 発行済み");
+    set("quick-prediction-note","正式発行台帳で5口を確認");
+  }else{
+    set("quick-prediction-state","第"+next+"回 未発行");
+    set("quick-prediction-note","次回の正式発行待ち"+previous);
+  }
+}
+function renderRecoveredPrediction(ops){
+  const r=ops?.recoveredPrediction,holder=clear("recovered-ticket-list");
+  if(r?.status!=="verified_recovered_unissued"){
+    set("recovered-heading","復旧登録した実予測の照合");
+    set("recovered-status",r?.status==="inconsistent"?"整合性未確認":"記録未確認");
+    set("recovered-meta","検証済みの復旧記録がある場合のみ表示します。");
+    set("recovered-payout","—");set("recovered-roi","—");
     return;
   }
-  set("quick-prediction-state","第"+issued.targetRound+"回");
-  const model=roi?.latestIssuedV2?"新モデルv2":"従来の配置方式";
-  const waiting=roi && roi.targetRound!==issued.targetRound ?
-    " ／ 次回は発行待ち":"";
-  set("quick-prediction-note","5口・"+model+"で発行済み"+waiting);
+  set("recovered-heading","第"+r.round+"回・復旧登録した実予測");
+  set("recovered-status","照合済み／正式発行なし");
+  set("recovered-meta","抽せん "+r.draw_date+" ／ 生成 "+asJst(r.generated_at_jst)+" ／ 復旧 "+asJst(r.registered_at_jst));
+  set("recovered-payout",formatInt(r.reference_payout_yen)+"円");
+  set("recovered-roi",(r.reference_payout_yen/r.reference_cost_yen*100).toFixed(2)+"%");
+  for(const t of r.tickets){
+    const line=node("div","issued-result-line");
+    line.append(node("strong","","予測 "+t.ticket),node("span","","本 "+t.main_hits+"個 / B "+t.bonus_hits+"個"),node("b","",t.grade),
+      node("span","issued-result-numbers",t.numbers.map(n=>String(n).padStart(2,"0")).join(" ")));
+    holder?.append(line);
+  }
 }
 function renderPrizeTotals(ops){
   const grades=["1等","2等","3等","4等","5等","6等","はずれ"];
@@ -679,7 +702,7 @@ export async function refresh(){
       (ops.outdated?" ／ 更新遅延あり":""));
     renderQuickPrediction(ops);
     renderPredictionTabs(ops,view);
-    renderProgress(view);renderResearch(view);renderOperations(view);renderRoiCashV2(ops);renderIssuedPredictions(ops);
+    renderProgress(view);renderResearch(view);renderOperations(view);renderRoiCashV2(ops);renderIssuedPredictions(ops);renderRecoveredPrediction(ops);
     renderWorkflowStatus(ops);renderPredictionMetrics(ops);renderProspective(ops);renderScientific(ops);renderAlwaysOn(ops);renderResearchApplication(ops);renderResearchPriorities(ops);renderCommandCenter(ops);appendOperationalWarnings(ops);
     set("alerts-count",view.handoffs.length+view.inconsistencies.length+ops.alerts.length+" 件");
     document.title=(view.state==="ok"?"● ":view.state==="watch"?"◐ ":"！ ")+"LOTO7 AI AGENT | 現在の状態";
@@ -692,6 +715,7 @@ export async function refresh(){
     renderRoiCashV2({roiCashV2:{status:"unavailable"}});
     renderPredictionTabs(null,null);
     renderIssuedPredictions({issuedPrediction:{status:"not_published"}});
+    renderRecoveredPrediction(null);
     set("quick-prediction-state","未取得");
     set("quick-prediction-note","公開予測を検証できません");
     set("issued-status","検証データ未取得");
