@@ -1,17 +1,16 @@
 {
   "version": "watch-auto-improvement-research-v1",
-  "checked_at_utc": "2026-12-11T15:00:13+00:00",
-  "source_round": 706,
+  "checked_at_utc": "2026-12-12T01:33:04+00:00",
+  "source_round": 707,
   "source_two_result_verified": true,
-  "guard_mode": "WAIT_FOR_NEW_DATA",
-  "same_data_trials_used": 602,
+  "guard_mode": "SEARCH",
+  "same_data_trials_used": 328,
   "same_data_trials_limit": 800,
   "champion_version": "baseline-5fdb8dc2ad",
-  "status": "needs_existing_workflow_or_human_review",
+  "status": "research_fix_checked_only_not_production_resolved",
   "watched_incident_codes": [
     "PAIR_CONTEXT_INT8_OVERFLOW",
-    "NO_EARLY_PORTFOLIO_CLAIM",
-    "DRAW_SCHEDULE_NOT_VERIFIED"
+    "NO_EARLY_PORTFOLIO_CLAIM"
   ],
   "issues": [
     {
@@ -19,7 +18,7 @@
       "legacy_corrupted_cooccurrence_cells": 27,
       "resolution": "separately_versioned_research_candidate_validated",
       "candidate_algorithm_version": "pair-context-wide-int-v2-research-only",
-      "candidate_software_sha256": "b9d7f5952495ce66d1f7c68755711940ef18e2316cfef967ae04c709784eb8de",
+      "candidate_software_sha256": "221f2a8c22f0c96380b96fd1d727ef3363c7e842c31126c7e9fbd8a58ea27798",
       "corrected_distribution_sum": 1.0,
       "candidate_numerical_overflow_cells": 0,
       "current_champion_remains_unchanged": true,
@@ -27,14 +26,14 @@
       "requires_independent_future_oos_before_promotion": true,
       "historical_diagnostics": {
         "rounds": 120,
-        "first_historical_round": 587,
-        "last_historical_round": 706,
+        "first_historical_round": 588,
+        "last_historical_round": 707,
         "legacy_mean_top7_hits": 1.558333,
-        "wide_v2_mean_top7_hits": 1.458333,
-        "delta_mean_top7_hits": -0.1,
-        "legacy_mean_marginal_logscore": -3.83737237,
-        "wide_v2_mean_marginal_logscore": -3.89796589,
-        "delta_marginal_logscore": -0.06059352,
+        "wide_v2_mean_top7_hits": 1.45,
+        "delta_mean_top7_hits": -0.108333,
+        "legacy_mean_marginal_logscore": -3.83722723,
+        "wide_v2_mean_marginal_logscore": -3.90056783,
+        "delta_marginal_logscore": -0.0633406,
         "max_absolute_expert_probability_change": 0.1428429137,
         "independent_oos": false,
         "retrospective_optimized_model_selection_authorized": false
@@ -46,23 +45,23 @@
       "automatic_backfill_allowed": false,
       "automatic_model_promotion_allowed": false,
       "does_not_count_as_broken_software": true
-    },
-    {
-      "code": "DRAW_SCHEDULE_NOT_VERIFIED",
-      "resolution": "safety_escalation_not_automatically_resolved",
-      "automatic_model_or_production_change_allowed": false
     }
   ],
   "source_files_sha256": {
-    "loto7.csv": "b123fdd73c3b555048f0c6ee34c69fb481da9aefc710e4d4f7507048a28c7b90",
+    "loto7.csv": "8c9cbd09b7602d51321b28265addcf082154d7277deeb4e5f80d1df219ec1b81",
     "loto7_agent_output/agent_role_council_summary.json": "d7dbf71d654fc7ff649738581785af6f2a12052df9d28594a3560dc6cc621920",
-    "loto7_agent_output/source_validation.json": "4de3238562f5925718dcc9c8da03dab09fb90f805eaa1516ac1b1f2a23e1a878",
-    "loto7_agent_output/research_cycle_guard.json": "cc28ea4ae70921b8a47881208c6b413a80defbc1480c1dc030401cdd7b1d62c0",
+    "loto7_agent_output/source_validation.json": "590c801302e284bd09e6a85f0efe7694a77e175120edd7776f3a376771c4821e",
+    "loto7_agent_output/research_cycle_guard.json": "db7e6ab1ac28afe8d448cde4c671ab103813e58812023c939dde6aff9fe87635",
     "loto7_agent_output/model_champion.json": "045826e4078b41796c128b109d43e29686d6e542943e7a6ef8df79bff847cfe0",
     "loto7_evolving_agent.py": "db2525299e9be45e679cec90f9b81a01b4404828cd771965431f9b5bfa2f395f",
     "agent_role_council.py": "90eaef7ba0d3b179217f2cc1a4eb7d96ae54555d0822f0baf67747f81d55550e",
-    "watch_auto_improvement.py": "b9d7f5952495ce66d1f7c68755711940ef18e2316cfef967ae04c709784eb8de"
+    "watch_auto_improvement.py": "221f2a8c22f0c96380b96fd1d727ef3363c7e842c31126c7e9fbd8a58ea27798"
   },
+  "council_evidence_origin": "fresh_read_only_review",
+  "council_input_snapshot_sha256": "f66a8360e9dd066ae6906022d2f047e027ba283ed2a5663d9bc26c57f27e2395",
+  "council_checked_at_jst": "2026-12-12T10:33:04+09:00",
+  "council_overall": "watch",
+  "council_report_sha256": "820c0152d3e900b104045554dbeeac645ccfb500361909f3cb1442a0c323ce05",
   "new_optimizer_trials": 0,
   "past_frozen_vectors_recomputed": false,
   "registered_future_oos_modified": false,
