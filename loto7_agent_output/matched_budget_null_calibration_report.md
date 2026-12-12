@@ -1,15 +1,15 @@
 # Matched-Budget Null-Search Calibration
 
-- completed null worlds: **27/64**
+- completed null worlds: **28/64**
 - matched candidate-trial budget/world: **600**
 - matched plateau limit: **300 generations**
 - Signal gate matched: **YES**
 - four-era gate matched: **YES**
 - observed real Signal objective: **-0.05113**
-- null median best: **-0.05414**
-- null 95th percentile best: **-0.03017**
-- null 99th percentile best: **-0.02427**
-- empirical upper-tail p: **0.5000**
+- null median best: **-0.05466**
+- null 95th percentile best: **-0.03024**
+- null 99th percentile best: **-0.02434**
+- empirical upper-tail p: **0.4828**
 - calibration complete: **NO**
 
 > 実データ側で消費したSignal trial数と同じ候補budgetを各Null worldへ与え、現在のSignal/era採用ルールとplateau停止を同じように適用します。
