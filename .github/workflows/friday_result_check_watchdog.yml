@@ -21,6 +21,8 @@ on:
       - "result_recovery_status.py"
       - "audit_ledger.py"
       - "tests/test_result_recovery_status.py"
+      - "prediction_ledger_integrity.py"
+      - "tests/test_prediction_ledger_integrity.py"
   workflow_dispatch:
 
 permissions:
@@ -112,3 +114,7 @@ jobs:
           done
           echo "::error::Verified result recovery could not be committed after three attempts"
           exit 1
+      - name: Audit complete historical prediction and reconciliation ledgers (read only)
+        if: success()
+        run: |
+          python3 prediction_ledger_integrity.py --summary
