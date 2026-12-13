@@ -13,6 +13,8 @@ on:
     branches: [main]
     paths:
       - "accuracy_extension_agent.py"
+      - "research/accuracy_extension_recovery.py"
+      - "tests/test_accuracy_extension_recovery.py"
       - "tests/test_accuracy_extension_agent.py"
       - ".github/workflows/accuracy_extension_agent.yml"
       - "ACCURACY_EXTENSION_AGENT.md"
@@ -52,7 +54,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
-          persist-credentials: true
+          persist-credentials: false
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
@@ -75,17 +77,26 @@ jobs:
 
   publish-recovery-only:
     needs: prospective-extension
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.prospective-extension.result == 'success'
+    if: >-
+      github.event_name != 'pull_request' &&
+      github.ref == 'refs/heads/main' &&
+      needs.prospective-extension.result == 'success' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_branch == 'main' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        github.event.workflow_run.event != 'pull_request'))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: main
           fetch-depth: 0
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+          persist-credentials: true
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.12"
       - run: python -m pip install -r requirements.txt

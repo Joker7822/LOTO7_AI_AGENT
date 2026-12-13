@@ -139,3 +139,29 @@ def test_role_council_workflow_run_is_first_party_main_only():
         assert "github.event.workflow_run.head_branch == 'main'" in section
         assert "github.event.workflow_run.head_repository.full_name == github.repository" in section
         assert "github.event.workflow_run.event != 'pull_request'" in section
+
+
+def test_accuracy_extension_recovery_writer_requires_verified_main_only():
+    workflow = (WORKFLOWS / "accuracy_extension_agent.yml").read_text(encoding="utf-8")
+    verify, publish = workflow.split("  publish-recovery-only:\n", 1)
+    header = publish.split("    steps:\n", 1)[0]
+    assert "permissions:\n  contents: read" in verify
+    assert "persist-credentials: false" in verify
+    assert "contents: write" not in verify
+    assert "git push" not in verify
+    assert "needs.prospective-extension.result == 'success'" in header
+    assert "github.event_name != 'pull_request'" in header
+    assert "github.ref == 'refs/heads/main'" in header
+    for section in (verify, header):
+        assert "github.event.workflow_run.conclusion == 'success'" in section
+        assert "github.event.workflow_run.head_branch == 'main'" in section
+        assert "github.event.workflow_run.head_repository.full_name == github.repository" in section
+        assert "github.event.workflow_run.event != 'pull_request'" in section
+    assert workflow.count("contents: write") == 1
+    assert "persist-credentials: true" in publish
+    assert 'git add -- "loto7_agent_output/$FILE"' in publish
+    assert 'test "$(git diff --cached --name-only)" = "loto7_agent_output/$FILE"' in publish
+    assert "git push origin HEAD:main" in publish
+    push = workflow.split("  push:\n", 1)[1].split("  schedule:", 1)[0]
+    assert '"research/accuracy_extension_recovery.py"' in push
+    assert '"tests/test_accuracy_extension_recovery.py"' in push
