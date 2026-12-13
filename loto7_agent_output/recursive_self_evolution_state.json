@@ -1,6 +1,6 @@
 {
   "version": "recursive-code-meta-evolution-v1",
-  "generations_total": 477098,
+  "generations_total": 480527,
   "evaluation_data_sha256": "8c9cbd09b7602d51321b28265addcf082154d7277deeb4e5f80d1df219ec1b81",
   "latest_verification": "verified_two_result_sources",
   "independent_source_verified": true,
@@ -37,6 +37,18 @@
       "assessment": {
         "fitness": 0.00631487137841111,
         "mean_log_edge_vs_uniform": 0.0066453434572607715,
+        "mean_top7_hits": 1.9166666666666667,
+        "historical_selection_only": true,
+        "prospective_improvement_proven": false
+      },
+      "research_data_sha256": "8c9cbd09b7602d51321b28265addcf082154d7277deeb4e5f80d1df219ec1b81"
+    },
+    {
+      "generation": 479723,
+      "expression": "sqrt(abs(0.99658 - sqrt(abs(decay - cold20) + 0.0575) * (cold20 + cold20)) + 0.01) + sqrt(abs(1.18902 - sqrt(abs(hot80 - gap) + 0.0825) * (cold20 + cold20)) + 0.01001)",
+      "assessment": {
+        "fitness": 0.0063147355105183595,
+        "mean_log_edge_vs_uniform": 0.006645363224372649,
         "mean_top7_hits": 1.9166666666666667,
         "historical_selection_only": true,
         "prospective_improvement_proven": false
@@ -92,6 +104,18 @@
       "research_data_sha256": "8c9cbd09b7602d51321b28265addcf082154d7277deeb4e5f80d1df219ec1b81"
     },
     {
+      "generation": 479848,
+      "expression": "sqrt(abs(0.99658 - sqrt(abs(decay - cold20) + 0.0575) * (cold20 + cold20)) + 0.01004) + sqrt(abs(1.18902 - sqrt(abs(hot80 - gap) + 0.0825) * (cold20 + cold20)) + 0.01)",
+      "assessment": {
+        "fitness": 0.006314413844931178,
+        "mean_log_edge_vs_uniform": 0.00664501518039675,
+        "mean_top7_hits": 1.9166666666666667,
+        "historical_selection_only": true,
+        "prospective_improvement_proven": false
+      },
+      "research_data_sha256": "8c9cbd09b7602d51321b28265addcf082154d7277deeb4e5f80d1df219ec1b81"
+    },
+    {
       "generation": 476262,
       "expression": "sqrt(abs(0.99658 - sqrt(abs(decay - cold20) + 0.0575) * (cold20 + cold20)) + 0.01) + sqrt(abs(1.18902 - sqrt(abs(hot80 - gap) + 0.08285) * (cold20 + cold20)) + 0.01)",
       "assessment": {
@@ -114,60 +138,36 @@
         "prospective_improvement_proven": false
       },
       "research_data_sha256": "8c9cbd09b7602d51321b28265addcf082154d7277deeb4e5f80d1df219ec1b81"
-    },
-    {
-      "generation": 475727,
-      "expression": "sqrt(abs(0.99658 - sqrt(abs(decay - cold20) + 0.0575) * (cold20 + cold20)) + 0.01) + sqrt(abs(1.18902 - sqrt(abs(hot80 - gap) + 0.0825) * (cold20 + cold20)) + 0.01011)",
-      "assessment": {
-        "fitness": 0.00631435173268091,
-        "mean_log_edge_vs_uniform": 0.006645032609436364,
-        "mean_top7_hits": 1.9166666666666667,
-        "historical_selection_only": true,
-        "prospective_improvement_proven": false
-      },
-      "research_data_sha256": "8c9cbd09b7602d51321b28265addcf082154d7277deeb4e5f80d1df219ec1b81"
-    },
-    {
-      "generation": 476508,
-      "expression": "sqrt(abs(0.99658 - sqrt(abs(decay - cold20) + 0.0575) * (cold20 + cold20)) + 0.01) + sqrt(abs(1.18902 - sqrt(abs(hot80 - gap) + 0.0825) * (cold20 + cold20)) + 0.01012)",
-      "assessment": {
-        "fitness": 0.0063143134558167014,
-        "mean_log_edge_vs_uniform": 0.006644999636072946,
-        "mean_top7_hits": 1.9166666666666667,
-        "historical_selection_only": true,
-        "prospective_improvement_proven": false
-      },
-      "research_data_sha256": "8c9cbd09b7602d51321b28265addcf082154d7277deeb4e5f80d1df219ec1b81"
     }
   ],
   "mutation_policy": {
     "restart": {
-      "trials": 15789,
+      "trials": 16458,
       "wins": 0
     },
     "splice": {
-      "trials": 15915,
+      "trials": 16589,
       "wins": 0
     },
     "tune": {
-      "trials": 16113,
+      "trials": 16789,
       "wins": 35
     },
     "wrap": {
-      "trials": 15677,
+      "trials": 16406,
       "wins": 0
     },
     "crossover": {
-      "trials": 15785,
+      "trials": 16466,
       "wins": 0
     }
   },
   "mutation_probabilities": {
-    "restart": 0.19917051177438697,
-    "splice": 0.1991481479626573,
-    "tune": 0.20331949416000455,
-    "wrap": 0.19919061992082762,
-    "crossover": 0.1991712261821235
+    "restart": 0.19920589074087136,
+    "splice": 0.19918404515246166,
+    "tune": 0.20319087926447177,
+    "wrap": 0.19921463575857956,
+    "crossover": 0.19920454908361562
   },
   "execution_limits": {
     "global_generations": null,
@@ -183,5 +183,5 @@
   },
   "scope": "autonomous_recursive_mathematical_program_and_meta_policy_evolution_research_only",
   "claim": "Repeated historical optimization cannot establish future lottery advantage.",
-  "last_record_sha256": "2b12919eb761f8d87e8f6d557d2340b1c322764653dea0585d4dc4d23e172fb1"
+  "last_record_sha256": "59ebc7a89dea030cdc09ebe1310da2509d84ae340515796a06508942f31c1e1a"
 }
