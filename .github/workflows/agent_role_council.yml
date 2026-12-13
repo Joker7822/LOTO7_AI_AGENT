@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - "agent_role_council.py"
+      - "advisory_report_dedup.py"
+      - "tests/test_advisory_report_dedup.py"
       - "tests/test_agent_role_council.py"
       - "AGENT_ROLE_COUNCIL.md"
       - ".github/workflows/agent_role_council.yml"
@@ -11,6 +13,8 @@ on:
     branches: [main]
     paths:
       - "agent_role_council.py"
+      - "advisory_report_dedup.py"
+      - "tests/test_advisory_report_dedup.py"
       - "tests/test_agent_role_council.py"
       - "AGENT_ROLE_COUNCIL.md"
       - ".github/workflows/agent_role_council.yml"
@@ -154,9 +158,11 @@ jobs:
               echo "WAITING_FOR_GENERATION_SYNC" >> "$GITHUB_STEP_SUMMARY"
               exit 0
             fi
+            FRESH="$RUNNER_TEMP/council-fresh-evidence"
             python agent_role_council.py \
               --repo-root . \
-              --out-dir loto7_agent_output
+              --out-dir "$FRESH"
+            python advisory_report_dedup.py --kind council --fresh-dir "$FRESH" --output-dir loto7_agent_output
 
             git add -- \
               loto7_agent_output/agent_role_council_summary.json \

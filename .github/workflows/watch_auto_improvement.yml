@@ -13,11 +13,15 @@ on:
     branches: [main]
     paths:
       - "watch_auto_improvement.py"
+      - "advisory_report_dedup.py"
+      - "tests/test_advisory_report_dedup.py"
       - "tests/test_watch_auto_improvement.py"
       - ".github/workflows/watch_auto_improvement.yml"
   pull_request:
     paths:
       - "watch_auto_improvement.py"
+      - "advisory_report_dedup.py"
+      - "tests/test_advisory_report_dedup.py"
       - "tests/test_watch_auto_improvement.py"
       - ".github/workflows/watch_auto_improvement.yml"
       - "WATCH_AUTO_IMPROVEMENT.md"
@@ -89,7 +93,9 @@ jobs:
               exit 0
             fi
             test "$READY" = CURRENT
-            python watch_auto_improvement.py --repo-root . --out-dir loto7_agent_output --refresh-council
+            FRESH="$RUNNER_TEMP/watch-fresh-evidence"
+            python watch_auto_improvement.py --repo-root . --out-dir "$FRESH" --refresh-council
+            python advisory_report_dedup.py --kind watch --fresh-dir "$FRESH" --output-dir loto7_agent_output
             python - <<'PY'
           import json
           from pathlib import Path
@@ -151,6 +157,6 @@ jobs:
         with:
           name: watch-automated-research-improvement
           path: |
-            loto7_agent_output/watch_auto_improvement_report.json
-            loto7_agent_output/watch_auto_improvement_report.md
+            ${{ runner.temp }}/watch-fresh-evidence/watch_auto_improvement_report.json
+            ${{ runner.temp }}/watch-fresh-evidence/watch_auto_improvement_report.md
           retention-days: 90

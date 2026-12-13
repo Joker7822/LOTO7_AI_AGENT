@@ -224,6 +224,9 @@ def evaluate(root: Path, *, now: datetime | None = None, refresh_council: bool =
         "council_evidence_origin": "fresh_read_only_review" if refresh_council else "saved_council_report",
         "council_input_snapshot_sha256": watch.get("input_snapshot_sha256"),
         "council_checked_at_jst": watch.get("checked_at_jst"),
+        "council_semantic_sha256": hashlib.sha256(json.dumps(
+            {k: v for k, v in watch.items() if k != "checked_at_jst"},
+            sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8")).hexdigest(),
         "council_overall": watch.get("overall"),
         "council_report_sha256": hashlib.sha256(json.dumps(watch, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8")).hexdigest(),
         "new_optimizer_trials": 0,
