@@ -156,7 +156,8 @@ jobs:
 
       - name: Record unchanged generation event (live evidence checks already passed)
         if: github.event_name == 'workflow_run' && steps.generation_sync.outputs.status == 'CURRENT'
-        run: echo 'CURRENT: no generation transition; live evidence checked; full historical regression deferred to CI/schedule' >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          echo 'CURRENT: no generation transition; live evidence checked; full historical regression deferred to CI/schedule' >> "$GITHUB_STEP_SUMMARY"
 
       - name: Run continuous v4 research
         if: github.event_name != 'workflow_run' || steps.generation_sync.outputs.status == 'SYNCED'
