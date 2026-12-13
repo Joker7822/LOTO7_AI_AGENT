@@ -441,8 +441,6 @@ def append_actual_snapshots(
             "carryover":row.get("キャリーオーバー","")
         }
         signature=sha_text(json.dumps(payload,ensure_ascii=False,sort_keys=True))[:20]
-        if latest_by.get(n,{}).get("result_id")==signature:
-            continue
         try:
             source_round=int((src.get("latest") or {}).get("round"))
         except (TypeError,ValueError,AttributeError):
@@ -458,6 +456,16 @@ def append_actual_snapshots(
                 "source_verification":"historical_csv_not_cross_validated_this_run",
                 "source_status":"historical","source_report_sha256":""
             }
+        prior=latest_by.get(n,{})
+        same=prior.get("result_id")==signature
+        upgraded=(provenance["source_status"]=="ok"
+                  and provenance["source_verification"]=="verified_two_result_sources"
+                  and (prior.get("source_status")!="ok"
+                       or prior.get("source_verification")!="verified_two_result_sources"))
+        # Append a corroboration upgrade even when draw numbers and payouts
+        # are unchanged. Never downgrade a prior identical trusted snapshot.
+        if same and not upgraded:
+            continue
         payload.update({"result_id":signature,"recorded_at_jst":now_jst(),**provenance})
         add.append(payload)
         latest_by[n]=payload
@@ -576,7 +584,7 @@ def render_latest(
         lines=["LOTO7 最新予測","="*56]
         if next_round is not None:
             lines.append(f"対象回: 第{next_round}回")
-        lines += ["Production: 未発行","発行予定: 金曜13:00〜15:00 JST",""]
+        lines += ["Production: 未発行","発行予定: 金曜13:00〜17:00 JST（17:00前に正式発行）",""]
         return "\n".join(lines)
     target=max(rno(p.get("target_round","")) or -1 for p in ps)
     rr=sorted(

@@ -157,3 +157,21 @@ def test_actual_recovered_predictions_visible_and_separately_graded(tmp_path):
     actual["source_status"]="historical"
     write_csv(actuals,[actual],ACTUAL_FIELDS)
     assert reconcile(preds,actuals,tmp_path/"recovered.csv",corrections,recovered_only=True)==[]
+
+
+def test_identical_draw_snapshot_upgrades_source_trust_once(tmp_path):
+    import json
+    from audit_ledger import append_actual_snapshots
+    preds=tmp_path/"predictions.csv"
+    actuals=tmp_path/"actual_results.csv"
+    source=tmp_path/"source_validation.json"
+    write_csv(preds,[dict(prediction_id="p",target_round="第692回",ticket="1",
+        predicted_numbers="01 02 03 04 05 06 07")],PRED_FIELDS)
+    source.write_text(json.dumps({"latest":{"round":692},"status":"degraded","verification":"degraded_single_result_source"}))
+    assert append_actual_snapshots(_loto_rows(),preds,actuals,source)==1
+    source.write_text(json.dumps({"latest":{"round":692},"status":"ok","verification":"verified_two_result_sources"}))
+    assert append_actual_snapshots(_loto_rows(),preds,actuals,source)==1
+    assert append_actual_snapshots(_loto_rows(),preds,actuals,source)==0
+    rows=read_csv(actuals)
+    assert len(rows)==2 and rows[0]["result_id"]==rows[1]["result_id"]
+    assert rows[-1]["source_verification"]=="verified_two_result_sources"
