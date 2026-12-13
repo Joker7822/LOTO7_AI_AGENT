@@ -50,3 +50,10 @@ def test_single_final_alert_and_automatic_after_cutoff_noops():
         text=(ROOT/name).read_text()
         assert 'if [ "$GITHUB_EVENT_NAME" != "workflow_dispatch" ]; then' in text
         assert "ARGS+=(--skip-after-cutoff)" in text
+
+
+def test_final_scheduled_probe_uses_read_only_delayed_audit():
+    w=(ROOT/"friday_production_publication_watchdog.yml").read_text()
+    assert "ARGS+=(--final-audit)" in w
+    assert "ARGS+=(--skip-after-cutoff)" in w
+    assert 'if [ "$GITHUB_EVENT_NAME" = "schedule" ] && [ "$FINAL_ALERT" = "true" ]; then' in w

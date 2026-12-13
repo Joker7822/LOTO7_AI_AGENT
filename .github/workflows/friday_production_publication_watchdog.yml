@@ -66,7 +66,9 @@ jobs:
           # Only the dedicated 17:01 schedule raises the weekly missed-deadline alarm.
           # Event-driven probes must not turn one missed issue into repeated failures.
           ARGS=()
-          if [ "$GITHUB_EVENT_NAME" != "schedule" ] || [ "$FINAL_ALERT" != "true" ]; then
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ] && [ "$FINAL_ALERT" = "true" ]; then
+            ARGS+=(--final-audit)
+          else
             ARGS+=(--skip-after-cutoff)
           fi
           python3 production_publication_status.py --github-output --summary-label "Watchdog canonical check" "${ARGS[@]}"

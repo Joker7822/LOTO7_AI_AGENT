@@ -109,6 +109,38 @@ def inspect(root,now,*,skip_after_cutoff=False):
     except (OSError,ValueError,KeyError,TypeError) as exc:
         return result("BLOCKED_INCONSISTENT","Publication evidence unavailable or inconsistent: "+str(exc))
 
+def final_audit(root, now):
+    """Audit the most recent Friday cutoff, even after a delayed schedule.
+
+    This entrypoint is read-only and must never return NEEDS_PUBLICATION.
+    Preserve real check time separately from the historical audit deadline.
+    A late scheduled invocation cannot reopen the publication window.
+    """
+    if now.tzinfo is None:
+        raise ValueError("timezone required")
+    local=now.astimezone(JST)
+    friday=local.date()-timedelta(days=(local.weekday()-4)%7)
+    cutoff=datetime.combine(friday,time(17,1),JST)
+    if local<cutoff:
+        return {"status":"BLOCKED_INCONSISTENT",
+                "detail":"Final audit invoked before the intended Friday cutoff",
+                "target_round":None,"ticket_count":0,"checked_at_jst":local.isoformat(),
+                "audited_draw_date":friday.isoformat()}
+    report=inspect(root,cutoff)
+    report["checked_at_jst"]=local.isoformat()
+    report["audited_draw_date"]=friday.isoformat()
+    report["audit_cutoff_jst"]=cutoff.isoformat()
+    if report["status"] not in ("VERIFIED_PUBLISHED","MISSED_DEADLINE","BLOCKED_INCONSISTENT"):
+        report.update(status="BLOCKED_INCONSISTENT",ticket_count=0,
+                      detail="Final audit did not resolve the canonical publication status")
+    # An unknown target is not proof that a draw was due. Keep the failure
+    # explicit rather than incorrectly asserting that a known issue was missed.
+    if report["status"]=="MISSED_DEADLINE" and report["target_round"] is None:
+        report.update(status="BLOCKED_INCONSISTENT",
+                      detail="Cannot identify the audited Friday draw from recorded schedule/results")
+    return report
+
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--repo-root",type=Path,default=Path("."))
@@ -116,9 +148,13 @@ def main():
     p.add_argument("--expected-target",type=int)
     p.add_argument("--github-output",action="store_true")
     p.add_argument("--skip-after-cutoff",action="store_true")
+    p.add_argument("--final-audit",action="store_true",help="Read-only final audit of the most recent Friday cutoff")
     p.add_argument("--summary-label",default="Publication check")
     args=p.parse_args()
-    report=inspect(args.repo_root,datetime.now(JST),skip_after_cutoff=args.skip_after_cutoff and not args.require_published)
+    if args.final_audit and (args.skip_after_cutoff or args.require_published):
+        p.error("--final-audit cannot be combined with publication gate flags")
+    now=datetime.now(JST)
+    report=final_audit(args.repo_root,now) if args.final_audit else inspect(args.repo_root,now,skip_after_cutoff=args.skip_after_cutoff and not args.require_published)
     status=report["status"]
     print(json.dumps(report,ensure_ascii=False,sort_keys=True))
     if args.github_output:
@@ -128,6 +164,8 @@ def main():
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"],"a",encoding="utf-8") as f:
             f.write("### "+args.summary_label+"\n\n- Status: **"+status+"**\n- Target: "+str(report["target_round"])+"\n- "+report["detail"]+"\n\n")
+            if args.final_audit:
+                f.write("- Audited draw date: "+report["audited_draw_date"]+"\n- Actual check: "+report["checked_at_jst"]+"\n\n")
     if args.require_published:
         return 0 if status=="VERIFIED_PUBLISHED" and (args.expected_target is None or report["target_round"]==args.expected_target) else 1
     return 1 if status in ("MISSED_DEADLINE","BLOCKED_INCONSISTENT") else 0

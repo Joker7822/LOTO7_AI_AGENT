@@ -96,3 +96,42 @@ def test_after_cutoff_research_wakeup_is_benign_but_final_audit_fails(tmp_path):
     s["sources"]["official_schedule"]={"round":709,"date":"2026-12-25"}
     p.write_text(json.dumps(s))
     assert inspect(tmp_path,clock(20))["target_round"]==708
+
+
+def test_delayed_final_audit_checks_friday_without_reopening_window(tmp_path):
+    from production_publication_status import final_audit
+    setup(tmp_path)
+    delayed=final_audit(tmp_path,clock(9,day=19))
+    assert delayed["status"]=="MISSED_DEADLINE"
+    assert delayed["target_round"]==708
+    assert delayed["audited_draw_date"]=="2026-12-18"
+    assert delayed["checked_at_jst"].startswith("2026-12-19T09:")
+    assert delayed["audit_cutoff_jst"].startswith("2026-12-18T17:01")
+    assert inspect(tmp_path,clock(9,day=19))["status"]=="SKIPPED_OUTSIDE_WINDOW"
+
+
+def test_delayed_final_audit_verifies_published_tickets(tmp_path):
+    from production_publication_status import final_audit
+    out=setup(tmp_path,True)
+    path=out/"source_validation.json"
+    data=json.loads(path.read_text())
+    data["latest"]={"round":708,"date":"2026-12-18"}
+    data["sources"]["official_schedule"]={"round":709,"date":"2026-12-25"}
+    path.write_text(json.dumps(data))
+    before={p:p.read_bytes() for p in out.iterdir()}
+    result=final_audit(tmp_path,clock(8,day=20))
+    assert result["status"]=="VERIFIED_PUBLISHED"
+    assert result["ticket_count"]==5
+    assert result["target_round"]==708
+    assert before=={p:p.read_bytes() for p in out.iterdir()}
+
+
+def test_final_audit_never_dispatches_before_cutoff_or_unknown_target(tmp_path):
+    from production_publication_status import final_audit
+    out=setup(tmp_path)
+    assert final_audit(tmp_path,clock(16,45))["status"]=="BLOCKED_INCONSISTENT"
+    path=out/"source_validation.json"
+    data=json.loads(path.read_text())
+    data["sources"]["official_schedule"]={"round":710,"date":"2027-01-08"}
+    path.write_text(json.dumps(data))
+    assert final_audit(tmp_path,clock(9,day=19))["status"]=="BLOCKED_INCONSISTENT"
