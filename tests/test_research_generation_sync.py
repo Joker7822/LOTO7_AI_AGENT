@@ -51,3 +51,13 @@ def test_owner_syncs_before_live_assertions():
     text=Path(".github/workflows/continuous_loto7_v4.yml").read_text()
     assert text.index("research_generation_sync.py --apply")<text.index("tests/test_live_evidence_boundaries.py")
     assert "Friday Result Check Watchdog" in text
+
+
+def test_current_generation_event_skips_only_redundant_full_regression():
+    w=Path(".github/workflows/continuous_loto7_v4.yml").read_text()
+    sync_step=w.split("id: generation_sync",1)[1].split("      - name:",1)[0]
+    assert "python -m pytest -q tests/test_live_evidence_boundaries.py" in sync_step
+    full=w.split("      - name: Verify newest evidence and locked historical regressions",1)[1].split("      - name:",1)[0]
+    assert "if: github.event_name != 'workflow_run' || steps.generation_sync.outputs.status == 'SYNCED'" in full
+    assert "bash scripts/ci_verify_frozen_regressions.sh" in full
+    assert "steps.generation_sync.outputs.status == 'CURRENT'" in w

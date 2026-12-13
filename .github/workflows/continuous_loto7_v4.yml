@@ -148,10 +148,15 @@ jobs:
           gh workflow run pair_context_v2.yml --ref main --repo "$GITHUB_REPOSITORY"
 
       - name: Verify newest evidence and locked historical regressions
+        if: github.event_name != 'workflow_run' || steps.generation_sync.outputs.status == 'SYNCED'
         run: |
           python -m compileall -q .
           python -m pytest -q tests/test_live_evidence_boundaries.py tests/test_autonomous_evolution_lab.py
           bash scripts/ci_verify_frozen_regressions.sh
+
+      - name: Record unchanged generation event (live evidence checks already passed)
+        if: github.event_name == 'workflow_run' && steps.generation_sync.outputs.status == 'CURRENT'
+        run: echo 'CURRENT: no generation transition; live evidence checked; full historical regression deferred to CI/schedule' >> "$GITHUB_STEP_SUMMARY"
 
       - name: Run continuous v4 research
         if: github.event_name != 'workflow_run' || steps.generation_sync.outputs.status == 'SYNCED'

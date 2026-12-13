@@ -57,3 +57,44 @@ def test_final_scheduled_probe_uses_read_only_delayed_audit():
     assert "ARGS+=(--final-audit)" in w
     assert "ARGS+=(--skip-after-cutoff)" in w
     assert 'if [ "$GITHUB_EVENT_NAME" = "schedule" ] && [ "$FINAL_ALERT" = "true" ]; then' in w
+
+
+def test_event_only_time_gate_preserves_scheduled_and_manual_checks():
+    import os
+    import subprocess
+    from tempfile import TemporaryDirectory
+    for name in ("friday_production_publication_watchdog.yml","weekly_production_publisher.yml"):
+        text=(ROOT/name).read_text()
+        section=text.split("id: event_window\n",1)[1].split("\n      - name:",1)[0]
+        shell=section.split("run: |\n",1)[1]
+        import textwrap
+        shell=textwrap.dedent(shell)
+        assert "if: steps.event_window.outputs.active == 'true'" in text
+        with TemporaryDirectory() as d:
+            d=Path(d)
+            fake=d/"date"
+            fake.write_text('#!/bin/sh\nprintf "%s\\n" "$TEST_CLOCK"\n')
+            fake.chmod(0o755)
+            for event,clock,expected in (
+                ("workflow_run","1 1300","false"),
+                ("workflow_run","5 1259","false"),
+                ("workflow_run","5 1300","true"),
+                ("workflow_run","5 1659","true"),
+                ("workflow_run","5 1700","false"),
+                ("schedule","6 0100","true"),
+                ("workflow_dispatch","1 0100","true"),
+                ("push","1 0100","true"),
+            ):
+                output=d/"out"
+                output.write_text("")
+                summary=d/"summary"
+                env={**os.environ,"PATH":str(d)+":"+os.environ["PATH"],"TEST_CLOCK":clock,
+                     "GITHUB_EVENT_NAME":event,"GITHUB_OUTPUT":str(output),"GITHUB_STEP_SUMMARY":str(summary)}
+                subprocess.run(["bash","-c",shell],env=env,check=True)
+                assert output.read_text().strip()=="active="+expected
+
+
+def test_final_audit_concurrency_is_isolated_from_routine_events():
+    w=(ROOT/"friday_production_publication_watchdog.yml").read_text()
+    assert "github.event.schedule == '1 8 * * 5' && 'final-audit' || 'routine'" in w
+    assert "cancel-in-progress: false" in w

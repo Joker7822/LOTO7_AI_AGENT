@@ -51,7 +51,25 @@ jobs:
       TZ: Asia/Tokyo
 
     steps:
+      - name: Lightweight event time gate (no checkout outside window)
+        id: event_window
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Scheduled probes (including delayed final audit), manual runs and
+          # code-change checks must still use the canonical verifier.
+          ACTIVE=true
+          if [ "$GITHUB_EVENT_NAME" = "workflow_run" ]; then
+            read -r DOW HM <<< "$(TZ=Asia/Tokyo date '+%u %H%M')"
+            if [[ "$DOW" != 5 ]] || (( 10#$HM < 1300 || 10#$HM >= 1700 )); then
+              ACTIVE=false
+              echo "SKIPPED_OUTSIDE_WINDOW: event-only time gate; no publication claim" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          fi
+          echo "active=$ACTIVE" >> "$GITHUB_OUTPUT"
+
       - name: Checkout
+        if: steps.event_window.outputs.active == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: main
@@ -59,6 +77,7 @@ jobs:
           fetch-depth: 0
 
       - name: Gate Production publication window
+        if: steps.event_window.outputs.active == 'true'
         id: publication_gate
         shell: bash
         run: |
