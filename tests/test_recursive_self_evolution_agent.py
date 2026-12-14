@@ -218,3 +218,59 @@ def test_unbounded_cli_does_not_contain_global_stop_count():
     assert "requires_new_draw" in code
     assert "edit_existing_registered_models" in code
     assert "open_ended_evolution_agent import atomic, encoded, history, journal" in code
+
+
+def test_duplicate_candidate_assessment_is_skipped_across_checkpoints(root, monkeypatch):
+    first = agent.cycle(root, steps=1)
+    original = agent.assessment
+    calls = []
+    def observed(*args):
+        calls.append(args[-1])
+        return original(*args)
+    monkeypatch.setattr(agent, "assessment", observed)
+    monkeypatch.setattr(agent, "alter", lambda *_: "(uniform)")
+    second = agent.cycle(root, steps=5)
+    assert calls == []
+    assert second["last_run_search"]["duplicate_skips"] == 5
+    assert second["last_run_search"]["assessment_attempts"] == 0
+    assert second["research_champion"] == first["research_champion"]
+    assert sum(v["trials"] for v in second["mutation_policy"].values()) == 6
+    assert sum(v["wins"] for v in second["mutation_policy"].values()) == sum(v["wins"] for v in first["mutation_policy"].values())
+    assert journal(root / "loto7_agent_output" / agent.LEDGER)[-1]["candidates_evaluated"] == 0
+
+
+def test_invalid_expression_memory_never_rewards_uniform_fallback(root, monkeypatch):
+    first = agent.cycle(root, steps=1)
+    monkeypatch.setattr(agent, "alter", lambda *_: "hot20 / (uniform - uniform)")
+    second = agent.cycle(root, steps=3)
+    assert second["last_run_search"] == {"attempts":3,"assessment_attempts":1,
+        "duplicate_skips":2,"known_invalid_skips":2,"new_invalid_assessments":1}
+    assert second["research_champion"] == first["research_champion"]
+    third = agent.cycle(root, steps=2)
+    assert third["last_run_search"]["known_invalid_skips"] == 2
+    assert third["last_run_search"]["assessment_attempts"] == 0
+
+
+def test_identity_memory_is_bounded_and_scoped():
+    memory = {}
+    for i in range(agent.RECENT_CANDIDATE_LIMIT + 10):
+        agent.remember(memory, agent.digest(i), "invalid")
+    assert len(memory) == agent.RECENT_CANDIDATE_LIMIT
+    assert agent.digest(0) not in memory
+    scope = "a"*64
+    state = {"recent_candidate_memory":{"scope":scope,"entries":[[k,v] for k,v in memory.items()]}}
+    assert agent.restore_recent(state,scope) == memory
+    assert agent.restore_recent(state,"b"*64) == {}
+    assert agent.restore_recent({},scope) == {}
+    state["recent_candidate_memory"]["entries"].append([agent.digest(0),"invalid"])
+    with pytest.raises(ValueError):
+        agent.restore_recent(state,scope)
+
+
+def test_identity_scope_changes_with_effective_history_and_data():
+    x = np.zeros((155,37), dtype=np.int8)
+    original = agent.evaluation_scope(x,"a"*64)
+    assert original != agent.evaluation_scope(x,"b"*64)
+    assert original != agent.evaluation_scope(x[:-1],"a"*64)
+    assert agent.candidate_identity("uniform") == agent.candidate_identity("(uniform)")
+    assert agent.candidate_identity("hot20 + gap") != agent.candidate_identity("gap + hot20")

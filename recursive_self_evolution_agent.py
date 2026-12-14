@@ -18,6 +18,8 @@ import hashlib
 import json
 import math
 import os
+import re
+import sys
 import tempfile
 import time
 from pathlib import Path
@@ -37,6 +39,7 @@ PICKS = 7
 EXPECTED = PICKS / NUMBERS
 MIN_TRAIN = 100
 EVALUATION_ROUNDS = 24
+RECENT_CANDIDATE_LIMIT = 256
 FEATURE_NAMES = ("uniform", "hot20", "hot80", "cold20", "decay", "gap", "pair")
 FUNCTIONS = {
     "abs": np.abs, "sqrt": np.sqrt, "tanh": np.tanh, "log1p": np.log1p,
@@ -280,6 +283,53 @@ def generated_source(expression: str, generation: int) -> str:
     )
 
 
+def candidate_identity(expression: str) -> str:
+    """Exact AST identity only; no algebraic or predictive equivalence claim."""
+    try:
+        tree = parse_expression(expression)
+        return digest({"kind": "math_ast", "ast": ast.dump(tree, include_attributes=False)})
+    except (ValueError, TypeError, SyntaxError):
+        return digest({"kind": "invalid_expression", "source": expression})
+
+
+def evaluation_scope(x: np.ndarray, data_sha: str) -> str:
+    # Never carry failed or redundant candidate identities across data/code changes.
+    return digest({"version": "recursive-recent-identity-v1", "data_sha": data_sha,
+                   "effective_history_sha": hashlib.sha256(x.tobytes()).hexdigest(),
+                   "shape": list(x.shape), "dtype": str(x.dtype),
+                   "evaluator_sha": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+                   "numpy": np.__version__, "python": list(sys.version_info[:3]),
+                   "evaluation_rounds": EVALUATION_ROUNDS})
+
+
+def restore_recent(state: dict | None, scope: str) -> dict[str, str]:
+    record = (state or {}).get("recent_candidate_memory")
+    if record is None:
+        return {}
+    if not isinstance(record, dict) or not isinstance(record.get("entries"), list):
+        raise ValueError("invalid recent candidate memory")
+    entries = record["entries"]
+    if (len(entries) > RECENT_CANDIDATE_LIMIT or
+        not isinstance(record.get("scope"), str) or
+        not re.fullmatch(r"[0-9a-f]{64}", record["scope"])):
+        raise ValueError("invalid candidate memory scope or capacity")
+    result = {}
+    for item in entries:
+        if (not isinstance(item, list) or len(item) != 2 or
+            not isinstance(item[0], str) or not re.fullmatch(r"[0-9a-f]{64}", item[0]) or
+            item[1] not in ("assessed", "invalid") or item[0] in result):
+            raise ValueError("invalid candidate memory entry")
+        result[item[0]] = item[1]
+    return result if record["scope"] == scope else {}
+
+
+def remember(memory: dict[str, str], key: str, status: str) -> None:
+    memory.pop(key, None)
+    memory[key] = status
+    while len(memory) > RECENT_CANDIDATE_LIMIT:
+        del memory[next(iter(memory))]
+
+
 def cycle(root: Path, *, steps: int | None = None, seconds: float = 25.0) -> dict:
     """Meta-evolve a program and its mutation operator policy indefinitely."""
     if steps is not None and steps < 0 or seconds < 0:
@@ -306,9 +356,11 @@ def cycle(root: Path, *, steps: int | None = None, seconds: float = 25.0) -> dic
         archive = elites(rescored)
         champion = archive[0] if archive else None
         policy = {move: {"trials": 0, "wins": 0} for move in MOVES}
+    scope = evaluation_scope(x, source["data_sha256"])
+    recent = restore_recent(state, scope)
     traces = []
     start = time.monotonic()
-    completed = 0
+    completed = evaluated = duplicate_skips = invalid_skips = invalid_evaluations = 0
     while (steps is None or completed < steps) and (
         steps is not None or time.monotonic() - start < seconds
     ):
@@ -322,11 +374,34 @@ def cycle(root: Path, *, steps: int | None = None, seconds: float = 25.0) -> dic
         parent_expr = parent["expression"] if parent else "uniform"
         peer = archive[int(rng.integers(len(archive)))]["expression"] if archive else "hot20"
         expr = "uniform" if champion is None else alter(parent_expr, peer, move, rng)
+        identity = candidate_identity(expr)
+        prior_status = recent.get(identity)
+        if prior_status is not None and champion is not None:
+            duplicate_skips += 1
+            invalid_skips += int(prior_status == "invalid")
+            remember(recent, identity, prior_status)
+            policy[move]["trials"] += 1
+            traces.append({"generation": generation, "move": move,
+                           "expression_sha256": digest(expr), "identity_sha256": identity,
+                           "status": "duplicate_" + prior_status, "fitness": None})
+            completed += 1
+            continue
+        evaluated += 1
         try:
             result = assessment(f, outcomes, expr)
         except (ValueError, ArithmeticError, OverflowError, TypeError):
-            expr = "uniform"
-            result = assessment(f, outcomes, expr)
+            invalid_evaluations += 1
+            remember(recent, identity, "invalid")
+            if champion is None:
+                raise
+            # Invalid mathematics is a failed proposal, not a new uniform candidate.
+            policy[move]["trials"] += 1
+            traces.append({"generation": generation, "move": move,
+                           "expression_sha256": digest(expr), "identity_sha256": identity,
+                           "status": "invalid", "fitness": None})
+            completed += 1
+            continue
+        remember(recent, identity, "assessed")
         cand = {"generation": generation, "expression": expr, "assessment": result,
                 "research_data_sha256": source["data_sha256"]}
         # Success is against current best, not a claim of out-of-sample skill.
@@ -337,7 +412,8 @@ def cycle(root: Path, *, steps: int | None = None, seconds: float = 25.0) -> dic
             champion = cand
         archive = elites([*archive, cand])
         traces.append({"generation": generation, "move": move,
-                       "fitness": result["fitness"], "expression_sha256": digest(expr)})
+                       "fitness": result["fitness"], "expression_sha256": digest(expr),
+                       "identity_sha256": identity, "status": "assessed"})
         completed += 1
     generation = generation_start + completed
     if completed == 0 and state is not None and state.get("evaluation_data_sha256") == source["data_sha256"]:
@@ -354,6 +430,11 @@ def cycle(root: Path, *, steps: int | None = None, seconds: float = 25.0) -> dic
         "research_champion": champion,
         "hall_of_fame": archive,
         "mutation_policy": policy,
+        "recent_candidate_memory": {"scope": scope, "capacity": RECENT_CANDIDATE_LIMIT,
+                                    "entries": [[k,v] for k,v in recent.items()]},
+        "last_run_search": {"attempts": completed, "assessment_attempts": evaluated,
+                            "duplicate_skips": duplicate_skips, "known_invalid_skips": invalid_skips,
+                            "new_invalid_assessments": invalid_evaluations},
         "mutation_probabilities": dict(zip(MOVES, [float(v) for v in adapt_probabilities(policy)])),
         "execution_limits": {
             "global_generations": None, "global_trials": None,
@@ -373,7 +454,11 @@ def cycle(root: Path, *, steps: int | None = None, seconds: float = 25.0) -> dic
         "previous_record_sha256": chain[-1]["record_sha256"] if chain else GENESIS,
         "first_generation": generation_start + 1 if completed else generation_start,
         "last_generation": generation,
-        "candidates_evaluated": completed,
+        "candidates_evaluated": evaluated,
+        "candidate_attempts": completed,
+        "duplicate_skips": duplicate_skips,
+        "known_invalid_skips": invalid_skips,
+        "new_invalid_assessments": invalid_evaluations,
         "evaluation_data_sha256": source["data_sha256"],
         "trajectory_sha256": digest(traces),
         "best_historical_fitness": champion["assessment"]["fitness"],
@@ -391,7 +476,10 @@ def cycle(root: Path, *, steps: int | None = None, seconds: float = 25.0) -> dic
     report = (
         "# Recursive self-evolution (research-only)\n\n"
         f"- Total evolving program generations: **{generation}** (no global cap)\n"
-        f"- Last-run generations: **{completed}**\n"
+        f"- Last-run mutation attempts: **{completed}**\n"
+        f"- Historical assessment attempts: **{evaluated}**\n"
+        f"- Exact duplicate skips: **{duplicate_skips}** (known invalid: {invalid_skips})\n"
+        f"- Newly invalid assessments: **{invalid_evaluations}**\n"
         f"- Mutation policy learned: **{dict((k, round(v, 3)) for k, v in result['mutation_probabilities'].items())}**\n"
         f"- Historical selection fitness: **{champion['assessment']['fitness']:+.8f}**\n"
         f"- Independent draw-source verified: **{source['independent_source_verified']}**\n"
