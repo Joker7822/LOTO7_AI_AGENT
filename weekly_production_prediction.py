@@ -122,29 +122,40 @@ def publish(
             ledger.render_latest(preds, corrections, latest_round),
             encoding="utf-8",
         )
+        # Republishing is a display operation, not a new issuance. Never
+        # overwrite the canonical state or invent a publication timestamp.
+        original = v4.load_json(out_dir / "weekly_production_prediction_state.json", {})
+        policy = (
+            geometry35.issued_policy(frozen, target_round)
+            if target_round >= geometry35.MIN_TARGET_ROUND
+            else "champion_original"
+        )
+        recorded = (
+            original.get("published") is True
+            and original.get("target_round") == f"第{target_round}回"
+            and original.get("model_version") == frozen[0].get("model_version")
+            and original.get("ticket_policy") == policy
+            and bool(original.get("published_at_jst"))
+            and all(row.get("data_sha256") == original.get("data_sha256") for row in frozen)
+        )
         result = {
             "report_version": REPORT_VERSION,
             "checked_at_jst": checked_at,
-            "published_at_jst": checked_at,
-            "published": True,
+            "published_at_jst": original["published_at_jst"] if recorded else None,
+            "published": recorded,
             "reason": "republished_frozen_ledger_prediction",
-            "data_sha256": data_sha,
+            "data_sha256": original.get("data_sha256") if recorded else None,
             "model_version": frozen[0].get("model_version", ""),
             "target_round": f"第{target_round}回",
-            "schedule_policy": "Friday 13:00-15:00 JST",
+            "schedule_policy": "Friday 13:00-17:00 JST (exclusive cutoff)",
             "production_promotion_method": (
                 "explicit_operator_policy_switch_without_proven_future_roi"
                 if frozen[0].get("model_version", "").endswith(
                     ("+" + geometry35.ROI_CASH_VERSION, "+" + geometry35.ROI_COOCCURRENCE_VERSION)
                 ) else "future_oos_only"
             ),
-            "ticket_policy": (
-                geometry35.issued_policy(frozen, target_round)
-                if target_round >= geometry35.MIN_TARGET_ROUND
-                else "champion_original"
-            ),
+            "ticket_policy": policy,
         }
-        v4.write_json(out_dir / "weekly_production_prediction_state.json", result)
         return result
 
     if republish_only:
@@ -160,10 +171,10 @@ def publish(
             "data_sha256": data_sha,
             "model_version": champion.version(),
             "target_round": f"第{target_round}回",
-            "schedule_policy": "Friday 13:00-15:00 JST",
+            "schedule_policy": "Friday 13:00-17:00 JST (exclusive cutoff)",
             "production_promotion_method": "future_oos_only",
         }
-        v4.write_json(out_dir / "weekly_production_prediction_state.json", result)
+        # An unissued next round must not erase the last formal issuance.
         return result
 
     # Frozen predictions are handled above; the new ranked layout starts
@@ -267,7 +278,7 @@ def publish(
         "data_sha256": data_sha,
         "model_version": frozen[0].get("model_version", champion.version()),
         "target_round": f"第{target_round}回",
-        "schedule_policy": "Friday 13:00-15:00 JST",
+        "schedule_policy": "Friday 13:00-17:00 JST (exclusive cutoff)",
         "production_promotion_method": state.get(
             "production_promotion_method", "future_oos_only"
         ),
@@ -282,7 +293,7 @@ def publish(
 
 def main() -> int:
     ap = argparse.ArgumentParser(
-        description="Publish Production Friday 13:00-15:00 JST; hard cutoff 17:00 JST"
+        description="Publish Production Friday 13:00 JST to before 17:00 JST"
     )
     ap.add_argument("--csv", type=Path, default=Path("loto7.csv"))
     ap.add_argument("--out-dir", type=Path, default=Path("loto7_agent_output"))
