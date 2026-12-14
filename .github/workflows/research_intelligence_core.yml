@@ -9,12 +9,16 @@ on:
     branches: [main]
     paths:
       - "online_research_intelligence.py"
+      - "research_evidence_index.py"
+      - "tests/test_research_evidence_index.py"
       - "tests/test_online_research_intelligence.py"
       - ".github/workflows/research_intelligence_core.yml"
   pull_request:
     paths:
       - "research_intelligence_core.py"
       - "online_research_intelligence.py"
+      - "research_evidence_index.py"
+      - "tests/test_research_evidence_index.py"
       - "tests/test_research_intelligence_core.py"
       - "tests/test_online_research_intelligence.py"
       - "RESEARCH_INTELLIGENCE_CORE.md"
@@ -47,7 +51,8 @@ jobs:
           python -m compileall -q research_intelligence_core.py
           python -m pytest -q tests/test_research_intelligence_core.py \
             tests/test_research_specialist_agents.py \
-            tests/test_online_research_intelligence.py
+            tests/test_online_research_intelligence.py \
+            tests/test_research_evidence_index.py
       - name: Run integrated four-agent intelligence assessment
         run: |
           python research_intelligence_core.py \
@@ -71,6 +76,11 @@ jobs:
             loto7.csv STATUS.md loto7_agent_output/ \
             research/disjoint_future_oos/ weekly_production_prediction.py \
             production_ticket_geometry35.py loto7_v4_runner.py
+      - name: Index reusable research references and exact candidate identities
+        run: |
+          python research_evidence_index.py --out-dir research_output/intelligence_core
+          git diff --exit-code -- loto7.csv loto7_agent_output/ research/disjoint_future_oos/
+          cat research_output/intelligence_core/research_evidence_index.md >> "$GITHUB_STEP_SUMMARY"
       - name: Display explainable evidence decisions
         run: cat research_output/intelligence_core/decision_report.md >> "$GITHUB_STEP_SUMMARY"
       - name: Archive multi-agent evidence and work plan
@@ -80,4 +90,6 @@ jobs:
           path: |
             research_output/intelligence_core/decision_report.json
             research_output/intelligence_core/decision_report.md
+            research_output/intelligence_core/research_evidence_index.json
+            research_output/intelligence_core/research_evidence_index.md
           retention-days: 30
