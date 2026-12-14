@@ -133,6 +133,10 @@ def test_production_702_appends_once_and_republishes_without_replacing(tmp_path,
     assert first_state["first_prize_odds_unchanged"] is True
     assert first_state["signal_champion_version"].startswith("baseline-")
     first_issued = (out_dir / "predictions.csv").read_bytes()
+    publication_path = out_dir / "weekly_production_prediction_state.json"
+    original_publication = publication_path.read_bytes()
+    original_timestamp = result["published_at_jst"]
+    monkeypatch.setattr(weekly.v4, "now_jst", lambda: "2026-12-15T09:30:00+09:00")
 
     # Even if somebody changes the editable candidate view, republish must
     # only render the already-frozen canonical prediction ledger.
@@ -143,6 +147,9 @@ def test_production_702_appends_once_and_republishes_without_replacing(tmp_path,
         research_state=tmp_path / "missing_research.json",
     )
     assert followup["reason"] == "republished_frozen_ledger_prediction"
+    assert followup["published"] is True
+    assert followup["published_at_jst"] == original_timestamp
+    assert publication_path.read_bytes() == original_publication
     assert (out_dir / "predictions.csv").read_bytes() == first_issued
     assert len(ledger.read_csv(out_dir / "predictions.csv")) == 5
     assert geometry.VERSION in (out_dir / "latest_prediction.txt").read_text()
@@ -287,3 +294,27 @@ def test_702_republish_rejects_edited_frozen_ledger(tmp_path, monkeypatch):
                        champion_file=tmp_path / "missing_champion.json",
                        research_state=tmp_path / "missing_research.json")
     assert ledger_path.read_bytes() == frozen_bytes
+
+
+def test_unissued_manual_republish_preserves_previous_publication(tmp_path, monkeypatch):
+    csv_path = tmp_path / "loto7.csv"
+    make_synthetic_csv(csv_path, 707)
+    out = tmp_path / "out"
+    out.mkdir()
+    publication = out / "weekly_production_prediction_state.json"
+    original = {"published": True, "target_round": "第706回",
+                "published_at_jst": "2026-12-04T16:54:59+09:00"}
+    publication.write_text(json.dumps(original), encoding="utf-8")
+    before = publication.read_bytes()
+    monkeypatch.setattr(weekly, "_frozen_target_rows", lambda *_: [])
+    monkeypatch.setattr(ledger, "append_prediction_invalidations", lambda *_: 0)
+    monkeypatch.setattr(ledger, "render_latest", lambda *_: "unissued\n")
+    monkeypatch.setattr(geometry, "prepare_new_production_outputs",
+                        lambda **kwargs: pytest.fail("manual republish created a forecast"))
+    result = weekly.publish(csv_path=csv_path, out_dir=out,
+                            champion_file=tmp_path / "missing.json",
+                            research_state=tmp_path / "missing2.json",
+                            republish_only=True)
+    assert result["published"] is False
+    assert result["target_round"] == "第708回"
+    assert publication.read_bytes() == before
