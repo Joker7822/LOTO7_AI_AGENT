@@ -487,6 +487,31 @@ def run(root: Path) -> dict:
         champion_version=champion.get("model_version"),
     )
     result["frequent_verified_online_research"] = recent_online_research_projection(root)
+    # Reference index extends advisory review only, never the source/OOS gates.
+    # Historical regression fixtures may predate the index inputs.
+    import research_evidence_index as reference_index
+    from research_review_priority import prioritize
+    out = root / "loto7_agent_output"
+    missing = [name for name in reference_index.FILES if not (out/name).is_file()]
+    if missing:
+        result["shared_research_review"] = {"status":"index_inputs_missing",
+            "missing_inputs":missing,"new_trials_authorized":False,
+            "review_suppression_authorized":False}
+    else:
+        index = reference_index.build(root)
+        if index["draw_sha256"] != fingerprints["draw"]:
+            raise RuntimeError("reference index draw fingerprint changed")
+        # Bind overlapping inputs to the same already validated snapshot.
+        for key, path in SOURCE_FILES.items():
+            if path.startswith("loto7_agent_output/") and Path(path).name in index["input_file_sha256"]:
+                if index["input_file_sha256"][Path(path).name] != fingerprints[key]:
+                    raise RuntimeError("reference index disagrees with validated evidence")
+        result["shared_research_review"] = prioritize(index, scholarly,
+            result["frequent_verified_online_research"], result["latest_draw_trusted"])
+        if any(_sha_file(out/name)!=sha for name,sha in index["input_file_sha256"].items()):
+            raise RuntimeError("reference index input changed during review planning")
+    if {name: _sha_file(root / path) for name,path in SOURCE_FILES.items()} != fingerprints:
+        raise RuntimeError("concurrent evidence modification during shared review")
     return result
 
 
@@ -509,6 +534,16 @@ def markdown(result: dict) -> str:
                   "- Public bibliographic metadata only; no model authority."]
         for topic in fresh.get("priority_topics_for_human_review", []):
             lines.append(f"- Human review priority: {topic}")
+    shared = result.get("shared_research_review", {})
+    if shared.get("status") == "review_plan_ready":
+        lines += ["", "## Shared research review (not experiments)",
+                  f"- Unique reference tasks: {len(shared['reference_queue'])}",
+                  f"- Shared reference checks avoided: {shared['duplicate_reference_tasks_avoided']}",
+                  f"- Duplicate plan reviews grouped: {shared['duplicate_plan_reviews_grouped']}"]
+        for task in shared["theme_queue"]:
+            lines.append(f"- {task['topic']}: {task['stage']}; priority {task['priority']}")
+        for topic in shared["new_topic_review_candidates"]:
+            lines.append(f"- New metadata review theme: {topic} (no experiment authorization)")
     lines += ["", "## Ranked next steps (advisory only)"]
     for i, task in enumerate(result["work_plan"], 1):
         deps = ", ".join(task["required_prior_tasks"]) or "none"

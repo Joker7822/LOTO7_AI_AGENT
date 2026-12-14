@@ -135,6 +135,15 @@ def build(root):
                 raise ValueError("proposal DOI absent from originating reviews")
             doi_refs[key].append(pid)
         themes.append({"proposal_id":pid,"topic":topic,"source_dois":keys,
+                       "review_identity_sha256":digest({
+                           "origin_draw_sha256":proposals["draw_history_sha256"],
+                           "origin_round":proposals["last_resolved_round"],
+                           # Conservative identity: all plan fields except its ID,
+                           # normalizing the reference set only. Different controls,
+                           # gates or methods remain separate review tasks.
+                           "plan":{**{k:v for k,v in proposal.items()
+                                      if k not in ("proposal_id","source_dois")},
+                                   "source_dois":keys}}),
                        "origin_round":proposals["last_resolved_round"],
                        "origin_draw_sha256":proposals["draw_history_sha256"],
                        "historical_generation":proposals["draw_history_sha256"]!=current_sha,
