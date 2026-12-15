@@ -50,3 +50,10 @@ def test_recursive_action_upgrade_keeps_validation_and_operational_triggers():
     assert "python -m pytest -q tests/test_recursive_self_evolution_agent.py tests/test_recursive_evolution_workflow_security.py" in workflow
     assert workflow.count('      - "tests/test_recursive_evolution_workflow_security.py"') == 2
     assert "git diff --exit-code -- loto7.csv loto7_agent_output/" in workflow
+
+
+def test_live_recursive_workflow_does_not_execute_registered_dependency():
+    workflow = WORKFLOW.read_text(encoding="utf-8")
+    assert workflow.count('      - "recursive_self_evolution_runtime.py"') == 2
+    assert workflow.count("python recursive_self_evolution_runtime.py --repo-root") == 3
+    assert "python recursive_self_evolution_agent.py --repo-root" not in workflow
