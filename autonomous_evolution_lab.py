@@ -152,6 +152,18 @@ def inspect(root: Path) -> tuple[dict, np.ndarray]:
     }, x
 
 
+def mutation_parent(trials: list[dict]) -> dict:
+    """Prefer robust historical blocks to a single exceptional mean score."""
+    def key(trial: dict) -> tuple:
+        diagnostic = trial["diagnostic"]
+        blocks = diagnostic["chronological_block_log_edges"]
+        average = diagnostic["mean_log_edge"]
+        if len(blocks) != 3 or not all(math.isfinite(v) for v in (*blocks, average)):
+            raise ValueError("invalid autonomous block diagnostics")
+        return (min(blocks), average, -trial["trial"])
+    return max(trials, key=key)
+
+
 def propose(trials: list[dict]) -> dict:
     """Predeclared bounded mutations. Prior diagnostic scores affect only trial 4."""
     plans = (
@@ -162,7 +174,7 @@ def propose(trials: list[dict]) -> dict:
     n = len(trials)
     if n < len(plans):
         return dict(plans[n])
-    best = max(trials, key=lambda v: (v["diagnostic"]["mean_log_edge"], -v["trial"]))
+    best = mutation_parent(trials)
     p = best["config"]
     return {
         "window": min(180, max(20, int(round(p["window"] * 0.75)))),
@@ -191,19 +203,29 @@ def prior_probabilities(prefix: np.ndarray, config: dict) -> np.ndarray:
 
 def score_candidate(x: np.ndarray, config: dict) -> dict:
     """Chronological 48-draw diagnostic; there is NO future OOS evidence here."""
-    logs, hits = [], []
+    logs, hits, coverage35, all35, brier_edges = [], [], [], [], []
     for t in range(len(x) - EVAL_ROUNDS, len(x)):
         q = prior_probabilities(x[:t], config)
         y = x[t].astype(np.int64, copy=False)
         edge = (y * np.log(q / P0) + (1 - y) * np.log((1 - q) / (1 - P0)))
         logs.append(float(edge.mean()))
-        ranking = np.argsort(-q, kind="stable")[:PICKS]
-        hits.append(int(y[ranking].sum()))
+        ranking = np.argsort(-q, kind="stable")
+        hits.append(int(y[ranking[:PICKS]].sum()))
+        selected_hits = int(y[ranking[:35]].sum())
+        coverage35.append(selected_hits)
+        all35.append(int(selected_hits == PICKS))
+        brier_edges.append(float(np.mean((y-P0)**2 - (y-q)**2)))
     blocks = [float(np.mean(logs[i:i + 16])) for i in (0, 16, 32)]
     return {
         "evaluated_historical_draws": EVAL_ROUNDS,
         "mean_log_edge": float(np.mean(logs)),
         "mean_top7_hits": float(np.mean(hits)),
+        "mean_top35_hits": float(np.mean(coverage35)),
+        "top35_all_main_rate": float(np.mean(all35)),
+        "mean_brier_edge_vs_uniform": float(np.mean(brier_edges)),
+        "worst_block_log_edge": min(blocks),
+        "positive_log_edge_blocks": sum(v > 0 for v in blocks),
+        "smoothing_changes_calibration_not_frequency_order": True,
         "uniform_expected_top7_hits": PICKS * PICKS / N_NUMBERS,
         "chronological_block_log_edges": blocks,
         "historical_only": True,
@@ -256,6 +278,8 @@ def render(info: dict, trials: list[dict], action: str, leader: str | None) -> s
           f"{rec['config']['blend']:.2f} | {rec['diagnostic']['mean_log_edge']:+.7f} |"
           for rec in trials),
         "",
+        "Fourth mutation parent: worst 16-draw log edge, then mean edge (research only).",
+        "Smoothing and uniform blending change calibration, not frequency rank for a fixed window.",
         "**RESEARCH ONLY.** Same historical data were used for choosing the diagnostic leader.",
         "No independent prospective validation, no evidence of superior lottery odds,",
         "no automatic Production model promotion, no code self-modification,",
@@ -306,6 +330,8 @@ def run(root: Path) -> dict:
             "trial": len(trials) + 1,
             "candidate_id": digest((info["data_sha256"] + "|" + canonical(config)).encode())[:20],
             "config": config, "diagnostic": metrics,
+            "proposal_policy": ("worst_block_then_mean_v1" if len(trials) == 3
+                                else "fixed_predeclared_plan"),
         })
     next_decision = next_action(info, trials)
     leader = (max(trials, key=lambda v: (v["diagnostic"]["mean_log_edge"], -v["trial"]))["candidate_id"]
