@@ -4,6 +4,9 @@ import csv
 import json
 from pathlib import Path
 import numpy as np
+from numbers import Integral
+from roi_operational_risk import _cashflow_diagnostics, _paired_block_resampling
+from roi_first_governance import ROUND_COST_YEN
 from first_prize_research import checked_source
 from loto7_evolving_agent import make_history,read_csv_flexible
 from research.roi_cash_agent_v2_replay import _source_tables
@@ -13,6 +16,51 @@ from research.roi_cash_cooccurrence_v4 import refine_cooccurrence
 from research.roi_cash_multiscale_v5 import refine_multiscale,VERSION,MIN_HISTORY
 
 ARMS=("v5","v4","v3","v2","rank","matched32")
+
+
+def compare_v4_v5_cash_risk(records):
+    """Compare single-portfolio cashflows; matched32 is not a single portfolio."""
+    if not records:
+        return {"status": "insufficient_history", "authorizes_promotion": False}
+    ids = [r["round"] for r in records]
+    if ids != list(range(ids[0], ids[-1] + 1)):
+        raise ValueError("cash risk requires consecutive chronological rounds")
+    cash = {arm: [r[arm]["cash"] for r in records] for arm in ("v4", "v5")}
+    for payouts in cash.values():
+        if any(v is not None and (isinstance(v, bool) or not isinstance(v, Integral) or v < 0)
+               for v in payouts):
+            raise ValueError("invalid portfolio payout")
+    if any(v is None for payouts in cash.values() for v in payouts):
+        return {"status": "incomplete_payouts", "draws": len(records),
+                "authorizes_promotion": False}
+    cost = len(records) * ROUND_COST_YEN
+    diagnostics = {}
+    for arm, payouts in cash.items():
+        values = [int(v) for v in payouts]
+        diagnostics[arm] = {
+            "payout_yen": sum(values), "roi": sum(values) / cost,
+            "net_yen": sum(values) - cost, **_cashflow_diagnostics(values),
+        }
+    differences = [int(a) - int(b) for a, b in zip(cash["v5"], cash["v4"])]
+    blocks = []
+    for start in range(0, len(records), 120):
+        stop = min(start + 120, len(records))
+        blocks.append({"first_round": ids[start], "last_round": ids[stop-1],
+                       "draws": stop-start, "delta_yen": sum(differences[start:stop])})
+    return {
+        "status": "exploratory_historical_only", "draws": len(records),
+        "reference_cost_yen_per_arm": cost, "arms": diagnostics,
+        "v5_minus_v4_roi_percentage_points": 100 * sum(differences) / cost,
+        "v5_minus_v4_without_top_four_positive_yen":
+            sum(differences) - sum(sorted((d for d in differences if d > 0), reverse=True)[:4]),
+        "paired_resampling": _paired_block_resampling(
+            [int(v) for v in cash["v5"]], [int(v) for v in cash["v4"]]),
+        "nonoverlapping_120_draw_blocks": blocks,
+        "positive_complete_blocks": sum(b["draws"] == 120 and b["delta_yen"] > 0 for b in blocks),
+        "complete_blocks": sum(b["draws"] == 120 for b in blocks),
+        "actual_purchase_verified": False, "authorizes_promotion": False,
+        "future_oos_confirmed": False,
+    }
 
 
 def summarize(records):
@@ -33,6 +81,7 @@ def summarize(records):
                         "win_rate":sum(x>0 for x in d)/n if complete else None}
     return {"rounds":n,"first_round":records[0]["round"],"last_round":records[-1]["round"],
             "arms":arms,"comparisons":comparisons,"complete_cash":complete,
+            "v4_v5_cash_risk":compare_v4_v5_cash_risk(records),
             "changed_rounds":sum(r["steps"]>0 for r in records),
             "cycle_rounds":sum(r["cycles"]>0 for r in records)}
 

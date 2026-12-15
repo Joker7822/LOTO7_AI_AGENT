@@ -5,7 +5,7 @@ from research.roi_cash_multiscale_v5 import (
     MIN_HISTORY,WINDOWS,MAX_STEPS,
 )
 from research.roi_cash_cooccurrence_v4 import interaction_weights
-from research.roi_cash_multiscale_v5_replay import summarize,ARMS
+from research.roi_cash_multiscale_v5_replay import summarize,ARMS,compare_v4_v5_cash_risk
 from test_roi_cash_agent_v2 import sample,ranking
 
 
@@ -53,3 +53,38 @@ def test_cash_missing_suppresses_roi():
         r[arm]={"cash":None if arm=="v5" else 1000,"three_plus":0,"four_plus":0,"max_hits":2}
     s=summarize([r])
     assert s["arms"]["v5"]["roi"] is None and s["comparisons"]["v4"]["delta_yen"] is None
+
+
+def test_v4_v5_cash_risk_keeps_full_cost_and_does_not_authorize_promotion():
+    records = [{"round": 209+i, "v4": {"cash": 1000}, "v5": {"cash": 1000}}
+               for i in range(125)]
+    records[0]["v5"]["cash"] = 10000
+    report = compare_v4_v5_cash_risk(records)
+    assert report["reference_cost_yen_per_arm"] == 125*1500
+    assert report["arms"]["v4"]["max_peak_to_trough_net_drawdown_yen"] == 125*500
+    assert report["arms"]["v5"]["largest_draw_payout_yen"] == 10000
+    assert report["arms"]["v5"]["roi_without_largest_draw_payout"] == 124000/(125*1500)
+    assert report["v5_minus_v4_without_top_four_positive_yen"] == 0
+    assert report["positive_complete_blocks"] == 1
+    assert report["complete_blocks"] == 1
+    assert report["authorizes_promotion"] is False
+    assert report == compare_v4_v5_cash_risk(records)
+
+
+def test_v4_v5_cash_risk_rejects_invalid_or_gapped_evidence():
+    r = {"round": 209, "v4": {"cash": 0}, "v5": {"cash": None}}
+    assert compare_v4_v5_cash_risk([r])["status"] == "incomplete_payouts"
+    for value in (-1, True, 0.5):
+        with pytest.raises(ValueError, match="invalid portfolio payout"):
+            compare_v4_v5_cash_risk([{**r, "v5": {"cash": value}}])
+    with pytest.raises(ValueError, match="consecutive"):
+        compare_v4_v5_cash_risk([r, {**r, "round": 211}])
+    assert compare_v4_v5_cash_risk([])["status"] == "insufficient_history"
+
+
+def test_identical_v4_v5_has_zero_paired_delta_in_both_interval_endpoints():
+    records = [{"round": 209+i, "v4": {"cash": i*100}, "v5": {"cash": i*100}}
+               for i in range(12)]
+    result = compare_v4_v5_cash_risk(records)
+    assert result["v5_minus_v4_roi_percentage_points"] == 0
+    assert result["paired_resampling"]["central_95_percent_resampling_interval"]["roi_delta"] == [0, 0]
