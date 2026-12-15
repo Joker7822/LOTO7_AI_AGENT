@@ -215,3 +215,35 @@ def test_revisited_data_hash_preserves_prior_trial_history(project):
                           ai.trials_from_journal(chain + [other], data_sha)) == "WAIT_FOR_NEW_VERIFIED_HISTORY"
     with pytest.raises(ValueError, match="invalid bounded trial history"):
         ai.trials_from_journal(chain + [chain[0]], data_sha)
+
+
+def test_fourth_mutation_prefers_worst_block_over_high_mean():
+    trials = [
+        {"trial": 1, "config": ai.propose([]),
+         "diagnostic": {"mean_log_edge": 0.02, "chronological_block_log_edges": [-0.03, 0.045, 0.045]}},
+        {"trial": 2, "config": ai.propose([{}]),
+         "diagnostic": {"mean_log_edge": 0.005, "chronological_block_log_edges": [0.004, 0.005, 0.006]}},
+        {"trial": 3, "config": ai.propose([{}, {}]),
+         "diagnostic": {"mean_log_edge": 0.006, "chronological_block_log_edges": [-0.01, 0.012, 0.016]}},
+    ]
+    assert ai.mutation_parent(trials)["trial"] == 2
+    assert ai.propose(trials) == {"window": 52, "prior": 216, "blend": 0.45}
+    invalid = copy.deepcopy(trials)
+    invalid[0]["diagnostic"]["chronological_block_log_edges"][0] = float("nan")
+    with pytest.raises(ValueError, match="invalid autonomous block diagnostics"):
+        ai.mutation_parent(invalid)
+
+
+def test_rank_metrics_distinguish_calibration_from_number_selection(project):
+    x, _ = make_history(read_csv_flexible(project / "loto7.csv"))
+    a = {"window": 30, "prior": 100, "blend": 0.25}
+    b = {"window": 30, "prior": 200, "blend": 0.50}
+    first, second = ai.score_candidate(x, a), ai.score_candidate(x, b)
+    for key in ("mean_top7_hits", "mean_top35_hits", "top35_all_main_rate"):
+        assert first[key] == second[key]
+    assert first["mean_brier_edge_vs_uniform"] != second["mean_brier_edge_vs_uniform"]
+    assert first["worst_block_log_edge"] == min(first["chronological_block_log_edges"])
+    assert 0 <= first["positive_log_edge_blocks"] <= 3
+    assert 5 <= first["mean_top35_hits"] <= 7
+    assert 0 <= first["top35_all_main_rate"] <= 1
+    assert first["smoothing_changes_calibration_not_frequency_order"] is True
