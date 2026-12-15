@@ -9,7 +9,8 @@ import pytest
 import audit_ledger as ledger
 from roi_first_governance import evaluate_roi_first
 from roi_online_selector import SelectionConfig, backtest_shadow, choose_from_prefix
-from roi_operational_risk import BudgetLimits, evaluate_budget_risk
+from roi_operational_risk import (BudgetLimits, evaluate_budget_risk,
+    _cashflow_diagnostics, _paired_block_resampling, risk_markdown)
 from research.roi_issued_financial_audit import audit_issued
 
 
@@ -88,6 +89,11 @@ def test_budget_risk_reconciles_cashflows_and_never_executes_purchase():
     assert risk["purchase_recommended"] is False
     assert risk["expected_future_roi"]=="not_verified"
     assert risk["production_tickets_modified"] is False
+    diagnostics = risk["historical_cashflow_diagnostics"]
+    assert diagnostics["combination"]["negative_net_draws"] == 85
+    assert diagnostics["baseline"]["max_peak_to_trough_net_drawdown_yen"] == 170 * 600
+    assert diagnostics["paired_block_resampling"]["prospective_evidence"] is False
+    assert "最大ドローダウン" in risk_markdown(risk)
     with pytest.raises(ValueError,match="mismatched cashflow"):
         evaluate_budget_risk(data[:-1],roi,shadow)
     with pytest.raises(ValueError,match="invalid risk budget"):
@@ -161,3 +167,41 @@ def test_roi_production_guards_appear_on_new_candidate_state():
     assert '"production_roi_primary_kpi"' in s
     guard=inspect.getsource(audit.append_current_predictions)
     assert 'refusing combination Production without ROI financial governance' in guard
+
+
+def test_historical_cashflow_diagnostics_keep_cost_and_capture_tail_risk():
+    report = _cashflow_diagnostics([0, 0, 9000, 0, 0, 0])
+    assert report["largest_draw_share_of_payout"] == 1
+    assert report["top_four_draw_share_of_payout"] == 1
+    assert report["roi_without_largest_draw_payout"] == 0
+    assert report["roi_without_top_four_draw_payouts"] == 0
+    assert report["max_peak_to_trough_net_drawdown_yen"] == 4500
+    assert report["max_consecutive_negative_net_draws"] == 3
+    assert report["negative_net_draws"] == 5
+    assert report["zero_payout_draws"] == 5
+    assert report["excluded_payouts_keep_full_historical_cost"] is True
+    zero = _cashflow_diagnostics([0, 0])
+    assert zero["largest_draw_share_of_payout"] is None
+    assert zero["max_peak_to_trough_net_drawdown_yen"] == 3000
+
+
+def test_paired_resampling_preserves_pairing_and_is_reproducible():
+    a = [0, 1500, 3000, 0] * 3
+    first = _paired_block_resampling(a, a)
+    assert first == _paired_block_resampling(a, a)
+    intervals = first["central_95_percent_resampling_interval"]
+    assert intervals["roi_delta"] == [0.0, 0.0]
+    assert intervals["combination_roi"] == intervals["baseline_roi"]
+    assert first["authorizes_promotion"] is False
+    assert _paired_block_resampling([0]*7, [0]*7)["status"] == "insufficient_history"
+    with pytest.raises(ValueError, match="length mismatch"):
+        _paired_block_resampling([0]*8, [0]*9)
+
+
+def test_budget_risk_rejects_mismatched_baseline_payouts():
+    data = rounds(170)
+    roi = evaluate_roi_first(data)
+    shadow = backtest_shadow(data)
+    data[-1]["baseline_payout_yen"] += 1
+    with pytest.raises(ValueError, match="baseline cashflow does not reconcile"):
+        evaluate_budget_risk(data, roi, shadow)
