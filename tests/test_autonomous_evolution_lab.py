@@ -174,3 +174,44 @@ def test_source_report_cannot_falsely_claim_verified_provider(project):
     with pytest.raises(ValueError, match="matching secondary"):
         ai.run(project)
     assert not (out / ai.STATE).exists()
+
+
+def test_state_trial_deletion_or_mutation_cannot_reset_budget(project):
+    verified(project)
+    out = project / "loto7_agent_output"
+    state_path = out / ai.STATE
+    result = ai.run(project)
+    journal_bytes = (out / ai.LEDGER).read_bytes()
+    original = state_path.read_bytes()
+    for change in (lambda obj: obj.update(trials=[]),
+                   lambda obj: obj["trials"][0]["diagnostic"].update(mean_log_edge=99)):
+        state_path.write_bytes(original)
+        rewrite(state_path, change)
+        with pytest.raises(ValueError, match="state trials disagree"):
+            ai.run(project)
+        assert (out / ai.LEDGER).read_bytes() == journal_bytes
+    state_path.write_bytes(original)
+    rewrite(state_path, lambda obj: obj.update(diagnostic_leader="forged"))
+    with pytest.raises(ValueError, match="state decision disagrees"):
+        ai.run(project)
+    assert (out / ai.LEDGER).read_bytes() == journal_bytes
+    state_path.write_bytes(original)
+    assert len(ai.run(project)["trials"]) == len(result["trials"]) + 1
+
+
+def test_revisited_data_hash_preserves_prior_trial_history(project):
+    verified(project)
+    out = project / "loto7_agent_output"
+    for _ in range(4):
+        state = ai.run(project)
+    chain = ai.read_chain(out / ai.LEDGER)
+    data_sha = state["data_sha256"]
+    other = {"data_sha256": "other-history", "action": "WAIT_FOR_NEW_DATA_OR_VALIDATION",
+             "trial": None}
+    assert ai.trials_from_journal(chain + [other], data_sha) == state["trials"]
+    assert ai.trials_from_journal(chain + [other], "other-history") == []
+    assert ai.next_action({"trusted": True, "research_mode": "SEARCH",
+                           "official_trials_used": 5, "official_trial_limit": 800},
+                          ai.trials_from_journal(chain + [other], data_sha)) == "WAIT_FOR_NEW_VERIFIED_HISTORY"
+    with pytest.raises(ValueError, match="invalid bounded trial history"):
+        ai.trials_from_journal(chain + [chain[0]], data_sha)
