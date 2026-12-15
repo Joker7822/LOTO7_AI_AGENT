@@ -8,6 +8,9 @@ from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
+import numpy as np
+from math import comb
+from research.ranking_selection_diagnostics import rank_metrics, frequency_ranking, summarize_rank_rows
 
 import loto7_v2_runner as v2
 from research import production_combination_round2_replay as replay
@@ -68,6 +71,11 @@ def test_full_round2_replay_separates_cold_start_and_trained_ai(tmp_path):
     assert result["issued_predictions_changed"] is False
     assert result["future_oos_evidence_changed"] is False
     assert result["promotion_authorized_by_replay"] is False
+    rank = result["rank_selection_diagnostics"]
+    assert rank["periods"]["trained_101_plus"]["rounds"] == 4
+    assert rank["authorizes_promotion"] is False
+    assert json.loads((out/"rank_selection_diagnostics.json").read_text()) == rank
+    assert (out/"RANK_SELECTION_REPORT.md").exists()
 
     rounds=records(out/"rounds_2_to_latest.csv")
     tickets=records(out/"tickets_2_to_latest.csv")
@@ -104,6 +112,7 @@ def test_cannot_see_future_draw_when_replaying_historical_tickets(tmp_path):
                matched_reps=2,verify_parity=False)
     assert records(out1/"rounds_2_to_latest.csv")==records(out2/"rounds_2_to_latest.csv")[:-1]
     assert records(out1/"tickets_2_to_latest.csv")==records(out2/"tickets_2_to_latest.csv")[:-10]
+    assert json.loads((out1/"rank_selection_rounds.json").read_text()) == json.loads((out2/"rank_selection_rounds.json").read_text())[:-1]
 
 
 def test_wrong_min_training_and_missing_champion_fail_before_output(tmp_path):
@@ -127,3 +136,30 @@ def test_gapped_rounds_never_generate_research_predictions(tmp_path):
     data.write_text("\n".join([lines[0],*lines[2:]])+"\n",encoding="utf-8")
     with pytest.raises(RuntimeError,match="contiguous"):
         replay.run(csv_path=data,champion_file=model,out_dir=tmp_path/"out")
+
+
+def test_rank_selection_metrics_exact_bounds_and_fair_coverage():
+    ranking = list(range(1, 38))
+    best = rank_metrics(ranking, set(range(1, 8)))
+    worst = rank_metrics(ranking, set(range(31, 38)))
+    assert best["rank_auc"] == 1
+    assert worst["rank_auc"] == 0
+    assert best["top35_all_main"] == 1
+    assert worst["top35_hits"] == 5
+    assert worst["top34_hits"] == 4
+    assert worst["top35_all_main"] == 0
+    report = summarize_rank_rows([{"round": 101, "champion": best, "frequency": worst}])
+    metrics = report["periods"]["trained_101_plus"]["metrics"]
+    assert metrics["top35_all_main"]["fair_draw_expectation"] == comb(35, 7) / comb(37, 7)
+    assert metrics["top34_all_main"]["fair_draw_expectation"] == comb(34, 7) / comb(37, 7)
+    assert metrics["top7_hits"]["champion_minus_frequency"] == 7
+    with pytest.raises(ValueError, match="permutation"):
+        rank_metrics([1]*37, set(range(1, 8)))
+
+
+def test_prior_frequency_is_deterministic_and_only_uses_supplied_prefix():
+    matrix = np.zeros((2, 37), dtype=int)
+    matrix[0, 29] = 1
+    matrix[1, 36] = 1
+    assert frequency_ranking(matrix[:1])[:2] == [30, 1]
+    assert frequency_ranking(matrix)[:3] == [30, 37, 1]

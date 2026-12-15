@@ -17,6 +17,7 @@ on:
       - "weekly_production_prediction.py"
       - "research/combination_agent35.py"
       - "research/production_combination_round2_replay.py"
+      - "research/ranking_selection_diagnostics.py"
       - "tests/test_combination_agent35.py"
       - "tests/test_production_combination_agent35.py"
       - "tests/test_production_combination_round2_replay.py"
@@ -108,6 +109,12 @@ jobs:
           assert summary["results"]["untrained_expert_21_100"]["round_count"]==80
           assert summary["results"]["uniform_cold_start_2_20"]["round_count"]==19
           assert summary["champion_parity_verified"]
+          ranking=summary["rank_selection_diagnostics"]
+          assert ranking["periods"]["trained_101_plus"]["rounds"]==n-100
+          assert ranking["authorizes_promotion"] is False
+          assert ranking["production_changed"] is False
+          assert json.loads((root/"rank_selection_diagnostics.json").read_text(encoding="utf-8"))==ranking
+          assert (root/"RANK_SELECTION_REPORT.md").is_file()
           assert not summary["issued_predictions_changed"]
           assert not summary["future_oos_evidence_changed"]
           assert not summary["promotion_authorized_by_replay"]
