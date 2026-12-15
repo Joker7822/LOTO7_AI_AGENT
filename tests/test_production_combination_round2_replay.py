@@ -8,6 +8,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
+from research.ranked_geometry_cash_audit import matched_ranked_geometry, geometry_cash_summary
 import numpy as np
 from math import comb
 from research.ranking_selection_diagnostics import (rank_metrics, frequency_ranking, summarize_rank_rows,
@@ -83,6 +84,11 @@ def test_full_round2_replay_separates_cold_start_and_trained_ai(tmp_path):
     assert json.loads((out/"rank_tail_shadow.json").read_text()) == shadow
     assert (out/"RANK_TAIL_SHADOW_REPORT.md").exists()
     assert result["rank_robustness"]["status"] == "insufficient_history"
+    geometry = result["ranked_geometry_cash"]
+    assert geometry["periods"]["trained_101_plus"]["draws"] == 4
+    assert geometry["authorizes_promotion"] is False
+    assert json.loads((out/"ranked_geometry_cash.json").read_text()) == geometry
+    assert (out/"RANKED_GEOMETRY_CASH_REPORT.md").exists()
     assert json.loads((out/"rank_robustness.json").read_text()) == result["rank_robustness"]
 
     rounds=records(out/"rounds_2_to_latest.csv")
@@ -120,6 +126,7 @@ def test_cannot_see_future_draw_when_replaying_historical_tickets(tmp_path):
                matched_reps=2,verify_parity=False)
     assert records(out1/"rounds_2_to_latest.csv")==records(out2/"rounds_2_to_latest.csv")[:-1]
     assert records(out1/"tickets_2_to_latest.csv")==records(out2/"tickets_2_to_latest.csv")[:-10]
+    assert json.loads((out1/"ranked_geometry_cash_rounds.json").read_text()) == json.loads((out2/"ranked_geometry_cash_rounds.json").read_text())[:-1]
     assert json.loads((out1/"rank_selection_rounds.json").read_text()) == json.loads((out2/"rank_selection_rounds.json").read_text())[:-1]
 
 
@@ -224,3 +231,29 @@ def test_rank_robustness_constant_improvement_has_exact_paired_interval():
     result = rank_robustness_audit(rows)["comparisons_vs_champion"]["frequency"]["top35_hits"]
     assert result["mean_delta"] == 2
     assert result["central_95_percent_resampling_intervals"] == {"4": [2, 2], "8": [2, 2]}
+
+
+def test_matched_ranked_geometry_changes_only_rank35_slot():
+    ranking = list(range(37, 0, -1))
+    disjoint, shared = matched_ranked_geometry(ranking)
+    assert disjoint[:4] == shared[:4]
+    assert set(disjoint[4]) - set(shared[4]) == {ranking[34]}
+    assert set(shared[4]) - set(disjoint[4]) == {ranking[0]}
+    assert len(set().union(*map(set, disjoint))) == 35
+    assert len(set().union(*map(set, shared))) == 34
+    assert sum(ranking[0] in t for t in shared) == 2
+    with pytest.raises(ValueError, match="permutation"):
+        matched_ranked_geometry([1]*37)
+
+
+def test_matched_geometry_cash_keeps_cost_and_unknown_prizes():
+    row = {"round": 101, "disjoint_payout": 1500, "shared_payout": 3000,
+           "disjoint_max_hits": 3, "shared_max_hits": 4, "top1_hit": 1, "rank35_hit": 0}
+    period = geometry_cash_summary([row])["periods"]["trained_101_plus"]
+    assert period["reference_cost_yen_per_arm"] == 1500
+    assert period["shared_roi"] == 2
+    assert period["disjoint_roi"] == 1
+    assert period["delta_excluding_top_four_positive_contributions_yen"] == 0
+    incomplete = geometry_cash_summary([{**row, "shared_payout": None}])["periods"]["trained_101_plus"]
+    assert incomplete["payouts_complete"] is False
+    assert "shared_roi" not in incomplete
