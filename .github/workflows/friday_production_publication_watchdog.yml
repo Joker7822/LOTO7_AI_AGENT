@@ -99,7 +99,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          for WF in weekly_production_publisher.yml weekly_production_fallback.yml publish_production_now.yml; do
+          # Republish-only cannot issue a missing target. It shares the publisher
+          # concurrency group, but must not suppress a queued real recovery.
+          for WF in weekly_production_publisher.yml weekly_production_fallback.yml; do
             ACTIVE=$(gh api "/repos/${GITHUB_REPOSITORY}/actions/workflows/${WF}/runs?per_page=100" \
               --jq '[.workflow_runs[] | select(.head_branch == "main" and (.status == "queued" or .status == "in_progress" or .status == "waiting" or .status == "pending" or .status == "requested"))] | length')
             if [ "${ACTIVE}" -gt 0 ]; then
