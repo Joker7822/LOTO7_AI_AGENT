@@ -700,7 +700,7 @@ def render_status(
 - ソース検証: **{source.get('verification',source.get('status','確認できません'))}**
 - 取得状態: **{source.get('status','確認できません')}**
 
-> Productionの凍結は金曜13:00〜15:00 JSTのProduction publisher系統のみが行います。通常checkpointは既存の凍結台帳を照合・表示するだけです。
+> Productionの新規凍結は金曜13:00以上17:00未満 JSTのProduction publisher系統のみが行います（通常目標13:00〜15:00、安全なpush開始は16:59未満）。通常checkpointは既存の凍結台帳を照合・表示するだけです。
 """
 
 
