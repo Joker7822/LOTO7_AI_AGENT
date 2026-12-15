@@ -217,16 +217,27 @@ def test_late_ungraded_702_never_blocks_new_703_evidence(tmp_path, monkeypatch):
     assert not fp.grade_file(root, 702).exists()
 
 
-def test_primary_and_fallback_commit_freeze_with_original_issued_production():
-    for filename in ("weekly_production_publisher.yml", "weekly_production_fallback.yml"):
+def test_primary_and_fallback_publish_before_independent_research():
+    for filename, job in (
+        ("weekly_production_publisher.yml", "publish-production"),
+        ("weekly_production_fallback.yml", "publish-production-fallback"),
+    ):
         text = Path(".github/workflows", filename).read_text(encoding="utf-8")
-        freeze = text.index("python first_prize_research.py --mode freeze")
-        publication_gate = text.index("python production_ticket_geometry35.py --verify-canonical")
-        commit = text.index('git commit -m "chore:')
-        assert publication_gate < freeze < commit
-        assert "research/first_prize_oos" in text
-        assert "Refusing non-additive first-prize archive change" in text
-        assert 'date +%H%M)" -lt 1700' in text
+        production, research = text.split("  independent-first-prize-freeze:", 1)
+        assert production.index("production_ticket_geometry35.py --verify-canonical") < production.index('git commit -m "chore:')
+        assert production.index("git push origin HEAD:main") < production.index("Remote canonical publication verification")
+        assert production.index("Remote canonical publication verification") < production.index('echo "issued_target=')
+        assert "research/first_prize_oos" not in production
+        assert "first_prize_research.py --mode freeze" not in production
+        assert f"needs: {job}" in research
+        assert f"needs.{job}.outputs.issued_target != ''" in research
+        assert research.index("production_publication_status.py --require-published") < research.index("first_prize_research.py --mode freeze")
+        assert research.count("production_publication_deadline.py --before-push") == 2
+        assert research.index("first_prize_research.py --mode freeze") < research.index("git add -A -- research/first_prize_oos")
+        assert "Refusing non-additive first-prize archive change" in research
+        assert 'freeze_%04d.json' in research
+        assert "git add -- loto7.csv" not in research
+        assert "git merge-base --is-ancestor" in research
         assert text.count("      - name: Commit Production checkpoint") == 1
         assert "prediction_db_sync.py" not in text
         assert "SAKURA_PREDICTION_" not in text
