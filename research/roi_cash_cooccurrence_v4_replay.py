@@ -10,6 +10,7 @@ from research.roi_cash_agent_v2_replay import _source_tables,_portfolio_from_str
 from research.roi_cash_robust_v3 import refine,MIN_HISTORY
 from research.roi_cash_robust_v3_replay import grade
 from research.roi_cash_cooccurrence_v4 import refine_cooccurrence,VERSION
+from research.rank_cash_factorial import blend_portfolios, factorial_report
 
 ARMS=("v4","v3","v2","rank","matched32")
 
@@ -52,6 +53,7 @@ def run(csv_path,source,base_dir):
     if len(ranks)!=len(h)-1:
         raise ValueError("incomplete ranked prefix snapshots")
     records=[]
+    factorial_records=[]
     for row,old in zip(ranks[MIN_HISTORY-1:],prior,strict=True):
         i=int(row["round"])
         t=i-1
@@ -62,18 +64,31 @@ def run(csv_path,source,base_dir):
             raise ValueError("invalid ranking")
         start,_=refine(h[:t],b[:t],p[:t],rank)
         proposed,meta=refine_cooccurrence(h[:t],b[:t],p[:t],rank,start=start)
+        blend, plain, optimized = blend_portfolios(h[:t], b[:t], p[:t], rank)
+        champion_plain = [tuple(sorted(rank[j:j+7])) for j in range(0,35,7)]
         actual=tuple(np.flatnonzero(h[t])+1)
         bonus=tuple(np.flatnonzero(b[t])+1)
         if grade(start,actual,bonus,clean.iloc[t])!=old["v3"]:
             raise ValueError("v3 refit disagrees with previous replay")
         result=grade(proposed,actual,bonus,clean.iloc[t])
+        plain_result = grade(champion_plain,actual,bonus,clean.iloc[t])
+        if plain_result != old["rank"]:
+            raise ValueError("rank-order factorial control mismatch")
+        factorial_records.append({"round": i, "training_rows": t,
+            "champion_ranking": rank, "blend_ranking": blend,
+            "tickets": {"champion_rank": champion_plain, "champion_v4": proposed,
+                        "blend_rank": plain, "blend_v4": optimized},
+            "champion_rank": plain_result, "champion_v4": result,
+            "blend_rank": grade(plain,actual,bonus,clean.iloc[t]),
+            "blend_v4": grade(optimized,actual,bonus,clean.iloc[t])})
         records.append({"round":i,"v4_swaps":meta["swaps"],"v4":result,
                         **{k:old[k] for k in ARMS[1:]}})
     return {"version":VERSION,"source_sha256":digest,"last_round":len(h),
             "periods":{"all_trained":summarize(records),
                        "round451_latest":summarize([r for r in records if r["round"]>=451]),
                        "last120":summarize(records[-120:]),"last60":summarize(records[-60:])},
-            "records":records,"prospective_verified_rounds":0,"production_promotion":False,
+            "records":records,"rank_cash_factorial":factorial_report(factorial_records),
+            "prospective_verified_rounds":0,"production_promotion":False,
             "limitations":"Exploratory retrospective comparison; no proven predictive edge."}
 
 
@@ -84,6 +99,9 @@ def main():
     ap.add_argument("--base-dir",type=Path,required=True)
     a=ap.parse_args()
     report=run(a.csv,a.source,a.base_dir)
+    factorial = report.pop("rank_cash_factorial")
+    (a.base_dir/"rank_cash_factorial_report.json").write_text(json.dumps(factorial,indent=2,allow_nan=False)+"\n")
+    print("RANK_CASH_FACTORIAL",json.dumps({k:v for k,v in factorial.items() if k!="records"},allow_nan=False))
     (a.base_dir/"cooccurrence_v4_report.json").write_text(json.dumps(report,indent=2,allow_nan=False)+"\n")
     print(json.dumps({k:v for k,v in report.items() if k!="records"},indent=2,allow_nan=False))
 
