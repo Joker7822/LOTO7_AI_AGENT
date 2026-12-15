@@ -98,3 +98,54 @@ def test_final_audit_concurrency_is_isolated_from_routine_events():
     w=(ROOT/"friday_production_publication_watchdog.yml").read_text()
     assert "github.event.schedule == '1 8 * * 5' && 'final-audit' || 'routine'" in w
     assert "cancel-in-progress: false" in w
+
+
+def test_watchdog_recovery_not_suppressed_by_republish_only(tmp_path):
+    import os
+    import subprocess
+    import textwrap
+
+    watchdog = (ROOT / "friday_production_publication_watchdog.yml").read_text()
+    section = watchdog.split("- name: Dispatch recovery when needed", 1)[1]
+    shell = textwrap.dedent(section.split("run: |\n", 1)[1])
+    # Simulate active workflow queries and the final canonical verifier; no
+    # real GitHub calls, clock, repository writes or credentials are needed.
+    gh = tmp_path / "gh"
+    gh.write_text("""#!/bin/sh
+printf '%s\\n' "$*" >> "$CALLS"
+case "$*" in
+  *publish_production_now.yml*) echo 1 ;;
+  *weekly_production_publisher.yml/runs*) echo "$PRIMARY_ACTIVE" ;;
+  *weekly_production_fallback.yml/runs*) echo "$FALLBACK_ACTIVE" ;;
+  "workflow run weekly_production_publisher.yml "*) exit 0 ;;
+  *) exit 2 ;;
+esac
+""")
+    git = tmp_path / "git"
+    git.write_text("#!/bin/sh\nexit 0\n")
+    for cmd in (gh, git):
+        cmd.chmod(0o755)
+    # Use the real Python JSON parser in the last pipeline segment.
+    shell = shell.replace('python3 production_publication_status.py --skip-after-cutoff --summary-label "Final recovery check"',
+                          'printf \'%s\\n\' "$CANONICAL_STATUS"')
+    for primary, fallback, status, expected_dispatch in (
+        (0, 0, "NEEDS_PUBLICATION", True),
+        (1, 0, "NEEDS_PUBLICATION", False),
+        (0, 1, "NEEDS_PUBLICATION", False),
+        (0, 0, "PUBLISHED", False),
+        (0, 0, "SKIPPED_OUTSIDE_WINDOW", False),
+    ):
+        calls = tmp_path / "calls"
+        summary = tmp_path / "summary"
+        calls.write_text("")
+        summary.write_text("")
+        env = {**os.environ, "PATH": str(tmp_path) + ":" + os.environ["PATH"],
+               "CALLS": str(calls), "GITHUB_STEP_SUMMARY": str(summary),
+               "GITHUB_REPOSITORY": "test/example", "PRIMARY_ACTIVE": str(primary),
+               "FALLBACK_ACTIVE": str(fallback),
+               "CANONICAL_STATUS": '{"status":"' + status + '"}'}
+        subprocess.run(["bash", "-c", shell], env=env, check=True)
+        log = calls.read_text()
+        assert "publish_production_now.yml" not in log
+        assert ("workflow run weekly_production_publisher.yml" in log) == expected_dispatch
+        assert ("DISPATCHED (not yet published)" in summary.read_text()) == expected_dispatch
