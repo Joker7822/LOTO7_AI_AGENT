@@ -13,6 +13,7 @@ on:
   pull_request:
     paths:
       - "recursive_self_evolution_agent.py"
+      - "recursive_self_evolution_runtime.py"
       - "research_resource_plan.py"
       - "tests/test_research_resource_plan.py"
       - "tests/test_recursive_self_evolution_agent.py"
@@ -23,6 +24,7 @@ on:
     branches: [main]
     paths:
       - "recursive_self_evolution_agent.py"
+      - "recursive_self_evolution_runtime.py"
       - "research_resource_plan.py"
       - "tests/test_research_resource_plan.py"
       - "tests/test_recursive_self_evolution_agent.py"
@@ -58,7 +60,7 @@ jobs:
         if: steps.resource_plan.outputs.run_research == 'true'
         run: |
           python -m pip install -r requirements.txt pytest
-          python -m compileall -q recursive_self_evolution_agent.py tests/test_recursive_self_evolution_agent.py tests/test_recursive_evolution_workflow_security.py
+          python -m compileall -q recursive_self_evolution_agent.py recursive_self_evolution_runtime.py tests/test_recursive_self_evolution_agent.py tests/test_recursive_evolution_workflow_security.py
           python -m pytest -q tests/test_recursive_self_evolution_agent.py tests/test_recursive_evolution_workflow_security.py tests/test_research_resource_plan.py
       - name: Actual-history isolated PR smoke
         if: github.event_name == 'pull_request'
@@ -69,8 +71,8 @@ jobs:
           mkdir -p "$tmp/loto7_agent_output"
           cp -- loto7.csv "$tmp/loto7.csv"
           cp -- loto7_agent_output/source_validation.json "$tmp/loto7_agent_output/"
-          python recursive_self_evolution_agent.py --repo-root "$tmp" --steps 5
-          python recursive_self_evolution_agent.py --repo-root "$tmp" --steps 4
+          python recursive_self_evolution_runtime.py --repo-root "$tmp" --steps 5
+          python recursive_self_evolution_runtime.py --repo-root "$tmp" --steps 4
           python - "$tmp" <<'PY'
           import json
           from pathlib import Path
@@ -132,7 +134,7 @@ jobs:
               echo "Research resource policy deferred redundant same-history evolution" >> "$GITHUB_STEP_SUMMARY"
               exit 0
             fi
-            python recursive_self_evolution_agent.py --repo-root . --seconds 25
+            python recursive_self_evolution_runtime.py --repo-root . --seconds 25
             git add -- \
               loto7_agent_output/recursive_self_evolution_state.json \
               loto7_agent_output/recursive_self_evolution_journal.jsonl \
