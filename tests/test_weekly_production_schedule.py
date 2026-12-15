@@ -139,3 +139,17 @@ def test_production_publishers_have_no_retired_external_db_sync():
         assert "prediction_db_sync.py" not in workflow
         assert "SAKURA_PREDICTION_" not in workflow
         assert "production_ticket_geometry35.py --verify-canonical" in workflow
+
+
+def test_documented_production_deadline_matches_fail_closed_policy():
+    readme = Path("README.md").read_text(encoding="utf-8")
+    policy = Path("PRODUCTION_DISJOINT35_POLICY.md").read_text(encoding="utf-8")
+    status_renderer = Path("audit_ledger.py").read_text(encoding="utf-8")
+    for text in (readme, policy):
+        assert "19:59" not in text
+        assert "13:00以上17:00未満 JST" in text
+        assert "16:59" in text
+        assert "17:01" in text
+    assert "金曜13:00以上17:00未満 JST" in status_renderer
+    assert "安全なpush開始は16:59未満" in status_renderer
+    assert "Productionの凍結は金曜13:00〜15:00 JST" not in status_renderer
