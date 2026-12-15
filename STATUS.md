@@ -1,6 +1,6 @@
 # LOTO7 AI Agent Status
 
-- 更新日時 (JST): **2026-12-15T17:13:21+09:00**
+- 更新日時 (JST): **2026-12-15T17:39:26+09:00**
 - 最新取得回: **第707回 / 2026-12-11**
 - 最新Production対象: **第708回（未発行）**
 - 未照合予測: **0口**
@@ -9,7 +9,7 @@
 - ソース検証: **verified_two_result_sources**
 - 取得状態: **ok**
 
-> Productionの凍結は金曜13:00〜15:00 JSTのProduction publisher系統のみが行います。通常checkpointは既存の凍結台帳を照合・表示するだけです。
+> Productionの新規凍結は金曜13:00以上17:00未満 JSTのProduction publisher系統のみが行います（通常目標13:00〜15:00、安全なpush開始は16:59未満）。通常checkpointは既存の凍結台帳を照合・表示するだけです。
 
 ## Continuous Research v4
 
