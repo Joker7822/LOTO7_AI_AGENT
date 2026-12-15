@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-import recursive_self_evolution_agent as agent
+import recursive_self_evolution_runtime as agent
 from open_ended_evolution_agent import history, journal
 
 @pytest.fixture()
@@ -212,7 +212,7 @@ def test_zero_generations_does_not_mutate_checkpoint(root):
 
 
 def test_unbounded_cli_does_not_contain_global_stop_count():
-    code = Path("recursive_self_evolution_agent.py").read_text(encoding="utf-8")
+    code = Path("recursive_self_evolution_runtime.py").read_text(encoding="utf-8")
     assert '"global_generations": None' in code
     assert '"global_trials": None' in code
     assert "requires_new_draw" in code
@@ -274,3 +274,17 @@ def test_identity_scope_changes_with_effective_history_and_data():
     assert original != agent.evaluation_scope(x[:-1],"a"*64)
     assert agent.candidate_identity("uniform") == agent.candidate_identity("(uniform)")
     assert agent.candidate_identity("hot20 + gap") != agent.candidate_identity("gap + hot20")
+
+
+def test_registered_recursive_dependency_remains_byte_exact():
+    import hashlib
+    registration = Path("research/advanced_online_v3/registration.json")
+    manifest = json.loads(registration.read_text(encoding="utf-8"))["algorithm_manifest"]
+    for name, expected in manifest["file_sha256"].items():
+        assert hashlib.sha256(Path(name).read_bytes()).hexdigest() == expected, name
+
+
+def test_live_generated_program_uses_isolated_runtime():
+    program = agent.generated_source("uniform", 1)
+    assert "from recursive_self_evolution_runtime import" in program
+    assert "from recursive_self_evolution_agent import" not in program
