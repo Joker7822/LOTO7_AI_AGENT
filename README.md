@@ -153,8 +153,8 @@ historical replay / reconciliation / nested replayはすべて**精度確認用�
 - `.github/workflows/signal_expert_attribution_oos.yml`
 - `.github/workflows/signal_meta_research.yml`
 - `.github/workflows/strict_oos_bootstrap.yml`
-- `.github/workflows/weekly_production_publisher.yml` — 金曜13:00 JSTのProduction発行。遅延時は金曜19:59 JSTまで回復起動可能
-- `.github/workflows/weekly_production_fallback.yml` — 金曜14:00 JSTのProduction fallback。20:00 JST以降は新規freezeをfail closed
+- `.github/workflows/weekly_production_publisher.yml` — 金曜13:17 JSTの通常Production発行。遅延時も17:00未満に限り復旧可能（push開始は16:59未満）
+- `.github/workflows/weekly_production_fallback.yml` — 金曜14:23 JSTのProduction fallback。17:00 JST以降の新規freezeは禁止
 
 旧v3の `weekly_loto7.yml` と、一回性の `start_continuous_now.yml` は削除しています。
 
@@ -180,7 +180,7 @@ research and all strict Future-OOS freeze/grade ledgers are protected.
 - Generation: seeded unbiased permutation of the 37 labels, partition
   the first 35 into five seven-number tickets. Each ticket is unique and
   tickets have **zero** interticket number overlap.
-- Preconditions: existing Friday **13:00–19:59 JST** publication gate,
+- Preconditions: Friday **13:00 inclusive to 17:00 exclusive JST** publication gate (push must start before 16:59 JST),
   target >= 702, fresh latest-draw CSV hash, matching secondary
   independently verified result source, and existing ledger not frozen.
   Failure stops new publication; it never rewrites a past prediction.
@@ -202,10 +202,10 @@ research and all strict Future-OOS freeze/grade ledgers are protected.
 
 ### Production source snapshot
 
-金曜13:00〜14:59 JSTのProduction publisherは `fetch_validate.py --production-snapshot` を使用します。
+金曜13:00以上17:00未満 JSTのProduction publisherは `fetch_validate.py --production-snapshot` を使用します。
 このモードは**直前の確定済み抽せん回を2ソースで検証**しますが、当日のまだ存在しない抽せん結果をfreshness要件として要求しません。
-通常発行は金曜13:00〜15:00 JSTを目標にします。GitHub Actions自体が遅延した場合は、同じ事前snapshotを使って19:59 JSTまでRecoveryを許可します。
-20:00 JST以降に未発行の場合は当日結果の取得時間帯に入るため、post-outcome leakageを避けてfail closedです。
+通常発行は金曜13:00〜15:00 JSTを目標にします。遅延時は13:00〜16:45 JSTに15分間隔の監視および研究完了イベントから復旧を試みます。
+新規発行の期限は17:00 JST（17:00未満）です。安全なpushのため16:59 JST以降は新規pushを開始しません。17:00以降は新規発行せず、17:01の最終監査で未発行を検出します。正式発行の成功判定はリモートの正規台帳による照合です。既存の正式発行予測の再表示は新規発行と区別します。
 
 ### Fixed Future OOS holdout
 
