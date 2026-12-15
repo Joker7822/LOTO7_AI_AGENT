@@ -40,6 +40,9 @@ from combination_agent35_core import AgentConfig, candidate_from_history
 from roi_first_governance import evaluate_roi_first, roi_markdown
 from roi_online_selector import backtest_shadow, shadow_markdown
 from roi_operational_risk import evaluate_budget_risk, risk_markdown
+from research.ranked_geometry_cash_audit import (
+    matched_ranked_geometry, geometry_cash_summary, geometry_cash_markdown,
+)
 from research.ranking_selection_diagnostics import (
     frequency_ranking, rank_metrics, summarize_rank_rows, rank_markdown,
     equal_rank_blend, choose_shadow_rank_arm, summarize_shadow_rank_rows, shadow_rank_markdown,
@@ -261,6 +264,7 @@ def run(*, csv_path: Path, champion_file: Path, out_dir: Path,
     round_rows: list[dict[str, object]] = []
     ticket_rows: list[dict[str, object]] = []
     rank_rows: list[dict] = []
+    geometry_rows: list[dict] = []
     keys: list[str] | None = None
     logw: np.ndarray | None = None
     parity_snapshots: dict[int, np.ndarray] = {}
@@ -310,6 +314,10 @@ def run(*, csv_path: Path, champion_file: Path, out_dir: Path,
         if frequency_order is not None:
             blended_order = equal_rank_blend(ranking, frequency_order)
             shadow_choice = choose_shadow_rank_arm(rank_rows, target_round)
+        if t >= min_train:
+            disjoint_geometry, shared_geometry = matched_ranked_geometry(ranking)
+            if list(map(tuple, baseline_tickets)) != disjoint_geometry:
+                raise AssertionError("geometry control differs from rank-order baseline")
         # Target drawn numbers must not be accessed until predictions are frozen.
         actual_main = tuple(int(n) for n in (np.flatnonzero(history[t]) + 1).tolist())
         actual_set = set(actual_main)
@@ -366,6 +374,21 @@ def run(*, csv_path: Path, champion_file: Path, out_dir: Path,
                     "source_prefix_sha256": source_prefix_sha,
                     "rank_sha256": rank_sha,
                 })
+        if t >= min_train:
+            shared_amounts = [_prize_payout(raw, grade_ticket(ticket, actual_main, bonus)[2])
+                              for ticket in shared_geometry]
+            geometry_rows.append({
+                "round": target_round, "draw_date": draw_date,
+                "rank_sha256": rank_sha,
+                "disjoint_tickets": [_numbers(ticket) for ticket in disjoint_geometry],
+                "shared_tickets": [_numbers(ticket) for ticket in shared_geometry],
+                "disjoint_payout": baseline_payout if baseline_complete else None,
+                "shared_payout": sum(shared_amounts) if all(v is not None for v in shared_amounts) else None,
+                "disjoint_max_hits": int(baseline_metrics["max_hits"]),
+                "shared_max_hits": max(len(set(ticket) & actual_set) for ticket in shared_geometry),
+                "top1_hit": int(ranking[0] in actual_set),
+                "rank35_hit": int(ranking[34] in actual_set),
+            })
         round_rows.append({
             "round": target_round, "draw_date": draw_date,
             "training_rows": t, "phase": phase,
@@ -431,6 +454,7 @@ def run(*, csv_path: Path, champion_file: Path, out_dir: Path,
     ranking_report = summarize_rank_rows(rank_rows)
     rank_shadow_report = summarize_shadow_rank_rows(rank_rows)
     robustness_report = rank_robustness_audit(rank_rows)
+    geometry_report = geometry_cash_summary(geometry_rows)
     roi_report = evaluate_roi_first(round_rows)
     shadow_report = backtest_shadow(round_rows)
     budget_report = evaluate_budget_risk(round_rows, roi_report, shadow_report)
@@ -450,6 +474,7 @@ def run(*, csv_path: Path, champion_file: Path, out_dir: Path,
         "rank_selection_diagnostics": ranking_report,
         "rank_tail_shadow": rank_shadow_report,
         "rank_robustness": robustness_report,
+        "ranked_geometry_cash": geometry_report,
         "roi_priority": roi_report,
         "roi_sequential_shadow": {k: v for k, v in shadow_report.items() if k != "policy_decisions"},
         "roi_budget_risk": budget_report,
@@ -486,6 +511,11 @@ def run(*, csv_path: Path, champion_file: Path, out_dir: Path,
         ],
     }
     out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "RANKED_GEOMETRY_CASH_REPORT.md").write_text(geometry_cash_markdown(geometry_report), encoding="utf-8")
+    (out_dir / "ranked_geometry_cash.json").write_text(
+        json.dumps(geometry_report, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    (out_dir / "ranked_geometry_cash_rounds.json").write_text(
+        json.dumps(geometry_rows, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     (out_dir / "RANK_ROBUSTNESS_REPORT.md").write_text(rank_robustness_markdown(robustness_report), encoding="utf-8")
     (out_dir / "rank_robustness.json").write_text(
         json.dumps(robustness_report, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
@@ -545,6 +575,7 @@ def run(*, csv_path: Path, champion_file: Path, out_dir: Path,
         rank_markdown(ranking_report),
         shadow_rank_markdown(rank_shadow_report),
         rank_robustness_markdown(robustness_report),
+        geometry_cash_markdown(geometry_report),
         "---",
         "",
         "# Production-ranked35 pairwise combination AI: retrospective replay from round 2",
