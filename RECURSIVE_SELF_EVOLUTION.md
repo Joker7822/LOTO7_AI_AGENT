@@ -31,8 +31,8 @@ of the model **and also the policy choosing its own mutation operators**.
 ## Running
 
 \`\`\`shell
-python recursive_self_evolution_agent.py --steps 15
-python recursive_self_evolution_agent.py --seconds 25
+python recursive_self_evolution_runtime.py --steps 15
+python recursive_self_evolution_runtime.py --seconds 25
 python -m pytest -q tests/test_recursive_self_evolution_agent.py
 \`\`\`
 
@@ -60,3 +60,7 @@ or mutation-policy updates. However:
 
 Thus this implements an ongoing **recursive algorithmic self-evolution loop**,
 not a general-purpose, unlimited, unconstrained artificial intelligence.
+
+## Registered dependency isolation (2026-12-16 JST)
+
+`recursive_self_evolution_agent.py` is retained byte-for-byte at the preregistered v3 scientific version. Live recursive research runs `recursive_self_evolution_runtime.py`, retaining the wide-integer feature calculation and duplicate-candidate memory. The next normal research checkpoint generates code importing the live runtime. Historical registered evidence is not rewritten. A changed evaluator identity invalidates the recent-candidate cache, not the historical journal.

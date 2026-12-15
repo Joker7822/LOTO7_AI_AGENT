@@ -64,11 +64,13 @@ def test_oos_results_do_not_control_resource_gate(tmp_path):
     assert not plan(tmp_path,"workflow_run",at(7))["run_recursive"]
 
 
-def test_workflow_rechecks_latest_main_and_keeps_original_scientific_writer():
+def test_workflow_rechecks_latest_main_before_isolated_scientific_writer():
     w=Path(".github/workflows/recursive_self_evolution.yml").read_text()
     assert 'cron: "11 * * * *"' in w
     assert "needs.validate-recursive-agent.outputs.run_research == 'true'" in w
     assert w.index("id: resource_plan")<w.index("python -m pip install")
     pub=w.split("  publish-research-only:",1)[1]
     assert pub.index("git reset --hard origin/main")<pub.index('PLAN=$(python research_resource_plan.py')
-    assert pub.index('PLAN=$(python research_resource_plan.py')<pub.index("python recursive_self_evolution_agent.py --repo-root . --seconds 25")
+    assert pub.index('PLAN=$(python research_resource_plan.py')<pub.index("python recursive_self_evolution_runtime.py --repo-root . --seconds 25")
+    assert "python recursive_self_evolution_agent.py --repo-root" not in pub
+    assert pub.index("python recursive_self_evolution_runtime.py --repo-root . --seconds 25")<pub.index("git add --")
