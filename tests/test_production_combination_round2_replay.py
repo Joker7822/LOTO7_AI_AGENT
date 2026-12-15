@@ -10,7 +10,8 @@ from pathlib import Path
 import pytest
 import numpy as np
 from math import comb
-from research.ranking_selection_diagnostics import rank_metrics, frequency_ranking, summarize_rank_rows
+from research.ranking_selection_diagnostics import (rank_metrics, frequency_ranking, summarize_rank_rows,
+    equal_rank_blend, choose_shadow_rank_arm, SHADOW_ARMS)
 
 import loto7_v2_runner as v2
 from research import production_combination_round2_replay as replay
@@ -76,6 +77,11 @@ def test_full_round2_replay_separates_cold_start_and_trained_ai(tmp_path):
     assert rank["authorizes_promotion"] is False
     assert json.loads((out/"rank_selection_diagnostics.json").read_text()) == rank
     assert (out/"RANK_SELECTION_REPORT.md").exists()
+    shadow = result["rank_tail_shadow"]
+    assert shadow["periods"]["trained_101_plus"]["selected_counts"]["champion"] == 4
+    assert shadow["authorizes_promotion"] is False
+    assert json.loads((out/"rank_tail_shadow.json").read_text()) == shadow
+    assert (out/"RANK_TAIL_SHADOW_REPORT.md").exists()
 
     rounds=records(out/"rounds_2_to_latest.csv")
     tickets=records(out/"tickets_2_to_latest.csv")
@@ -163,3 +169,25 @@ def test_prior_frequency_is_deterministic_and_only_uses_supplied_prefix():
     matrix[1, 36] = 1
     assert frequency_ranking(matrix[:1])[:2] == [30, 1]
     assert frequency_ranking(matrix)[:3] == [30, 37, 1]
+
+
+def test_rank_blend_is_permutation_deterministic_and_has_stable_ties():
+    a = list(range(1, 38))
+    b = a[::-1]
+    assert equal_rank_blend(a, a) == a
+    assert equal_rank_blend(a, b) == a
+    with pytest.raises(ValueError, match="permutations"):
+        equal_rank_blend(a, [1]*37)
+
+
+def test_shadow_rank_choice_uses_only_prior_settled_results():
+    a = rank_metrics(list(range(1, 38)), set(range(1, 8)))
+    b = rank_metrics(list(range(37, 0, -1)), set(range(1, 8)))
+    rows = [{"round": r, "champion": b, "frequency": a, "rank_blend_equal": b}
+            for r in range(101, 153)]
+    assert choose_shadow_rank_arm(rows[:51], 152) == "champion"
+    assert choose_shadow_rank_arm(rows, 153) == "frequency"
+    with pytest.raises(ValueError, match="strictly prior"):
+        choose_shadow_rank_arm(rows, 152)
+    tied = [{"round": r, **{arm: a for arm in SHADOW_ARMS}} for r in range(101, 153)]
+    assert choose_shadow_rank_arm(tied, 153) == "champion"
