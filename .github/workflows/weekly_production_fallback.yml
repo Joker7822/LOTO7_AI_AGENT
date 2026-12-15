@@ -16,6 +16,8 @@ concurrency:
 
 jobs:
   publish-production-fallback:
+    outputs:
+      issued_target: ${{ steps.commit_publication.outputs.issued_target }}
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -113,27 +115,8 @@ jobs:
         if: steps.publication_gate.outputs.publish == 'true'
         run: python production_ticket_geometry35.py --verify-canonical --out-dir loto7_agent_output
 
-      - name: Freeze independent first-prize research control before the draw
-        if: steps.publication_gate.outputs.publish == 'true'
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [ "$(TZ=Asia/Tokyo date +%H%M)" -lt 1700 ]; then
-            git diff --exit-code -- research/first_prize_oos
-            if python first_prize_research.py --mode freeze && python first_prize_research.py --mode verify; then
-              echo "Research control: VERIFIED" >> "$GITHUB_STEP_SUMMARY"
-            else
-              git restore --source=HEAD --staged --worktree -- research/first_prize_oos
-              git clean -f -- research/first_prize_oos
-              echo "::warning::Independent research freeze failed; no research evidence will be committed."
-              echo "Research control: FAILED (excluded from prospective OOS)" >> "$GITHUB_STEP_SUMMARY"
-            fi
-          else
-            echo "::error::New publication cannot proceed at/after 17:00 JST"
-            exit 1
-          fi
-
       - name: Commit Production checkpoint
+        id: commit_publication
         if: steps.publication_gate.outputs.publish == 'true'
         shell: bash
         run: |
@@ -141,15 +124,8 @@ jobs:
           git config user.name "loto7-ai-agent[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          if [ -n "$(git status --porcelain -- loto7.csv STATUS.md loto7_agent_output research/first_prize_oos)" ]; then
+          if [ -n "$(git status --porcelain -- loto7.csv STATUS.md loto7_agent_output)" ]; then
             git add -- loto7.csv STATUS.md loto7_agent_output
-            if [ -d research/first_prize_oos ]; then
-              git add -A -- research/first_prize_oos
-              if git diff --cached --name-status -- research/first_prize_oos | grep -qvE '^A[[:space:]]+research/first_prize_oos/freeze_[0-9]{4}[.]json$'; then
-                echo "Refusing non-additive first-prize archive change" >&2
-                exit 1
-              fi
-            fi
             TARGET=$(python - <<'PY'
           import json
           from pathlib import Path
@@ -169,6 +145,7 @@ jobs:
             git merge-base --is-ancestor "$PUBLISHED_COMMIT" origin/main
             git reset --hard origin/main
             python production_publication_status.py --require-published --expected-target "$(printf %s "$TARGET" | tr -cd 0-9)" --summary-label "Remote canonical publication verification"
+            echo "issued_target=$(printf %s "$TARGET" | tr -cd 0-9)" >> "$GITHUB_OUTPUT"
           else
             echo "[PRODUCTION-FALLBACK] canonical Production already current"
             python production_publication_status.py --require-published --summary-label "Canonical no-change verification"
@@ -180,3 +157,56 @@ jobs:
           if [ -f loto7_agent_output/weekly_production_prediction_state.json ]; then
             cat loto7_agent_output/weekly_production_prediction_state.json
           fi
+
+
+  independent-first-prize-freeze:
+    # Publication is already committed and verified on main. A research
+    # failure cannot roll it back, and this job cannot write Production.
+    needs: publish-production-fallback
+    if: needs.publish-production-fallback.outputs.issued_target != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      TZ: Asia/Tokyo
+      ISSUED_TARGET: ${{ needs.publish-production-fallback.outputs.issued_target }}
+    steps:
+      - name: Checkout verified remote Production
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+          persist-credentials: true
+          fetch-depth: 0
+
+      - name: Append independent research freeze only before cutoff
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Keep the stricter original 17:00 operational freeze cutoff.
+          # A late or failed research job must never synthesize evidence.
+          python3 production_publication_deadline.py --before-push
+          python3 production_publication_status.py --require-published --expected-target "$ISSUED_TARGET" --summary-label "Research prerequisite: remote Production verified"
+          git diff --exit-code -- research/first_prize_oos
+          python3 first_prize_research.py --mode freeze
+          python3 first_prize_research.py --mode verify
+          git add -A -- research/first_prize_oos
+          if git diff --cached --quiet; then
+            echo "Research control: already frozen; no change" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          EXPECTED=$(printf 'A\tresearch/first_prize_oos/freeze_%04d.json' "$ISSUED_TARGET")
+          if [ "$(git diff --cached --name-status)" != "$EXPECTED" ]; then
+            echo "Refusing non-additive first-prize archive change" >&2
+            exit 1
+          fi
+          git config user.name "loto7-ai-agent[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "research: append pre-draw first-prize freeze for ${ISSUED_TARGET}"
+          git pull --rebase origin main
+          python3 production_publication_deadline.py --before-push
+          python3 production_publication_status.py --require-published --expected-target "$ISSUED_TARGET" --summary-label "Research prerequisite after rebase"
+          python3 first_prize_research.py --mode verify
+          timeout 30s git push origin HEAD:main
+          FROZEN_COMMIT=$(git rev-parse HEAD)
+          git fetch --no-tags origin main
+          git merge-base --is-ancestor "$FROZEN_COMMIT" origin/main
+          echo "Research control: VERIFIED and pushed independently" >> "$GITHUB_STEP_SUMMARY"
