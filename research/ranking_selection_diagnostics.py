@@ -4,6 +4,8 @@ from __future__ import annotations
 from math import comb
 from statistics import mean
 
+import numpy as np
+
 CUTS = (7, 14, 21, 28, 34, 35)
 LABELS = set(range(1, 38))
 
@@ -103,6 +105,81 @@ def summarize_shadow_rank_rows(rows):
         "authorizes_promotion": False,
         "future_oos_confirmed": False,
     }
+
+
+ROBUSTNESS_METRICS = ("top35_hits", "top35_all_main", "top7_hits", "rank_auc")
+ROBUSTNESS_ARMS = ("frequency", "rank_blend_equal", "shadow_selected")
+
+
+def rank_robustness_audit(rows):
+    """Descriptive paired historical uncertainty, never a promotion gate."""
+    trained = [r for r in rows if r["round"] >= 101][SHADOW_MIN_HISTORY:]
+    if not trained:
+        return {"status": "insufficient_history", "authorizes_promotion": False}
+    ids = [r["round"] for r in trained]
+    if ids != list(range(101 + SHADOW_MIN_HISTORY, ids[-1] + 1)):
+        raise ValueError("robustness requires consecutive post-warmup rounds")
+    labels = [(arm, metric) for arm in ROBUSTNESS_ARMS for metric in ROBUSTNESS_METRICS]
+    delta = np.array([[r[arm][metric] - r["champion"][metric]
+                       for arm, metric in labels] for r in trained], dtype=float)
+    n = len(trained)
+    if not np.isfinite(delta).all():
+        raise ValueError("nonfinite paired rank differences")
+    intervals = {}
+    for block in (4, 8):
+        if n < 2 * block:
+            continue
+        rng = np.random.default_rng(20261215 + block)
+        batches = []
+        for _ in range(8):
+            starts = rng.integers(0, n, size=(256, (n + block - 1) // block))
+            ix = ((starts[..., None] + np.arange(block)) % n).reshape(256, -1)[:, :n]
+            batches.append(delta[ix].mean(axis=1))
+        bounds = np.quantile(np.concatenate(batches), [0.025, 0.975], axis=0)
+        intervals[str(block)] = bounds
+    comparisons = {}
+    for j, (arm, metric) in enumerate(labels):
+        blocks = []
+        for start in range(0, n, 120):
+            stop = min(start + 120, n)
+            blocks.append({"first_round": ids[start], "last_round": ids[stop - 1],
+                           "draws": stop - start, "mean_delta": float(delta[start:stop, j].mean())})
+        comparisons.setdefault(arm, {})[metric] = {
+            "mean_delta": float(delta[:, j].mean()),
+            "central_95_percent_resampling_intervals": {
+                key: [float(bounds[0, j]), float(bounds[1, j])] for key, bounds in intervals.items()
+            },
+            "nonoverlapping_120_draw_blocks": blocks,
+            "positive_complete_blocks": sum(b["draws"] == 120 and b["mean_delta"] > 0 for b in blocks),
+            "complete_blocks": sum(b["draws"] == 120 for b in blocks),
+        }
+    return {
+        "status": "exploratory_historical_only",
+        "first_round": ids[0], "last_round": ids[-1], "draws": n,
+        "resampling_replicates": 2048, "block_lengths": [4, 8],
+        "comparisons_vs_champion": comparisons,
+        "intervals_are_pointwise_not_multiple_testing_adjusted": True,
+        "future_oos_confirmed": False, "authorizes_promotion": False,
+    }
+
+
+def rank_robustness_markdown(report):
+    lines = ["# 順位AIの頑健性監査（研究専用）", "",
+             "逐次選択の準備期間を除外し、同じ抽せん回の差を比較。",
+             "区間は過去のブロック再標本化による探索的診断。多重比較補正なし・将来の信頼区間ではない。", ""]
+    if report["status"] != "exploratory_historical_only":
+        return "\n".join(lines + ["Insufficient history."])
+    lines += [f"期間: #{report['first_round']}–#{report['last_round']} ({report['draws']} draws)", "",
+              "| 方式 | 指標 | 平均差 | 4回ブロック区間 | 8回ブロック区間 | 正の完全120回区間 |",
+              "|---|---|---:|---:|---:|---:|"]
+    for arm, metrics in report["comparisons_vs_champion"].items():
+        for key, item in metrics.items():
+            iv = item["central_95_percent_resampling_intervals"]
+            def fmt(block):
+                return "N/A" if block not in iv else f"[{iv[block][0]:+.5f}, {iv[block][1]:+.5f}]"
+            lines.append(f"| {arm} | {key} | {item['mean_delta']:+.5f} | {fmt('4')} | {fmt('8')} | "
+                         f"{item['positive_complete_blocks']}/{item['complete_blocks']} |")
+    return "\n".join(lines + [""])
 
 
 def shadow_rank_markdown(report):

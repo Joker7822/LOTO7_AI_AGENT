@@ -11,7 +11,7 @@ import pytest
 import numpy as np
 from math import comb
 from research.ranking_selection_diagnostics import (rank_metrics, frequency_ranking, summarize_rank_rows,
-    equal_rank_blend, choose_shadow_rank_arm, SHADOW_ARMS)
+    equal_rank_blend, choose_shadow_rank_arm, SHADOW_ARMS, rank_robustness_audit)
 
 import loto7_v2_runner as v2
 from research import production_combination_round2_replay as replay
@@ -82,6 +82,8 @@ def test_full_round2_replay_separates_cold_start_and_trained_ai(tmp_path):
     assert shadow["authorizes_promotion"] is False
     assert json.loads((out/"rank_tail_shadow.json").read_text()) == shadow
     assert (out/"RANK_TAIL_SHADOW_REPORT.md").exists()
+    assert result["rank_robustness"]["status"] == "insufficient_history"
+    assert json.loads((out/"rank_robustness.json").read_text()) == result["rank_robustness"]
 
     rounds=records(out/"rounds_2_to_latest.csv")
     tickets=records(out/"tickets_2_to_latest.csv")
@@ -191,3 +193,34 @@ def test_shadow_rank_choice_uses_only_prior_settled_results():
         choose_shadow_rank_arm(rows, 152)
     tied = [{"round": r, **{arm: a for arm in SHADOW_ARMS}} for r in range(101, 153)]
     assert choose_shadow_rank_arm(tied, 153) == "champion"
+
+
+def test_rank_robustness_paired_identical_arms_and_warmup_exclusion():
+    metric = rank_metrics(list(range(1, 38)), set(range(1, 8)))
+    rows = [{"round": r, **{arm: metric.copy() for arm in (*SHADOW_ARMS, "shadow_selected")}}
+            for r in range(101, 293)]
+    report = rank_robustness_audit(rows)
+    assert report == rank_robustness_audit(rows)
+    assert report["first_round"] == 153
+    assert report["draws"] == 140
+    assert report["authorizes_promotion"] is False
+    for arm in report["comparisons_vs_champion"].values():
+        for result in arm.values():
+            assert result["mean_delta"] == 0
+            assert result["central_95_percent_resampling_intervals"] == {"4": [0, 0], "8": [0, 0]}
+            assert result["complete_blocks"] == 1
+            assert result["positive_complete_blocks"] == 0
+    assert rank_robustness_audit(rows[:52])["status"] == "insufficient_history"
+    with pytest.raises(ValueError, match="consecutive"):
+        rank_robustness_audit(rows[:70] + rows[71:])
+
+
+def test_rank_robustness_constant_improvement_has_exact_paired_interval():
+    metric = rank_metrics(list(range(1, 38)), set(range(31, 38)))
+    better = rank_metrics(list(range(1, 38)), set(range(1, 8)))
+    rows = [{"round": r, "champion": metric.copy(), "frequency": better.copy(),
+             "rank_blend_equal": metric.copy(), "shadow_selected": metric.copy()}
+            for r in range(101, 173)]
+    result = rank_robustness_audit(rows)["comparisons_vs_champion"]["frequency"]["top35_hits"]
+    assert result["mean_delta"] == 2
+    assert result["central_95_percent_resampling_intervals"] == {"4": [2, 2], "8": [2, 2]}
