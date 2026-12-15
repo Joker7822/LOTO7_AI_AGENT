@@ -40,6 +40,9 @@ from combination_agent35_core import AgentConfig, candidate_from_history
 from roi_first_governance import evaluate_roi_first, roi_markdown
 from roi_online_selector import backtest_shadow, shadow_markdown
 from roi_operational_risk import evaluate_budget_risk, risk_markdown
+from research.ranking_selection_diagnostics import (
+    frequency_ranking, rank_metrics, summarize_rank_rows, rank_markdown,
+)
 
 VERSION = "production-combination-agent-historical-round2-v1"
 PHASE_LABELS = {
@@ -255,6 +258,7 @@ def run(*, csv_path: Path, champion_file: Path, out_dir: Path,
     champion_version = config.version()
     round_rows: list[dict[str, object]] = []
     ticket_rows: list[dict[str, object]] = []
+    rank_rows: list[dict] = []
     keys: list[str] | None = None
     logw: np.ndarray | None = None
     parity_snapshots: dict[int, np.ndarray] = {}
@@ -300,9 +304,13 @@ def run(*, csv_path: Path, champion_file: Path, out_dir: Path,
         rank_sha = hashlib.sha256(
             f"{champion_version}|{source_prefix_sha}|{target_round}|{frozen_rank}".encode("utf-8")
         ).hexdigest()
+        frequency_order = frequency_ranking(history[:t]) if t >= min_train else None
         # Target drawn numbers must not be accessed until predictions are frozen.
         actual_main = tuple(int(n) for n in (np.flatnonzero(history[t]) + 1).tolist())
         actual_set = set(actual_main)
+        if frequency_order is not None:
+            rank_rows.append({"round": target_round, "champion": rank_metrics(ranking, actual_set),
+                              "frequency": rank_metrics(frequency_order, actual_set)})
         raw = clean.iloc[t]
         draw_date = raw["抽せん日"].date().isoformat()
         bonus = tuple(int(n) for n in re.findall(r"\d+", str(raw.get("ボーナス数字", ""))))[:2]
@@ -411,6 +419,7 @@ def run(*, csv_path: Path, champion_file: Path, out_dir: Path,
     }
     summaries = {key: _phase_summary(rows, exact) for key, rows in groups.items()}
     # Cash ROI is the primary decision metric; hit-score is only diagnostic.
+    ranking_report = summarize_rank_rows(rank_rows)
     roi_report = evaluate_roi_first(round_rows)
     shadow_report = backtest_shadow(round_rows)
     budget_report = evaluate_budget_risk(round_rows, roi_report, shadow_report)
@@ -427,6 +436,7 @@ def run(*, csv_path: Path, champion_file: Path, out_dir: Path,
         "source_rows": len(history),
         "matched_null_members_per_round": matched_reps,
         "exact_fair_draw_null": exact,
+        "rank_selection_diagnostics": ranking_report,
         "roi_priority": roi_report,
         "roi_sequential_shadow": {k: v for k, v in shadow_report.items() if k != "policy_decisions"},
         "roi_budget_risk": budget_report,
@@ -463,6 +473,11 @@ def run(*, csv_path: Path, champion_file: Path, out_dir: Path,
         ],
     }
     out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "RANK_SELECTION_REPORT.md").write_text(rank_markdown(ranking_report), encoding="utf-8")
+    (out_dir / "rank_selection_diagnostics.json").write_text(
+        json.dumps(ranking_report, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    (out_dir / "rank_selection_rounds.json").write_text(
+        json.dumps(rank_rows, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     (out_dir / "ROI_SHADOW_REPORT.md").write_text(
         shadow_markdown(shadow_report), encoding="utf-8"
     )
@@ -508,6 +523,7 @@ def run(*, csv_path: Path, champion_file: Path, out_dir: Path,
         roi_markdown(roi_report),
         shadow_markdown(shadow_report),
         risk_markdown(budget_report),
+        rank_markdown(ranking_report),
         "---",
         "",
         "# Production-ranked35 pairwise combination AI: retrospective replay from round 2",
