@@ -43,6 +43,7 @@ from roi_operational_risk import evaluate_budget_risk, risk_markdown
 from research.ranking_selection_diagnostics import (
     frequency_ranking, rank_metrics, summarize_rank_rows, rank_markdown,
     equal_rank_blend, choose_shadow_rank_arm, summarize_shadow_rank_rows, shadow_rank_markdown,
+    rank_robustness_audit, rank_robustness_markdown,
 )
 
 VERSION = "production-combination-agent-historical-round2-v1"
@@ -429,6 +430,7 @@ def run(*, csv_path: Path, champion_file: Path, out_dir: Path,
     # Cash ROI is the primary decision metric; hit-score is only diagnostic.
     ranking_report = summarize_rank_rows(rank_rows)
     rank_shadow_report = summarize_shadow_rank_rows(rank_rows)
+    robustness_report = rank_robustness_audit(rank_rows)
     roi_report = evaluate_roi_first(round_rows)
     shadow_report = backtest_shadow(round_rows)
     budget_report = evaluate_budget_risk(round_rows, roi_report, shadow_report)
@@ -447,6 +449,7 @@ def run(*, csv_path: Path, champion_file: Path, out_dir: Path,
         "exact_fair_draw_null": exact,
         "rank_selection_diagnostics": ranking_report,
         "rank_tail_shadow": rank_shadow_report,
+        "rank_robustness": robustness_report,
         "roi_priority": roi_report,
         "roi_sequential_shadow": {k: v for k, v in shadow_report.items() if k != "policy_decisions"},
         "roi_budget_risk": budget_report,
@@ -483,6 +486,9 @@ def run(*, csv_path: Path, champion_file: Path, out_dir: Path,
         ],
     }
     out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "RANK_ROBUSTNESS_REPORT.md").write_text(rank_robustness_markdown(robustness_report), encoding="utf-8")
+    (out_dir / "rank_robustness.json").write_text(
+        json.dumps(robustness_report, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     (out_dir / "RANK_TAIL_SHADOW_REPORT.md").write_text(shadow_rank_markdown(rank_shadow_report), encoding="utf-8")
     (out_dir / "rank_tail_shadow.json").write_text(
         json.dumps(rank_shadow_report, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
@@ -538,6 +544,7 @@ def run(*, csv_path: Path, champion_file: Path, out_dir: Path,
         risk_markdown(budget_report),
         rank_markdown(ranking_report),
         shadow_rank_markdown(rank_shadow_report),
+        rank_robustness_markdown(robustness_report),
         "---",
         "",
         "# Production-ranked35 pairwise combination AI: retrospective replay from round 2",
