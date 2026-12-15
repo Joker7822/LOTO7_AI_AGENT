@@ -86,6 +86,28 @@ def read_chain(path: Path) -> list[dict]:
     return chain
 
 
+def trials_from_journal(chain: list[dict], data_sha: str) -> list[dict]:
+    """Recover the data-scoped trial budget from hash-verified journal records."""
+    trials = []
+    for event in chain:
+        if event["data_sha256"] != data_sha:
+            continue
+        trial = event.get("trial")
+        if (trial is not None) != (event["action"] == "EVALUATE_SANDBOX_MUTATION"):
+            raise ValueError("autonomous journal trial/action mismatch")
+        if trial is not None:
+            trials.append(trial)
+    if (len(trials) > MAX_TRIALS_PER_DRAW_SHA
+            or [t.get("trial") for t in trials] != list(range(1, len(trials) + 1))
+            or len({canonical(t["config"]) for t in trials}) != len(trials)):
+        raise ValueError("invalid bounded trial history in journal")
+    for trial in trials:
+        expected_id = digest((data_sha + "|" + canonical(trial["config"])).encode())[:20]
+        if trial.get("candidate_id") != expected_id:
+            raise ValueError("autonomous journal candidate identity mismatch")
+    return trials
+
+
 def inspect(root: Path) -> tuple[dict, np.ndarray]:
     """Fail closed for inconsistent guards, histories or claimed source trust."""
     out = root / "loto7_agent_output"
@@ -258,11 +280,20 @@ def run(root: Path) -> dict:
                 or state.get("last_record_sha256") != chain[-1]["record_sha256"]
                 or state.get("data_sha256") != chain[-1]["data_sha256"]))):
         raise ValueError("autonomous state/ledger continuity mismatch")
-    trials = [] if state is None or state["data_sha256"] != info["data_sha256"] else list(state["trials"])
-    if (len(trials) > MAX_TRIALS_PER_DRAW_SHA
-            or [t.get("trial") for t in trials] != list(range(1, len(trials) + 1))
-            or len({canonical(t["config"]) for t in trials}) != len(trials)):
-        raise ValueError("invalid bounded trial history")
+    if state is not None:
+        saved_trials = trials_from_journal(chain, state["data_sha256"])
+        if canonical(state.get("trials")) != canonical(saved_trials):
+            raise ValueError("autonomous state trials disagree with verified journal")
+        for state_key, event_key in (("diagnostic_leader", "diagnostic_leader"),
+                                     ("last_action", "action"),
+                                     ("next_action", "next_action"),
+                                     ("latest_round", "latest_round"),
+                                     ("trusted_source", "trusted_source"),
+                                     ("research_mode", "research_mode")):
+            if state.get(state_key) != chain[-1].get(event_key):
+                raise ValueError("autonomous state decision disagrees with verified journal")
+    # Returning to an already seen data hash must not reset its trial budget.
+    trials = trials_from_journal(chain, info["data_sha256"])
     action = next_action(info, trials)
     config = None
     metrics = None
