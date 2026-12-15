@@ -202,10 +202,10 @@ research and all strict Future-OOS freeze/grade ledgers are protected.
 
 ### Production source snapshot
 
-金曜13:00〜14:59 JSTのProduction publisherは `fetch_validate.py --production-snapshot` を使用します。
+金曜13:00以上17:00未満 JSTのProduction publisherは `fetch_validate.py --production-snapshot` を使用します。
 このモードは**直前の確定済み抽せん回を2ソースで検証**しますが、当日のまだ存在しない抽せん結果をfreshness要件として要求しません。
-通常発行は金曜13:00〜15:00 JSTを目標にします。GitHub Actions自体が遅延した場合は、同じ事前snapshotを使って19:59 JSTまでRecoveryを許可します。
-20:00 JST以降に未発行の場合は当日結果の取得時間帯に入るため、post-outcome leakageを避けてfail closedです。
+通常発行は金曜13:00〜15:00 JSTを目標にします。遅延時は13:00〜16:45 JSTに15分間隔の監視および研究完了イベントから復旧を試みます。
+新規発行の期限は17:00 JST（17:00未満）です。安全なpushのため16:59 JST以降は新規pushを開始しません。17:00以降は新規発行せず、17:01の最終監査で未発行を検出します。正式発行の成功判定はリモートの正規台帳による照合です。既存の正式発行予測の再表示は新規発行と区別します。
 
 ### Fixed Future OOS holdout
 
