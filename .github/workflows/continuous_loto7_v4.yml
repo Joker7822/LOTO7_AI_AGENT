@@ -324,10 +324,9 @@ jobs:
             MODE=$(current_mode)
             echo "[MODE] $MODE"
 
-            # WAIT mode does no retrospective model selection or validation. Source
-            # refresh above is sufficient; a new CSV SHA automatically reopens SEARCH.
+            # WAIT mode does no retrospective model selection or validation.
+            # The single final checkpoint below persists refreshed source evidence.
             if [ "$MODE" = "WAIT_FOR_NEW_DATA" ]; then
-              checkpoint
               break
             fi
 
@@ -431,7 +430,10 @@ jobs:
               --state loto7_agent_output/v4_research_state.json \
               --metrics loto7_agent_output/execution_metrics.csv
 
-            if [ "$MODE" = "VALIDATION_ONLY" ] || [ "$MODE" = "WAIT_FOR_NEW_DATA" ]; then
+            if [ "$MODE" = "WAIT_FOR_NEW_DATA" ]; then
+              # Immediately leave the loop and persist the last world once.
+              break
+            elif [ "$MODE" = "VALIDATION_ONLY" ]; then
               # Matched worlds are expensive; persist every completed world so a runner
               # cancellation never loses validation progress.
               checkpoint
@@ -450,11 +452,9 @@ jobs:
               fi
             fi
 
-            if [ "$MODE" = "WAIT_FOR_NEW_DATA" ]; then
-              break
-            fi
           done
 
+          # All normal loop exits, including WAIT transitions, checkpoint once.
           checkpoint
 
       - name: Show latest state
