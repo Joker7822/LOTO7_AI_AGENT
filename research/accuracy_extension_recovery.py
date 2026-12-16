@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 from datetime import datetime
 from pathlib import Path
 
@@ -152,12 +153,31 @@ def advance(root, now=None):
     return {**result, "status": "GRADED_AND_NEXT_PREFROZEN", "saved_file": destination.name}
 
 
+def write_required(report):
+    """Only an audited unresolved grade may start the privileged writer."""
+    status = report.get("status")
+    latest = report.get("latest")
+    target = report.get("pending_target")
+    require(type(latest) is int and type(target) is int and target >= FIRST,
+            "invalid audited target")
+    require((status == "READY_TO_GRADE" and latest == target)
+            or (status == "WAITING_FOR_RESULT" and latest == target - 1),
+            "unexpected or inconsistent audited status")
+    return status == "READY_TO_GRADE"
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--repo-root", type=Path, default=Path("."))
-    parser.add_argument("--apply", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--apply", action="store_true")
+    mode.add_argument("--github-output", action="store_true")
     args = parser.parse_args()
     result = advance(args.repo_root) if args.apply else audit(args.repo_root)[0]
+    if args.github_output:
+        required = write_required(result)
+        with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as handle:
+            handle.write("write_required=" + str(required).lower() + "\\n")
     print(json.dumps(result, sort_keys=True, allow_nan=False))
 
 
