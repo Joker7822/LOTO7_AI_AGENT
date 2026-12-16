@@ -177,7 +177,7 @@ def main():
     if args.github_output:
         required = write_required(result)
         with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as handle:
-            handle.write("write_required=" + str(required).lower() + "\\n")
+            handle.write("write_required=" + str(required).lower() + "\n")
     print(json.dumps(result, sort_keys=True, allow_nan=False))
 
 
