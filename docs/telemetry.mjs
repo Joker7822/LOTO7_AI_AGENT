@@ -529,6 +529,35 @@ export function normalizePrizeTotals(value) {
   return {historical:one(value.historical,"historical_roi_cash_v2"),live:one(value.live,"issued_production"),liveV2:value.version==="dashboard-prize-totals-v2"?one(value.live_v2,"issued_roi_cash_v2"):empty};
 }
 
+export function normalizeR25Oos(v) {
+  const base={status:"not_registered",first:708,last:733,horizon:26,integrity:null,frozen:null,graded:null,complete:null,missed:[],ungraded:[],incomplete:[],arms:{}};
+  const invalid={...base,status:"invalid_or_unverified",integrity:false};
+  if(!v)return base;
+  if(v.version!=="dashboard-r25-oos-v1"||v.first_target!==708||v.last_target!==733||v.horizon!==26||v.authorizes_promotion!==false||v.actual_purchase_verified!==false)return invalid;
+  if(v.status==="not_registered")return base;
+  if(v.status==="invalid_or_unverified")return invalid;
+  if(!["awaiting_first_freeze","active","attention","complete"].includes(v.status)||v.registration_integrity!==true||v.future_skill_confirmed!==false)return invalid;
+  if(![v.frozen,v.graded,v.complete_grades].every(x=>Number.isInteger(x)&&x>=0&&x<=26)||v.complete_grades>v.graded||v.graded>v.frozen)return invalid;
+  const lists=[v.missed_freeze_targets,v.ungraded_targets,v.incomplete_payout_targets];
+  if(!lists.every(a=>Array.isArray(a)&&new Set(a).size===a.length&&a.every(t=>Number.isInteger(t)&&t>=708&&t<=733)))return invalid;
+  if(v.complete_grades+lists[2].length!==v.graded||lists[1].length>v.frozen-v.graded)return invalid;
+  if((v.status==="complete")!==(v.complete_grades===26)|| (v.status==="attention")!==lists.some(a=>a.length>0))return invalid;
+  const arms={};
+  for(const a of ["R100","R25"]){
+    const p=v.arms?.[a];
+    if(!p)return invalid;
+    if(v.complete_grades===0){
+      if(p.payout_yen!==null||p.reference_cost_yen!==null||p.roi!==null)return invalid;
+      arms[a]={payout:null,cost:null,roi:null};
+    }else{
+      const cost=v.complete_grades*1500;
+      if(!Number.isSafeInteger(p.payout_yen)||p.payout_yen<0||p.reference_cost_yen!==cost||typeof p.roi!=="number"||!Number.isFinite(p.roi)||Math.abs(p.roi-p.payout_yen/cost)>1e-10)return invalid;
+      arms[a]={payout:p.payout_yen,cost,roi:p.roi};
+    }
+  }
+  return {...base,status:v.status,integrity:true,frozen:v.frozen,graded:v.graded,complete:v.complete_grades,missed:lists[0],ungraded:lists[1],incomplete:lists[2],arms};
+}
+
 export function normalizeSnapshot(snapshot, now = new Date()) {
   if (!snapshot || typeof snapshot !== "object" ||
       snapshot.version !== SNAPSHOT_VERSION ||
@@ -634,7 +663,9 @@ export function normalizeSnapshot(snapshot, now = new Date()) {
   const researchApplication = normalizeResearchApplication(snapshot.research_application);
   const researchPriorities = normalizeResearchPriorities(snapshot.research_priorities);
   const predictionMetrics = normalizePredictionMetrics(snapshot.prediction_metrics);
+  const r25Oos = normalizeR25Oos(snapshot.r25_oos);
   const alerts = [];
+  if(["attention","invalid_or_unverified"].includes(r25Oos.status))alerts.push({severity:"watch",source:"R25独立将来検証",description:"研究事前登録・凍結・採点の状態を確認してください。正式発行とは別の監視です。"});
   if (alwaysOnActivity.stale || alwaysOnActivity.status === "invalid_or_unsafe") alerts.push({
     severity:"watch",source:"自律研究活動",
     description:alwaysOnActivity.status==="stale_historical_activity" ? "研究活動の証跡が最新の検証済み抽せん回に追いついていません。実行成功だけでは研究が更新された証拠になりません。" : "定期監査が古いか、活動証跡を検証できません。研究workflowの最新実行を確認してください。"
@@ -671,6 +702,7 @@ export function normalizeSnapshot(snapshot, now = new Date()) {
     researchApplication,
     researchPriorities,
     predictionMetrics,
+    r25Oos,
     prizeTotals: normalizePrizeTotals(snapshot.prize_totals),
     operationsPlan: { overall:plan.overall, counts:plan.counts, tasks:incidentTasks },
     healthyRuns: workflows.filter(x => x.health === "ok").length
