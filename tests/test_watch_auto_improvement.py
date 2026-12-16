@@ -244,3 +244,23 @@ def test_workflow_waits_for_sync_and_reviews_live_council():
     assert "steps.triage.outputs.report_ready == 'true'" in w
     owner=(ROOT/".github/workflows/continuous_loto7_v4.yml").read_text()
     assert 'gh workflow run agent_role_council.yml --ref main' in owner
+
+
+def test_pair_only_replay_exact_parity_real_and_overflow_prefixes():
+    """No numerical relaxation, no altered legacy overflow semantics."""
+    x, _ = make_history(read_csv_flexible(ROOT / "loto7.csv"))
+    for h in (sample(700), x):
+        start = max(auto.FIRST_PREDICTION_PREFIX, len(h)-auto.MAX_BACKTEST_ROUNDS)
+        for t in range(start, len(h)):
+            np.testing.assert_array_equal(
+                auto.legacy_pair_context_only(h[:t]),
+                expert_probabilities(h[:t])["pair_context"],
+            )
+
+
+def test_optimized_report_matches_original_full_expert_replay(monkeypatch):
+    x, _ = make_history(read_csv_flexible(ROOT / "loto7.csv"))
+    optimized = auto.compare_prefixes(x)
+    monkeypatch.setattr(auto, "legacy_pair_context_only",
+                        lambda h: expert_probabilities(h)["pair_context"])
+    assert auto.compare_prefixes(x) == optimized
