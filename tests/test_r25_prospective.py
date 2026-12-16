@@ -52,3 +52,18 @@ def test_no_historical_backfill_or_wrong_schedule(tmp_path):
     assert r.freeze(history,{"sources":{"official_schedule":{"round":709,"date":"2026-12-18"}}},
                     "x",tmp_path,reg,now)=="outside_verified_predraw_window"
     assert not list(tmp_path.iterdir())
+
+
+def test_late_recovery_checks_keep_deadline_and_separate_production():
+    workflow = Path(".github/workflows/r25_prospective_oos.yml").read_text()
+    watchdog = Path(".github/workflows/friday_production_publication_watchdog.yml").read_text()
+    assert 'cron: "5 4-7 * * 5"' in workflow
+    assert 'cron: "35,50 7 * * 5"' in workflow
+    assert "production_publication_deadline.py --before-push" in workflow
+    assert workflow.index("production_publication_deadline.py --before-push") < workflow.index("timeout 30 git push")
+    assert 'group: r25-independent-prospective' in workflow
+    assert '      - "R25 Independent Prospective OOS"' in watchdog
+    assert 'cron: "0,15,30,45 4-7 * * 5"' in watchdog
+    assert 'cron: "1 8 * * 5"' in watchdog
+    assert "NEEDS_PUBLICATION" in watchdog
+    assert "SKIPPED_OUTSIDE_WINDOW" in watchdog
