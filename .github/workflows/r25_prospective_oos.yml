@@ -17,8 +17,10 @@ on:
       - "research/r25_oos/registration.json"
       - ".github/workflows/r25_prospective_oos.yml"
   schedule:
-    # Friday 13:05, 14:05, 15:05, 16:05 JST; Saturday 09:10 JST.
+    # Friday 13:05, 14:05, 15:05, 16:05, 16:35, 16:50 JST; Saturday 09:10 JST.
     - cron: "5 4-7 * * 5"
+    # Extra recovery checks before the exclusive cutoff; same strict push guard.
+    - cron: "35,50 7 * * 5"
     - cron: "10 0 * * 6"
   workflow_dispatch:
 
