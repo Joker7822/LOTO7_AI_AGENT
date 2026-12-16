@@ -11,6 +11,7 @@ from research.roi_cash_robust_v3 import refine,MIN_HISTORY
 from research.roi_cash_robust_v3_replay import grade
 from research.roi_cash_cooccurrence_v4 import refine_cooccurrence,VERSION
 from research.rank_cash_factorial import blend_portfolios, factorial_report
+from research.adaptive_rank_cash_mix import freeze_mix_arms, choose_mix, mix_report, ARMS as MIX_ARMS
 
 ARMS=("v4","v3","v2","rank","matched32")
 
@@ -54,6 +55,7 @@ def run(csv_path,source,base_dir):
         raise ValueError("incomplete ranked prefix snapshots")
     records=[]
     factorial_records=[]
+    mix_records=[]
     for row,old in zip(ranks[MIN_HISTORY-1:],prior,strict=True):
         i=int(row["round"])
         t=i-1
@@ -66,6 +68,8 @@ def run(csv_path,source,base_dir):
         proposed,meta=refine_cooccurrence(h[:t],b[:t],p[:t],rank,start=start)
         blend, plain, optimized = blend_portfolios(h[:t], b[:t], p[:t], rank)
         champion_plain = [tuple(sorted(rank[j:j+7])) for j in range(0,35,7)]
+        mix_rankings, mix_tickets = freeze_mix_arms(h[:t], b[:t], p[:t], rank, proposed, blend, optimized)
+        selection = choose_mix(mix_records, i)
         actual=tuple(np.flatnonzero(h[t])+1)
         bonus=tuple(np.flatnonzero(b[t])+1)
         if grade(start,actual,bonus,clean.iloc[t])!=old["v3"]:
@@ -81,6 +85,12 @@ def run(csv_path,source,base_dir):
             "champion_rank": plain_result, "champion_v4": result,
             "blend_rank": grade(plain,actual,bonus,clean.iloc[t]),
             "blend_v4": grade(optimized,actual,bonus,clean.iloc[t])})
+        mix_grades = {arm: grade(mix_tickets[arm],actual,bonus,clean.iloc[t]) for arm in MIX_ARMS}
+        if mix_grades["R100"] != result or mix_grades["R50"] != factorial_records[-1]["blend_v4"]:
+            raise ValueError("rank mix control grade mismatch")
+        mix_records.append({"round": i, "training_rows": t, "selection": selection,
+                            "rankings": mix_rankings, "tickets": mix_tickets,
+                            **mix_grades, "adaptive": mix_grades[selection["arm"]]})
         records.append({"round":i,"v4_swaps":meta["swaps"],"v4":result,
                         **{k:old[k] for k in ARMS[1:]}})
     return {"version":VERSION,"source_sha256":digest,"last_round":len(h),
@@ -88,6 +98,7 @@ def run(csv_path,source,base_dir):
                        "round451_latest":summarize([r for r in records if r["round"]>=451]),
                        "last120":summarize(records[-120:]),"last60":summarize(records[-60:])},
             "records":records,"rank_cash_factorial":factorial_report(factorial_records),
+            "adaptive_rank_cash_mix":mix_report(mix_records),
             "prospective_verified_rounds":0,"production_promotion":False,
             "limitations":"Exploratory retrospective comparison; no proven predictive edge."}
 
@@ -99,6 +110,9 @@ def main():
     ap.add_argument("--base-dir",type=Path,required=True)
     a=ap.parse_args()
     report=run(a.csv,a.source,a.base_dir)
+    mix = report.pop("adaptive_rank_cash_mix")
+    (a.base_dir/"adaptive_rank_cash_mix_report.json").write_text(json.dumps(mix,indent=2,allow_nan=False)+"\n")
+    print("ADAPTIVE_RANK_CASH_MIX",json.dumps({k:v for k,v in mix.items() if k!="records"},allow_nan=False))
     factorial = report.pop("rank_cash_factorial")
     (a.base_dir/"rank_cash_factorial_report.json").write_text(json.dumps(factorial,indent=2,allow_nan=False)+"\n")
     print("RANK_CASH_FACTORIAL",json.dumps({k:v for k,v in factorial.items() if k!="records"},allow_nan=False))
