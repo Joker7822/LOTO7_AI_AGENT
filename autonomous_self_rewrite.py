@@ -168,34 +168,45 @@ def prospective_promotion_status(root: Path, info: dict) -> dict:
 
 
 
-# Cross-platform NumPy aggregation can differ by a few floating-point ULPs.
-# Never compare serialized diagnostic floats bit-for-bit, but reject any
-# material disagreement, missing fields, nonfinite values or changed flags.
+# Exact historical schema or the complete expanded schema only. Preserve old
+# journal bytes and verify every field that was originally recorded.
 DIAGNOSTIC_ABS_TOL = 1e-12
+LEGACY_SCALARS = ("mean_log_edge", "mean_top7_hits", "uniform_expected_top7_hits")
+LEGACY_EXACT = ("evaluated_historical_draws", "historical_only",
+                "independent_future_evidence", "production_eligible")
+EXTENDED_SCALARS = ("mean_top35_hits", "top35_all_main_rate",
+                    "mean_brier_edge_vs_uniform", "worst_block_log_edge")
+EXTENDED_EXACT = ("positive_log_edge_blocks",
+                  "smoothing_changes_calibration_not_frequency_order")
+LEGACY_KEYS = frozenset((*LEGACY_SCALARS, *LEGACY_EXACT, "chronological_block_log_edges"))
+CURRENT_KEYS = LEGACY_KEYS | frozenset((*EXTENDED_SCALARS, *EXTENDED_EXACT))
 
 
 def diagnostics_reproduce(actual: dict, stored: dict) -> bool:
-    if not isinstance(stored, dict) or actual.keys() != stored.keys():
+    if not isinstance(actual, dict) or not isinstance(stored, dict):
         return False
-    for field in ("evaluated_historical_draws", "historical_only",
-                  "independent_future_evidence", "production_eligible"):
+    if set(actual) != CURRENT_KEYS or set(stored) not in (LEGACY_KEYS, CURRENT_KEYS):
+        return False
+    extended = set(stored) == CURRENT_KEYS
+
+    def near(reference, value):
+        return (type(reference) in (float, int) and type(value) in (float, int)
+                and math.isfinite(reference) and math.isfinite(value)
+                and math.isclose(float(reference), float(value),
+                                 rel_tol=0.0, abs_tol=DIAGNOSTIC_ABS_TOL))
+
+    exact = LEGACY_EXACT + (EXTENDED_EXACT if extended else ())
+    for field in exact:
         if type(stored[field]) is not type(actual[field]) or stored[field] != actual[field]:
             return False
-    for field in ("mean_log_edge", "mean_top7_hits", "uniform_expected_top7_hits"):
-        value = stored[field]
-        if (type(value) not in (float, int)
-                or not math.isfinite(value)
-                or not math.isclose(float(actual[field]), float(value),
-                                    rel_tol=0.0, abs_tol=DIAGNOSTIC_ABS_TOL)):
+    for field in LEGACY_SCALARS + (EXTENDED_SCALARS if extended else ()):
+        if not near(actual[field], stored[field]):
             return False
     blocks = stored["chronological_block_log_edges"]
     expected = actual["chronological_block_log_edges"]
-    if not isinstance(blocks, list) or len(blocks) != len(expected):
-        return False
-    return all(type(value) in (float, int) and math.isfinite(value)
-               and math.isclose(float(reference), float(value), rel_tol=0.0,
-                                abs_tol=DIAGNOSTIC_ABS_TOL)
-               for reference, value in zip(expected, blocks))
+    return (isinstance(blocks, list) and isinstance(expected, list)
+            and len(blocks) == len(expected) == 3
+            and all(near(reference, value) for reference, value in zip(expected, blocks)))
 
 
 def plan(root: Path) -> tuple[dict, str | None]:
