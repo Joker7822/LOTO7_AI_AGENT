@@ -1,0 +1,114 @@
+name: R25 Independent Prospective OOS
+
+on:
+  pull_request:
+    paths:
+      - "research/r25_prospective.py"
+      - "research/r25_oos/**"
+      - "tests/test_r25_prospective.py"
+      - "WORKFLOW_PERMISSIONS_INVENTORY.md"
+      - ".github/workflows/r25_prospective_oos.yml"
+  push:
+    branches: [main]
+    paths:
+      - "loto7.csv"
+      - "loto7_agent_output/source_validation.json"
+      - "research/r25_prospective.py"
+      - "research/r25_oos/registration.json"
+      - ".github/workflows/r25_prospective_oos.yml"
+  schedule:
+    # Friday 13:05, 14:05, 15:05, 16:05 JST; Saturday 09:10 JST.
+    - cron: "5 4-7 * * 5"
+    - cron: "10 0 * * 6"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  OPENBLAS_NUM_THREADS: "1"
+  OMP_NUM_THREADS: "1"
+  MKL_NUM_THREADS: "1"
+  NUMEXPR_NUM_THREADS: "1"
+
+concurrency:
+  group: r25-independent-prospective
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12.16"
+          cache: pip
+      - run: python -m pip install -r requirements-online-research.lock
+      - run: |
+          python -m pytest -q tests/test_r25_prospective.py
+          python -m research.r25_prospective --mode verify
+      - name: Read-only real-source smoke test on PR
+        if: github.event_name == 'pull_request'
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from research.r25_prospective import checked_source, portfolios, sha_object
+          history, _, _ = checked_source(Path("loto7.csv"), Path("loto7_agent_output/source_validation.json"))
+          assert len(sha_object(portfolios(history))) == 64
+          print("Verified current-source R25/R100 reconstruction without publishing tickets")
+          PY
+          git diff --exit-code -- loto7.csv loto7_agent_output/ research/
+
+  append-research-only:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: verify
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: true
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12.16"
+          cache: pip
+      - run: python -m pip install -r requirements-online-research.lock
+      - name: Freeze or grade from current verified main only
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          git reset --hard origin/main
+          python -m research.r25_prospective --mode grade
+          python -m research.r25_prospective --mode freeze
+          python -m research.r25_prospective --mode verify
+          git add -- research/r25_oos
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          changed="$(git diff --cached --name-status)"
+          if printf '%s\n' "$changed" | grep -qvE '^A[[:space:]]+research/r25_oos/(freeze|grade)_[0-9]{3}\.json$'; then
+            echo "Only new research freeze or grade records may be appended" >&2
+            exit 1
+          fi
+          git config user.name "loto7-ai-agent[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "research: append independently verified R25 prospective record"
+          # Refuse rebasing onto changed source or algorithm; later scheduled run retries.
+          git fetch origin main
+          test "$(git rev-parse HEAD^)" = "$(git rev-parse origin/main)"
+          if printf '%s\n' "$changed" | grep -q 'freeze_'; then
+            python production_publication_deadline.py --before-push
+          fi
+          timeout 30 git push origin HEAD:main
+          git fetch origin main
+          git merge-base --is-ancestor HEAD origin/main
+          echo "Remote append verified; research only, no Production publication." >> "$GITHUB_STEP_SUMMARY"

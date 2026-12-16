@@ -8,9 +8,11 @@ production outputs back to `main`, so none of them can be downgraded to
 read-only without breaking their function. The risk to manage is
 therefore **when** the write token is exposed, not whether it exists._
 
+The 2026-12-16 R25 prospective workflow adds one split-job workflow (category A). Its verification job has only `contents: read`, and the append job receives `contents: write` only after verification and only on main outside PRs. It stages only new research freeze/grade records, rejects edits and deletions, checks the pre-draw deadline before pushing a freeze, and verifies remote ancestry. The historical audit counts above are the November snapshot, not a new full inventory measurement.
+
 ## Classification
 
-### A. Split jobs — least privilege already applied (16)
+### A. Split jobs — least privilege already applied (17)
 
 Top-level permission is `contents: read`; only the publish job, gated by
 `needs:` on the verify job and an `if:` excluding `pull_request`, receives
@@ -34,6 +36,7 @@ Top-level permission is `contents: read`; only the publish job, gated by
 | `strict_oos_bootstrap.yml` | PR, push(main), manual | - |
 | `agent_role_council.yml` | PR, push(main), schedule, manual, workflow_run (trusted main only) | - |
 | `online_literature_auto_verify.yml` | PR, push(main), schedule, manual | - |
+| `r25_prospective_oos.yml` | PR, push(main), schedule, manual | - |
 
 ### B. Single job, PR-triggered, push step guarded (12)
 
