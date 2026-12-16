@@ -50,6 +50,17 @@ jobs:
       - run: |
           python -m pytest -q tests/test_r25_prospective.py
           python -m research.r25_prospective --mode verify
+      - name: Read-only real-source smoke test on PR
+        if: github.event_name == 'pull_request'
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from research.r25_prospective import checked_source, portfolios, sha_object
+          history, _, _ = checked_source(Path("loto7.csv"), Path("loto7_agent_output/source_validation.json"))
+          assert len(sha_object(portfolios(history))) == 64
+          print("Verified current-source R25/R100 reconstruction without publishing tickets")
+          PY
+          git diff --exit-code -- loto7.csv loto7_agent_output/ research/
 
   append-research-only:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
