@@ -36,3 +36,41 @@ def test_waiting_does_not_generate_or_write(monkeypatch,tmp_path):
     monkeypatch.setattr(recovery,"audit",lambda root: ({"status":"WAITING_FOR_RESULT"},{}))
     assert recovery.advance(tmp_path)=={"status":"WAITING_FOR_RESULT"}
     assert not list(tmp_path.iterdir())
+
+
+def test_audited_readiness_is_fail_closed():
+    assert recovery.write_required({"status":"READY_TO_GRADE","latest":708,"pending_target":708})
+    assert not recovery.write_required({"status":"WAITING_FOR_RESULT","latest":707,"pending_target":708})
+    for status, latest, target in (
+        ("READY_TO_GRADE",707,708), ("WAITING_FOR_RESULT",708,708),
+        ("WAITING_FOR_RESULT",706,708), ("unknown",707,708),
+        ("READY_TO_GRADE",True,708), ("READY_TO_GRADE",706,706),
+    ):
+        with pytest.raises(ValueError):
+            recovery.write_required({"status":status,"latest":latest,"pending_target":target})
+
+
+def test_github_output_uses_audited_status(monkeypatch,tmp_path):
+    import sys
+    output = tmp_path / "github-output"
+    monkeypatch.setenv("GITHUB_OUTPUT",str(output))
+    monkeypatch.setattr(sys,"argv",["recovery","--github-output"])
+    monkeypatch.setattr(recovery,"audit",lambda root: (
+        {"status":"WAITING_FOR_RESULT","latest":707,"pending_target":708},{}))
+    recovery.main()
+    assert output.read_text() == "write_required=false\n"
+
+
+def test_writer_requires_successful_audit_and_rechecks_latest_main():
+    workflow = Path(".github/workflows/accuracy_extension_agent.yml").read_text()
+    reader, writer = workflow.split("  publish-recovery-only:",1)
+    assert "steps.audit.outputs.write_required" in reader
+    assert "--github-output" in reader
+    assert "ci_verify_frozen_regressions.sh tests/test_accuracy_extension_agent.py" in reader
+    assert "tests/test_prospective_recovery_v2.py" in reader
+    assert "needs.prospective-extension.outputs.write_required == 'true'" in writer
+    assert "needs.prospective-extension.result == 'success'" in writer
+    assert "github.event_name != 'pull_request'" in writer
+    assert "fetch-depth: 1" in writer
+    assert writer.index("git reset --hard origin/main") < writer.index("--apply")
+    assert "git merge-base --is-ancestor HEAD origin/main" in writer
