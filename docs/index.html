@@ -121,7 +121,7 @@
         </div>
         <article class="roi-lead panel">
           <div class="roi-lead-top">
-            <div><span class="roi-eyebrow">新規予測に採用するAI</span><h3>回収率重視AI <span>v2</span></h3>
+            <div><span class="roi-eyebrow">過去のROI Cash v2比較資料</span><h3>過去検証と現行本番 <span>別評価</span></h3>
               <p id="roi-v2-model">本番ポリシーを照合中…</p></div>
             <span id="roi-v2-state" class="roi-state">確認中</span>
           </div>
@@ -133,11 +133,11 @@
           </div>
         </article>
         <div class="roi-grid" aria-label="過去の仮想収支比較">
-          <article class="roi-metric panel"><span class="roi-metric-label">新モデルv2 · 過去の仮想回収率</span>
+          <article class="roi-metric panel"><span class="roi-metric-label">研究モデルv2 · 過去の仮想回収率</span>
             <strong class="roi-metric-number" id="roi-v2-amount">—</strong><span id="roi-v2-payout" class="roi-metric-meta">払戻の集計待ち</span></article>
           <article class="roi-metric panel"><span class="roi-metric-label">旧モデルv1 · 過去の仮想回収率</span>
             <strong class="roi-metric-number" id="roi-v1-amount">—</strong><span id="roi-v1-payout" class="roi-metric-meta">払戻の集計待ち</span></article>
-          <article class="roi-metric panel"><span class="roi-metric-label">新モデルv2 · 仮想損益</span>
+          <article class="roi-metric panel"><span class="roi-metric-label">研究モデルv2 · 仮想損益</span>
             <strong class="roi-metric-number roi-negative" id="roi-v2-net">—</strong><span id="roi-v2-spend" class="roi-metric-meta">購入額の集計待ち</span></article>
         </div>
         <article class="panel roi-evidence-panel">
@@ -387,7 +387,7 @@
             <p class="science-note">正は損失の改善。ECE・reliability diagramは未計算で、校正の実証ではありません。</p>
           </article>
           <article class="panel science-panel">
-            <div class="panel-heading"><h3>参考払戻率</h3><span class="label-outline">実購入損益ではない</span></div>
+            <div class="panel-heading"><h3>基準モデルの参考払戻率</h3><span class="label-outline">実購入損益ではない</span></div>
             <p class="science-note" id="metric-payout-scope">集計中</p>
             <div class="fact-row"><span>参考購入額</span><b id="metric-payout-cost">—</b></div>
             <div class="fact-row"><span>参考回収率・払戻</span><b id="metric-payout-return">—</b></div>
@@ -411,6 +411,19 @@
           <div id="command-center-grid" class="command-grid" aria-live="polite">
             <p class="muted">監視データに基づく推奨アクションを作成中...</p>
           </div>
+        </section>
+        <section class="panel science-panel" id="r25-monitor" aria-labelledby="r25-title">
+          <div class="panel-heading"><div><h3 id="r25-title">R25独立将来検証</h3><span>第708〜733回・研究専用・正式発行とは別</span></div><span id="r25-status" class="label-outline">未取得</span></div>
+          <div class="prediction-summary-grid">
+            <div><small>事前登録整合性</small><strong id="r25-integrity">—</strong></div>
+            <div><small>凍結済み / 26回</small><strong id="r25-frozen">—</strong></div>
+            <div><small>採点済み / 26回</small><strong id="r25-graded">—</strong></div>
+            <div><small>払戻照合完了 / 26回</small><strong id="r25-complete">—</strong></div>
+          </div>
+          <div class="fact-row"><span>R100 参考回収率・払戻</span><b id="r25-r100">—</b></div>
+          <div class="fact-row"><span>R25 参考回収率・払戻</span><b id="r25-r25">—</b></div>
+          <p class="science-note" id="r25-issues">監視情報を取得中</p>
+          <p class="science-note">同一の払戻確認済み回のみ比較（各回5口・1,500円）。途中成績は記述的な参考値。研究番号は表示しません。実購入・将来の優位性・本番昇格は未確認です。</p>
         </section>
         <section class="panel workflow-panel" aria-labelledby="workflow-title">
           <div class="panel-heading"><div><h3 id="workflow-title">GitHub Actions 稼働監視</h3><span>最新実行の成功・失敗・最終更新時刻</span></div><span id="workflow-summary" class="label-outline">取得中...</span></div>

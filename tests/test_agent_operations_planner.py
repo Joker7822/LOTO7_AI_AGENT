@@ -145,3 +145,20 @@ def test_stable_incident_identity_across_repeated_runs():
     b = build_plan(payload, now=T0)
     assert a == b
     assert len({t["id"] for t in a["tasks"]}) == len(a["tasks"])
+
+
+def test_snapshot_and_planner_workflow_inventory_are_identical():
+    from dashboard_status_snapshot import WORKFLOWS
+    assert list(WORKFLOWS) == list(WORKFLOW_PLAYBOOKS)
+
+
+def test_r25_evidence_warning_is_advisory_not_production_failure():
+    payload = snapshot()
+    payload["r25_oos"] = {"status": "attention"}
+    row = next(w for w in payload["workflows"] if w["file"] == "r25_prospective_oos.yml")
+    row.update(health="warning", conclusion="success")
+    plan = build_plan(payload, now=T0)
+    task = next(t for t in plan["tasks"] if t["code"] == "WORKFLOW_WARNING:r25_prospective_oos.yml")
+    assert task["priority"] == "watch"
+    assert "研究凍結" in task["title"]
+    assert task["autonomous_mutation_allowed"] is False

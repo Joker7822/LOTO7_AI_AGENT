@@ -644,6 +644,19 @@ function renderPredictionMetrics(ops){
     "正式な未来証拠は未確認");
 }
 
+function renderR25Oos(ops){
+  const r=ops.r25Oos;
+  const labels={not_registered:"事前登録情報なし",invalid_or_unverified:"整合性・照合異常",awaiting_first_freeze:"初回凍結待ち",active:"将来検証中",attention:"要確認",complete:"26回照合完了"};
+  set("r25-status",labels[r.status]||"未確認");
+  set("r25-integrity",r.integrity===true?"一致":r.integrity===false?"未確認・異常":"—");
+  for(const k of ["frozen","graded","complete"])set("r25-"+k,r[k]==null?"—":r[k]+" / "+r.horizon);
+  for(const a of ["R100","R25"]){
+    const p=r.arms[a];
+    set("r25-"+a.toLowerCase(),p?.roi==null?"未採点":(p.roi*100).toFixed(2)+"%（"+formatInt(p.payout)+"円 / "+formatInt(p.cost)+"円）");
+  }
+  const list=a=>a.length?a.map(t=>"第"+t+"回").join("、"):"なし";
+  set("r25-issues",r.integrity===true?"凍結漏れ："+list(r.missed)+" ／ 採点待ち："+list(r.ungraded)+" ／ 払戻未確認："+list(r.incomplete):"研究証拠を確認できません。");
+}
 function renderProspective(ops){
   const host=clear("prospective-trends");
   for(const tab of SERIES_TABS){
@@ -703,7 +716,7 @@ export async function refresh(){
     renderQuickPrediction(ops);
     renderPredictionTabs(ops,view);
     renderProgress(view);renderResearch(view);renderOperations(view);renderRoiCashV2(ops);renderIssuedPredictions(ops);renderRecoveredPrediction(ops);
-    renderWorkflowStatus(ops);renderPredictionMetrics(ops);renderProspective(ops);renderScientific(ops);renderAlwaysOn(ops);renderResearchApplication(ops);renderResearchPriorities(ops);renderCommandCenter(ops);appendOperationalWarnings(ops);
+    renderWorkflowStatus(ops);renderR25Oos(ops);renderPredictionMetrics(ops);renderProspective(ops);renderScientific(ops);renderAlwaysOn(ops);renderResearchApplication(ops);renderResearchPriorities(ops);renderCommandCenter(ops);appendOperationalWarnings(ops);
     set("alerts-count",view.handoffs.length+view.inconsistencies.length+ops.alerts.length+" 件");
     document.title=(view.state==="ok"?"● ":view.state==="watch"?"◐ ":"！ ")+"LOTO7 AI AGENT | 現在の状態";
   }catch(e){
