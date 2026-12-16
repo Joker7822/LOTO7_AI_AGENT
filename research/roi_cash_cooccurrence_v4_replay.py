@@ -12,6 +12,7 @@ from research.roi_cash_robust_v3_replay import grade
 from research.roi_cash_cooccurrence_v4 import refine_cooccurrence,VERSION
 from research.rank_cash_factorial import blend_portfolios, factorial_report
 from research.adaptive_rank_cash_mix import freeze_mix_arms, choose_mix, mix_report, ARMS as MIX_ARMS
+from research.multihorizon_rank_cash import choose_consensus, consensus_report
 
 ARMS=("v4","v3","v2","rank","matched32")
 
@@ -56,6 +57,7 @@ def run(csv_path,source,base_dir):
     records=[]
     factorial_records=[]
     mix_records=[]
+    consensus_records=[]
     for row,old in zip(ranks[MIN_HISTORY-1:],prior,strict=True):
         i=int(row["round"])
         t=i-1
@@ -70,6 +72,7 @@ def run(csv_path,source,base_dir):
         champion_plain = [tuple(sorted(rank[j:j+7])) for j in range(0,35,7)]
         mix_rankings, mix_tickets = freeze_mix_arms(h[:t], b[:t], p[:t], rank, proposed, blend, optimized)
         selection = choose_mix(mix_records, i)
+        consensus_selection = choose_consensus(mix_records, i)
         actual=tuple(np.flatnonzero(h[t])+1)
         bonus=tuple(np.flatnonzero(b[t])+1)
         if grade(start,actual,bonus,clean.iloc[t])!=old["v3"]:
@@ -91,6 +94,10 @@ def run(csv_path,source,base_dir):
         mix_records.append({"round": i, "training_rows": t, "selection": selection,
                             "rankings": mix_rankings, "tickets": mix_tickets,
                             **mix_grades, "adaptive": mix_grades[selection["arm"]]})
+        consensus_records.append({"round": i, "training_rows": t,
+                                  "consensus_selection": consensus_selection,
+                                  **mix_grades, "adaptive": mix_grades[selection["arm"]],
+                                  "consensus": mix_grades[consensus_selection["arm"]]})
         records.append({"round":i,"v4_swaps":meta["swaps"],"v4":result,
                         **{k:old[k] for k in ARMS[1:]}})
     return {"version":VERSION,"source_sha256":digest,"last_round":len(h),
@@ -99,6 +106,7 @@ def run(csv_path,source,base_dir):
                        "last120":summarize(records[-120:]),"last60":summarize(records[-60:])},
             "records":records,"rank_cash_factorial":factorial_report(factorial_records),
             "adaptive_rank_cash_mix":mix_report(mix_records),
+            "multihorizon_rank_cash":consensus_report(consensus_records),
             "prospective_verified_rounds":0,"production_promotion":False,
             "limitations":"Exploratory retrospective comparison; no proven predictive edge."}
 
@@ -110,6 +118,9 @@ def main():
     ap.add_argument("--base-dir",type=Path,required=True)
     a=ap.parse_args()
     report=run(a.csv,a.source,a.base_dir)
+    consensus = report.pop("multihorizon_rank_cash")
+    (a.base_dir/"multihorizon_rank_cash_report.json").write_text(json.dumps(consensus,indent=2,allow_nan=False)+"\n")
+    print("MULTIHORIZON_RANK_CASH",json.dumps({k:v for k,v in consensus.items() if k!="records"},allow_nan=False))
     mix = report.pop("adaptive_rank_cash_mix")
     (a.base_dir/"adaptive_rank_cash_mix_report.json").write_text(json.dumps(mix,indent=2,allow_nan=False)+"\n")
     print("ADAPTIVE_RANK_CASH_MIX",json.dumps({k:v for k,v in mix.items() if k!="records"},allow_nan=False))
