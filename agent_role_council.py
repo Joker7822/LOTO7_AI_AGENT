@@ -431,6 +431,8 @@ def evaluate(root: Path, now: Optional[datetime] = None) -> dict:
             "joint_set_v2_conversion_audit_summary.json", "weekly_production_prediction_state.json",
         )),
     ]
+    if latest + 1 >= 708:
+        tracked.extend((out / "predictions.csv", out / "prediction_corrections.csv"))
     snapshot = [
         [str(path.relative_to(root)), hashlib.sha256(path.read_bytes()).hexdigest() if path.exists() else "missing"]
         for path in sorted(tracked)
