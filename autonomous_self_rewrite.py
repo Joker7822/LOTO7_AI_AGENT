@@ -118,7 +118,15 @@ def find_learned_state(root: Path, info: dict) -> tuple[dict | None, str]:
     if (not isinstance(trials, list) or len(trials) > lab.MAX_TRIALS_PER_DRAW_SHA
             or len({lab.canonical(t["config"]) for t in trials}) != len(trials)):
         raise ValueError("invalid learned trial history")
+    journal_trials = lab.trials_from_journal(chain, info["data_sha256"])
+    if len(journal_trials) != len(trials):
+        raise ValueError("learned trial count disagrees with verified journal")
     for i, t in enumerate(trials, 1):
+        original = journal_trials[i - 1]
+        if ({k: v for k, v in t.items() if k != "diagnostic"} !=
+                {k: v for k, v in original.items() if k != "diagnostic"}
+                or set(t.get("diagnostic", {})) != set(original["diagnostic"])):
+            raise ValueError("learned trial identity or diagnostic schema disagrees with verified journal")
         cfg = validate_model(t["config"])
         if (t.get("trial") != i or t.get("candidate_id") !=
             lab.digest((info["data_sha256"] + "|" + lab.canonical(cfg)).encode())[:20]
