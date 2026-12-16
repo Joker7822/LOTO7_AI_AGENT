@@ -265,3 +265,49 @@ def test_plan_accepts_tiny_serialized_block_rounding_and_rejects_tampering(monke
     monkeypatch.setattr(rw.lab, "load_required", tampered)
     with pytest.raises(ValueError, match="cannot be independently reproduced"):
         rw.plan(root)
+
+
+def test_replay_accepts_only_exact_legacy_or_complete_current_schema():
+    current = {
+        "evaluated_historical_draws":48, "mean_log_edge":-.001,
+        "mean_top7_hits":1.25, "uniform_expected_top7_hits":49/37,
+        "chronological_block_log_edges":[-.002, .001, -.002],
+        "historical_only":True, "independent_future_evidence":False,
+        "production_eligible":False, "mean_top35_hits":6.5,
+        "top35_all_main_rate":.5, "mean_brier_edge_vs_uniform":-.001,
+        "worst_block_log_edge":-.002, "positive_log_edge_blocks":1,
+        "smoothing_changes_calibration_not_frequency_order":True,
+    }
+    legacy = {k:current[k] for k in rw.LEGACY_KEYS}
+    assert rw.diagnostics_reproduce(current, legacy)
+    assert rw.diagnostics_reproduce(current, current)
+    for key in rw.CURRENT_KEYS-rw.LEGACY_KEYS:
+        changed = copy.deepcopy(current)
+        del changed[key]
+        assert not rw.diagnostics_reproduce(current, changed)
+        changed = copy.deepcopy(current)
+        changed[key] = False if type(current[key]) is bool else current[key]+1
+        assert not rw.diagnostics_reproduce(current, changed)
+    forged = {**legacy, "mean_log_edge":.1}
+    assert not rw.diagnostics_reproduce(current, forged)
+    assert not rw.diagnostics_reproduce(current, {**legacy, "unknown":0})
+    assert not rw.diagnostics_reproduce(current, {**legacy, "chronological_block_log_edges":[-.002]})
+
+
+def test_schema_cannot_be_changed_in_state_only(monkeypatch):
+    root = root_if_consistent()
+    original = rw.lab.load_required
+    def broken(path):
+        doc = original(path)
+        if path.name == rw.lab.STATE:
+            doc = copy.deepcopy(doc)
+            diag = doc["trials"][0]["diagnostic"]
+            if "mean_top35_hits" in diag:
+                for key in rw.CURRENT_KEYS - rw.LEGACY_KEYS:
+                    diag.pop(key)
+            else:
+                diag["mean_top35_hits"] = 6.5
+        return doc
+    monkeypatch.setattr(rw.lab, "load_required", broken)
+    with pytest.raises(ValueError, match="schema disagrees with verified journal"):
+        rw.plan(root)

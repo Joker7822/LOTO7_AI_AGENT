@@ -30,3 +30,16 @@ def test_v4_checks_run_before_research_loop():
     )
     assert "python -m pytest -q tests/test_live_evidence_boundaries.py" in text
     assert "bash scripts/ci_verify_frozen_regressions.sh" in text
+
+
+def test_wait_mode_has_single_terminal_checkpoint():
+    text = WORKFLOW.read_text(encoding="utf-8")
+    loop = text.split("          while true; do", 1)[1].split("      - name: Show latest state", 1)[0]
+    assert loop.count('if [ "$MODE" = "WAIT_FOR_NEW_DATA" ]; then') == 2
+    for branch in loop.split('if [ "$MODE" = "WAIT_FOR_NEW_DATA" ]; then')[1:]:
+        first = branch.split("break", 1)[0]
+        assert not any(line.strip() == "checkpoint" for line in first.splitlines())
+    assert 'elif [ "$MODE" = "VALIDATION_ONLY" ]; then' in loop
+    assert loop.rstrip().endswith("checkpoint")
+    assert "refresh_sources" in loop
+    assert "update_guard" in loop
