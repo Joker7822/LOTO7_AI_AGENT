@@ -4,6 +4,9 @@ on:
   pull_request:
     paths:
       - "dashboard_status_snapshot.py"
+      - "dashboard_r25_oos.py"
+      - "tests/test_dashboard_r25_oos.py"
+      - "research/r25_oos/**"
       - "dashboard_snapshot_freshness.py"
       - "tests/test_dashboard_snapshot_freshness.py"
       - "dashboard_prize_totals.py"
@@ -28,6 +31,9 @@ on:
     branches: [main]
     paths:
       - "dashboard_status_snapshot.py"
+      - "dashboard_r25_oos.py"
+      - "tests/test_dashboard_r25_oos.py"
+      - "research/r25_oos/**"
       - "public_recovered_prediction.py"
       - "tests/test_public_recovered_prediction.py"
       - "dashboard_snapshot_freshness.py"
@@ -63,6 +69,7 @@ on:
     workflows:
       - "LOTO7 Independent Result Corroboration"
       - "Weekly Production Publisher"
+      - "R25 Independent Prospective OOS"
       - "Recursive Code and Meta Evolution"
     types: [completed]
     # Never wake privileged dashboard publishing from a PR/fork branch.
@@ -132,7 +139,7 @@ jobs:
         run: |
           python -m pip install pytest
           python -m compileall -q dashboard_snapshot_freshness.py dashboard_prize_totals.py dashboard_status_snapshot.py dashboard_roi_cash_v2.py evaluation_scorecard.py agent_operations_planner.py public_issued_prediction.py public_recovered_prediction.py
-          python -m pytest -q tests/test_dashboard_snapshot_freshness.py tests/test_dashboard_prize_totals.py tests/test_dashboard_status_snapshot.py tests/test_evaluation_scorecard.py tests/test_agent_operations_planner.py tests/test_ephemeral_research_caches.py tests/test_public_issued_prediction.py tests/test_public_recovered_prediction.py tests/test_dashboard_roi_cash_v2.py tests/test_dashboard_workflow_runtime_deps.py
+          python -m pytest -q tests/test_dashboard_snapshot_freshness.py tests/test_dashboard_prize_totals.py tests/test_dashboard_status_snapshot.py tests/test_dashboard_r25_oos.py tests/test_evaluation_scorecard.py tests/test_agent_operations_planner.py tests/test_ephemeral_research_caches.py tests/test_public_issued_prediction.py tests/test_public_recovered_prediction.py tests/test_dashboard_roi_cash_v2.py tests/test_dashboard_workflow_runtime_deps.py
           node --check docs/app.js
           node --check docs/telemetry.mjs
           node --test docs/tests/*.test.mjs
@@ -154,7 +161,9 @@ jobs:
           assert len(r["series"]["portfolio"])==r["sources"]["holdout"]["trusted_draws"]
           assert len(r["series"]["v2"])==r["sources"]["signal"]["trusted_draws"]
           assert len(r["series"]["adaptive"])==r["sources"]["learning"]["trusted_draws"]
-          assert len(r["workflows"])==10
+          assert len(r["workflows"])==11
+          assert r["r25_oos"]["registration_integrity"] is True
+          assert r["r25_oos"]["authorizes_promotion"] is False
           assert r["latest_prediction"]["status"] in ("published","not_published")
           if r["latest_prediction"]["status"]=="published":
             assert len(r["latest_prediction"]["tickets"])==5
