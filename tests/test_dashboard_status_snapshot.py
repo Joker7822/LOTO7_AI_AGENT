@@ -509,7 +509,8 @@ def test_autonomous_research_workflows_are_explicitly_monitored():
     from agent_operations_planner import WORKFLOW_PLAYBOOKS
 
     assert list(d.WORKFLOWS) == list(WORKFLOW_PLAYBOOKS)
-    assert len(d.WORKFLOWS) == 10
+    assert len(d.WORKFLOWS) == 11
+    assert "r25_prospective_oos.yml" in d.WORKFLOWS
     for filename in (
         "always_on_accuracy_research.yml",
         "open_ended_evolution.yml",
