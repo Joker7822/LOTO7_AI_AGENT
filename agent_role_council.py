@@ -20,6 +20,7 @@ from joint_set_v2_signal_oos import (
     validate_manifest, validate_registry,
 )
 from joint_set_v2_signal_oos_guard import validate_trusted_source
+from production_publication_status import inspect as inspect_publication
 from loto7_evolving_agent import make_history, read_csv_flexible
 from pair_context_v2 import VERSION as PAIR_CONTEXT_V2_VERSION, checked_cooccurrence
 import loto7_v4_runner as v4
@@ -359,13 +360,23 @@ def release_operations(out: Path, latest: int, now: datetime) -> dict:
                 "watch", "DRAW_SCHEDULE_NOT_VERIFIED", "expected target=" + str(target),
                 "Verify the official next draw date; do not infer publishing deadlines.",
             )])
-        deadline = datetime.fromisoformat(str(schedule["date"]) + "T20:00:00+09:00")
+        deadline = datetime.fromisoformat(str(schedule["date"]) + "T17:00:00+09:00")
         already_published = bool(publisher.get("published")) and round_id(publisher.get("target_round")) == target
         if now >= deadline and not already_published:
             return done([finding(
                 "block", "PRODUCTION_DEADLINE_PASSED", "missing verified pre-draw publication for " + str(target),
                 "Investigate existing publisher; never retroactively publish a lottery ticket.",
             )])
+        # Current 17:00 protocol: a claimed issue is not evidence until the
+        # five canonical ledger rows, policy, source and original time agree.
+        # Legacy historical fixtures retain their original status-only audit.
+        if target >= 708 and already_published:
+            audit = inspect_publication(out.parent, min(now, deadline + timedelta(minutes=1)))
+            if audit["status"] != "VERIFIED_PUBLISHED" or audit["target_round"] != target:
+                return done([finding(
+                    "block", "PRODUCTION_LEDGER_INCONSISTENT", audit["detail"],
+                    "Investigate the canonical ledger; do not create or rewrite an issued prediction.",
+                )])
         return done([finding(
             "ok", "RELEASE_SCHEDULE_GUARD", "next=" + str(target) + " on "
             + str(schedule["date"]) + "; already_published=" + str(already_published),
@@ -420,6 +431,8 @@ def evaluate(root: Path, now: Optional[datetime] = None) -> dict:
             "joint_set_v2_conversion_audit_summary.json", "weekly_production_prediction_state.json",
         )),
     ]
+    if latest + 1 >= 708:
+        tracked.extend((out / "predictions.csv", out / "prediction_corrections.csv"))
     snapshot = [
         [str(path.relative_to(root)), hashlib.sha256(path.read_bytes()).hexdigest() if path.exists() else "missing"]
         for path in sorted(tracked)

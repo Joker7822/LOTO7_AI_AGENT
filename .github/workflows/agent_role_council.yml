@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "agent_role_council.py"
+      - "production_publication_status.py"
       - "advisory_report_dedup.py"
       - "tests/test_advisory_report_dedup.py"
       - "tests/test_agent_role_council.py"
@@ -128,7 +129,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          fetch-depth: 0
+          ref: main
+          fetch-depth: 1
           persist-credentials: true
 
       - name: Python
@@ -140,7 +142,6 @@ jobs:
       - name: Dependencies
         run: |
           python -m pip install -r requirements.txt
-          python -m pip install pytest
 
       - name: Publish advisory report only
         if: github.event_name != 'pull_request'

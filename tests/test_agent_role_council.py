@@ -308,3 +308,44 @@ def test_pair_context_v2_report_must_not_claim_promotability(root):
     (out / "pair_context_v2_validation.json").write_text(json.dumps(report), encoding="utf-8")
     assert not council.pair_context_v2_evidence_current(root, out, csv, report["int8_corrupted_cooccurrence_cells"], report["history_draws"])
     assert council.data_steward(root, out, NOW)["status"] == "watch"
+
+
+def test_current_release_deadline_and_canonical_evidence(tmp_path, monkeypatch):
+    out = tmp_path / "loto7_agent_output"
+    out.mkdir()
+    (out / "source_validation.json").write_text(json.dumps({
+        "sources": {"official_schedule": {"round": 708, "date": "2026-12-18"}}
+    }))
+    state = out / "weekly_production_prediction_state.json"
+    state.write_text(json.dumps({"published": False}))
+    early = datetime(2026, 12, 18, 16, 59, tzinfo=JST)
+    cutoff = datetime(2026, 12, 18, 17, 0, tzinfo=JST)
+    assert council.release_operations(out, 707, early)["status"] == "ok"
+    result = council.release_operations(out, 707, cutoff)
+    assert result["status"] == "block"
+    assert result["findings"][0]["code"] == "PRODUCTION_DEADLINE_PASSED"
+    state.write_text(json.dumps({"published": True, "target_round": "第708回"}))
+    result = council.release_operations(out, 707, cutoff)
+    assert result["status"] == "block"
+    assert result["findings"][0]["code"] == "PRODUCTION_LEDGER_INCONSISTENT"
+    seen = []
+    def verified(repo, now):
+        seen.append((repo, now))
+        return {"status": "VERIFIED_PUBLISHED", "target_round": 708, "detail": "verified"}
+    monkeypatch.setattr(council, "inspect_publication", verified)
+    assert council.release_operations(out, 707, cutoff)["status"] == "ok"
+    assert council.release_operations(out, 707, cutoff + timedelta(days=1))["status"] == "ok"
+    assert seen[-1] == (tmp_path, cutoff + timedelta(minutes=1))
+
+
+def test_council_writer_uses_shallow_checkout_without_removing_read_only_regressions():
+    workflow = Path(".github/workflows/agent_role_council.yml").read_text()
+    reader, writer = workflow.split("  publish-research-only:", 1)
+    assert "fetch-depth: 0" in reader
+    assert "ci_verify_frozen_regressions.sh tests/test_agent_role_council.py" in reader
+    assert "tests/test_live_evidence_boundaries.py" in reader
+    assert "fetch-depth: 1" in writer
+    assert "persist-credentials: true" in writer
+    assert "python -m pip install pytest" not in writer
+    assert "git reset --hard origin/main" in writer
+    assert "git push origin HEAD:main" in writer
