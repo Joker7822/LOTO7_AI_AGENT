@@ -109,6 +109,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          ref: ${{ github.event_name == 'workflow_run' && 'main' || github.sha }}
           fetch-depth: 0
           persist-credentials: false
       - name: Check backup heartbeat freshness
@@ -118,6 +119,7 @@ jobs:
         run: |
           python3 dashboard_snapshot_freshness.py --snapshot docs/data/dashboard_snapshot.json --github-output
       - name: Setup Python
+        if: steps.freshness.outputs.refresh_required != 'false'
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.12"
@@ -128,9 +130,10 @@ jobs:
           node-version: "22"
           # Explicitly disable implicit npm caching in this read-only validation job.
           package-manager-cache: false
-      # This step MUST run for schedule and workflow_run too. Both skip
-      # the PR/push-only validation step, but still build the dashboard.
+      # All actual refreshes install runtime dependencies, including cron
+      # and workflow_run. Only the proven fresh backup heartbeat skips.
       - name: Install dashboard runtime dependencies for all triggers
+        if: steps.freshness.outputs.refresh_required != 'false'
         run: |
           python -m pip install -r requirements.txt
           python -c "import numpy, pandas; print('Dashboard runtime imports OK')"
@@ -203,7 +206,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          fetch-depth: 0
+          ref: main
+          fetch-depth: 1
           persist-credentials: true
       - name: Setup Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
@@ -216,6 +220,7 @@ jobs:
       - name: Update only public snapshot on main
         if: github.event_name != 'pull_request'
         env:
+          EVENT_REFRESH: ${{ github.event_name == 'workflow_run' }}
           BACKUP_HEARTBEAT: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.name == 'Recursive Code and Meta Evolution' }}
         shell: bash
         run: |
@@ -229,14 +234,23 @@ jobs:
               echo "Snapshot refreshed by another job; backup heartbeat is a no-op."
               exit 0
             fi
-            python dashboard_status_snapshot.py --repo-root . --output docs/data/dashboard_snapshot.json --fetch-workflows
+            CANDIDATE="$RUNNER_TEMP/dashboard-candidate.json"
+            python dashboard_status_snapshot.py --repo-root . --output "$CANDIDATE" --fetch-workflows
+            if [ "$EVENT_REFRESH" = true ] && python dashboard_snapshot_freshness.py --snapshot docs/data/dashboard_snapshot.json --equivalent-to "$CANDIDATE"; then
+              echo "UNCHANGED_EVIDENCE_RETAINED: identical public evidence; no timestamp rewrite or Pages commit." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            cp "$CANDIDATE" docs/data/dashboard_snapshot.json
             git add -- docs/data/dashboard_snapshot.json
+            test "$(git diff --cached --name-only)" = "docs/data/dashboard_snapshot.json" || git diff --cached --quiet
             if git diff --cached --quiet; then
               echo "No snapshot change."
               break
             fi
             git commit -m "chore: refresh read-only operations dashboard snapshot"
             if git push origin HEAD:main; then
+              git fetch origin main
+              git merge-base --is-ancestor HEAD origin/main
               echo "Public telemetry snapshot committed."
               break
             fi

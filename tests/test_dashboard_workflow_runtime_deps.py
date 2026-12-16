@@ -12,13 +12,17 @@ def test_dashboard_dependencies_installed_on_every_event_before_execution():
     start = text.index("      - name: Install dashboard runtime dependencies for all triggers")
     stop = text.index("      - name: Validate telemetry builder and UI", start)
     install_step = text[start:stop]
-    # No conditional allowed: cron and upstream workflow completions
-    # must install dependencies even when validation is intentionally skipped.
-    assert not any(line.lstrip().startswith("if:") for line in install_step.splitlines())
+    # Only the proven fresh backup heartbeat may bypass dependency setup.
+    assert [line.strip() for line in install_step.splitlines() if line.lstrip().startswith("if:")] == [
+        "if: steps.freshness.outputs.refresh_required != 'false'"
+    ]
+    gate = text.split("      - name: Check backup heartbeat freshness", 1)[1].split("      - name: Setup Python", 1)[0]
+    assert "github.event_name == 'workflow_run' && github.event.workflow_run.name == 'Recursive Code and Meta Evolution'" in gate
+    assert "id: freshness" in gate
     assert "python -m pip install -r requirements.txt" in install_step
     assert "import numpy, pandas" in install_step
     assert stop < text.index("      - name: Update only public snapshot on main")
-    # Validation remains conditional; runtime installation must not be.
+    # Runtime installation must still execute for all actual refreshes.
     validation = text[stop:text.index("      - name: Dry run (PR only)", stop)]
     assert "if: github.event_name" in validation
     assert "tests/test_dashboard_workflow_runtime_deps.py" in validation
@@ -110,3 +114,14 @@ def test_backup_heartbeat_rechecks_latest_main_without_fresh_snapshot_writes():
     publisher = text.split("      - name: Update only public snapshot on main", 1)[1]
     assert publisher.index("git reset --hard origin/main") < publisher.index("--is-fresh")
     assert publisher.index("--is-fresh") < publisher.index("python dashboard_status_snapshot.py")
+
+
+def test_event_only_snapshot_dedup_preserves_critical_refresh_and_remote_verification():
+    text = WORKFLOW.read_text(encoding="utf-8")
+    writer = text.split("  build-public-status:", 1)[1]
+    assert "EVENT_REFRESH: ${{ github.event_name == 'workflow_run' }}" in writer
+    assert 'if [ "$EVENT_REFRESH" = true ] && python dashboard_snapshot_freshness.py' in writer
+    assert writer.index('python dashboard_status_snapshot.py') < writer.index('--equivalent-to') < writer.index('cp "$CANDIDATE"')
+    assert "git merge-base --is-ancestor HEAD origin/main" in writer
+    assert "fetch-depth: 1" in writer
+    assert "R25 Independent Prospective OOS" in text
