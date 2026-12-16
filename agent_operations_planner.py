@@ -26,6 +26,7 @@ WORKFLOW_PLAYBOOKS = {
     "weekly_production_publisher.yml": ("本番運用エージェント", "公開期限と既存のProduction運用手順を人が確認してください。事後発行は禁止です。"),
     "friday_result_check_watchdog.yml": ("抽せん確認エージェント", "抽せん結果を独立した2ソースで再確認してください。未確認結果で採点しないでください。"),
     "browser_dashboard_ci.yml": ("表示品質エージェント", "表示画面のテストと監視レポートの形式を確認してください。"),
+    "r25_prospective_oos.yml": ("R25独立将来検証エージェント", "事前登録のハッシュ、期限前の凍結、独立照合と採点を確認してください。事後凍結や正式発行の変更は禁止です。"),
 }
 ROLE_MAP = {
     "data_steward": "データ管理エージェント",
@@ -129,11 +130,13 @@ def build_plan(snapshot: Mapping[str, Any], now: datetime | None = None) -> dict
             # The always-on research job may succeed but intentionally skip
             # publishing when its immutable scientific prerequisites are stale.
             stale_ledger = filename == "always_on_accuracy_research.yml"
+            r25_attention = filename == "r25_prospective_oos.yml" and snapshot.get("r25_oos", {}).get("status") in ("attention", "invalid_or_unverified")
             tasks.append(_item(
                 "watch", f"WORKFLOW_WARNING:{filename}", owner,
-                f"{label}：" + ("研究台帳の更新を確認できません" if stale_ledger
+                f"{label}：" + ("研究凍結・採点・整合性を確認してください" if r25_attention else "研究台帳の更新を確認できません" if stale_ledger
                              else "スキップ・キャンセルなどを確認"),
-                ("Actionsの成功は研究台帳の更新を証明しません。"
+                ("Actionsの成功だけではR25研究の証拠完全性を確認できません。"
+                 if r25_attention else "Actionsの成功は研究台帳の更新を証明しません。"
                  if stale_ledger else "最新の実行が正常終了として記録されていません。"),
                 playbook, str(w.get("run_id") or ""), link,
             ))
