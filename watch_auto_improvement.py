@@ -18,7 +18,7 @@ import numpy as np
 import agent_role_council as council
 from joint_set_v2_signal_oos_guard import validate_trusted_source
 from loto7_evolving_agent import (
-    expert_probabilities, make_history, read_csv_flexible, zsoftmax,
+    make_history, read_csv_flexible, zsoftmax,
 )
 
 VERSION = "watch-auto-improvement-research-v1"
@@ -62,6 +62,25 @@ def wide_pair_context(hist: np.ndarray) -> np.ndarray:
     return q
 
 
+def legacy_pair_context_only(hist: np.ndarray) -> np.ndarray:
+    """Exact legacy pair_context expression, including original dtype overflow.
+
+    This is a research replay optimization, NOT a correction of the legacy
+    expert. The production expert remains untouched. Regression tests compare
+    every replay prefix with expert_probabilities(hist)["pair_context"].
+    """
+    if len(hist) < 20:
+        raise ValueError("require >=20 historical draws")
+    last = np.flatnonzero(hist[-1])
+    co = hist.T @ hist
+    denom = hist.sum(axis=0).astype(float)
+    pair = np.zeros(37, dtype=float)
+    for j in range(37):
+        vals = [co[j, k] / max(denom[k], 1.0) for k in last]
+        pair[j] = float(np.mean(vals))
+    return zsoftmax(pair, 1.40)
+
+
 def compare_prefixes(x: np.ndarray, n: int = MAX_BACKTEST_ROUNDS) -> dict:
     """Retrospective diagnostics ONLY: each forecast sees prefix [:t] not x[t].
 
@@ -77,7 +96,7 @@ def compare_prefixes(x: np.ndarray, n: int = MAX_BACKTEST_ROUNDS) -> dict:
     start = max(FIRST_PREDICTION_PREFIX, len(x) - n)
     for t in range(start, len(x)):
         hist = x[:t]
-        old = expert_probabilities(hist)["pair_context"]
+        old = legacy_pair_context_only(hist)
         new = wide_pair_context(hist)
         truth = np.flatnonzero(x[t])
         if truth.size != 7:
