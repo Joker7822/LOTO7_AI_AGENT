@@ -12,6 +12,8 @@ The 2026-12-16 R25 prospective workflow adds one split-job workflow (category A)
 
 The 2026-12-17 four-axis research health monitor adds a read-only workflow. It has no dispatch or repository write permission and stores only diagnostic Actions artifacts.
 
+2026-12-18: the existing quality recovery workflow remains the only dispatcher for the new bounded pair-context diagnostic retry, using its existing `actions: write` permission and main-only guards. The four-axis monitor independently audits the run and protected baseline using `actions: read`. No new workflow, write scope, or model authority is added.
+
 ## Classification
 
 ### A. Split jobs — least privilege already applied (17)
