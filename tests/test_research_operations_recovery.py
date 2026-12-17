@@ -152,7 +152,7 @@ class RecoveryTests(unittest.TestCase):
                     r.subprocess,"run") as invoke:
                 report=dict(plan)
                 r.execute(root,r.REPO,report)
-                invoke.assert_called_once_with(["gh","workflow","run",r.TARGET,"--repo",r.REPO,"--ref","main"],
+                invoke.assert_called_once_with(["gh","workflow","run",r.TARGET,"--repo",r.REPO,"--ref","main","-f","recovery_run_id=2"],
                                                check=True,timeout=45,capture_output=True)
                 self.assertEqual(report["dispatch"],"REQUEST_ACCEPTED_NOT_YET_VERIFIED")
                 invoke.reset_mock()

@@ -661,6 +661,9 @@ def main() -> int:
         ]
     research_runs = fetch_research_runs("Joker7822/LOTO7_AI_AGENT") if args.fetch_workflows else None
     snapshot = create_snapshot(args.repo_root.resolve(), workflows, research_runs=research_runs)
+    if args.fetch_workflows:
+        from dashboard_reliability import collect_history
+        snapshot["research_reliability"] = collect_history(datetime.fromisoformat(snapshot["generated_at_jst"]))
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     print(json.dumps({

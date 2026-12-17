@@ -1,5 +1,7 @@
 name: Pair Context v2 Numeric Diagnostics
 
+run-name: ${{ github.event_name == 'workflow_dispatch' && inputs.recovery_run_id && format('Pair recovery from {0}', inputs.recovery_run_id) || 'Pair Context v2 Numeric Diagnostics' }}
+
 on:
   pull_request:
     paths:
@@ -24,6 +26,11 @@ on:
     types: [completed]
     branches: [main]
   workflow_dispatch:
+    inputs:
+      recovery_run_id:
+        description: "Originating timeout run ID for audit only"
+        required: false
+        type: string
 
 permissions:
   contents: read

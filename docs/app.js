@@ -1,6 +1,6 @@
 import { WORKER_NAMES, AXIS_LABELS } from "./research-health.mjs?v=20261218-four-axis";
 import { predictionTabFromHash, predictionTabView } from "./prediction-tabs.mjs?v=20261126-live-v2-cohort";
-import { loadPublishedSnapshot, SERIES_TABS } from "./telemetry.mjs?v=20261218-four-axis";
+import { loadPublishedSnapshot, SERIES_TABS } from "./telemetry.mjs?v=20261218-history";
 import {
   LEVEL_LABELS, buildView, percent, displayMetric
 } from "./model.mjs?v=20261123-simplified-view";
@@ -736,6 +736,48 @@ export function renderResearchHealth(ops){
   }
 }
 
+function renderHistory(ops) {
+  const area=clear("reliability-grid");
+  if(!area)return;
+  if(!ops?.reliability){
+    area.append(node("p","muted",ops?.outdated?"公開情報が古いため集計を保留しています。":"履歴を取得できません。"));
+    return;
+  }
+  const rate=(a,b)=>b ? (100*a/b).toFixed(1)+"%（"+a+"/"+b+"）":"算出不可";
+  const period=s=>s===null?"算出不可":s<60?s+"秒":s<3600?Math.round(s/60)+"分":(s/3600).toFixed(1)+"時間";
+  const link=(id,label)=>{
+    const a=node("a","research-health-run",label);
+    a.href="https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/"+id;
+    return a;
+  };
+  for(const [key,name] of Object.entries(WORKER_NAMES)){
+    const v=ops.reliability[key], card=node("article","panel research-health-card");
+    card.append(node("h3","",name));
+    area.append(card);
+    if(!v){card.append(node("p","muted","履歴を確認できません。"));continue;}
+    const fact=(label,value)=>{
+      const row=node("div","fact-row");
+      row.append(node("span","",label),node("b","",value));
+      card.append(row);
+    };
+    fact("実行失敗率",rate(v.failed,v.evaluated));
+    fact("障害件数（前週 → 直近7日）",v.previous+" → "+v.recent);
+    fact("平均復旧時間（MTTR）",period(v.mttr));
+    fact("平均稼働時間（MTBF）",period(v.mtbf));
+    if(key==="pair_context")fact("自動再実行の成功率",rate(v.succeeded,v.automatic));
+    const details=node("details","incident-log");
+    details.append(node("summary","", "障害 "+v.incidents+"件 ／ 未復旧 "+Number(v.unresolved)+"件 ／ 集計除外 "+v.excluded+"件"));
+    for(const i of v.history){
+      const line=node("p","muted");
+      const cause={failure:"失敗",startup_failure:"起動失敗",timed_out:"時間超過",action_required:"要対応"}[i.cause];
+      line.append(link(i.run,asJst(i.at)+" "+cause)," → ",i.restored?link(i.restored,period(i.seconds)+"で実行復帰"):"未復旧");
+      details.append(line);
+    }
+    if(v.incidents>5)details.append(node("small","muted","直近5件を表示"));
+    card.append(details);
+  }
+}
+
 async function refresh(){
   if(busy)return;
   busy=true;const button=el("refresh");
@@ -759,7 +801,7 @@ async function refresh(){
     renderQuickPrediction(ops);
     renderPredictionTabs(ops,view);
     renderProgress(view);renderResearch(view);renderOperations(view);renderRoiCashV2(ops);renderIssuedPredictions(ops);renderRecoveredPrediction(ops);
-    renderResearchHealth(ops);renderWorkflowStatus(ops);renderR25Oos(ops);renderPredictionMetrics(ops);renderProspective(ops);renderScientific(ops);renderAlwaysOn(ops);renderResearchApplication(ops);renderResearchPriorities(ops);renderCommandCenter(ops);appendOperationalWarnings(ops);
+    renderHistory(ops);renderResearchHealth(ops);renderWorkflowStatus(ops);renderR25Oos(ops);renderPredictionMetrics(ops);renderProspective(ops);renderScientific(ops);renderAlwaysOn(ops);renderResearchApplication(ops);renderResearchPriorities(ops);renderCommandCenter(ops);appendOperationalWarnings(ops);
     set("alerts-count",view.handoffs.length+view.inconsistencies.length+ops.alerts.length+" 件");
     document.title=(view.state==="ok"?"● ":view.state==="watch"?"◐ ":"！ ")+"LOTO7 AI AGENT | 現在の状態";
   }catch(e){
@@ -772,7 +814,7 @@ async function refresh(){
     renderPredictionTabs(null,null);
     renderIssuedPredictions({issuedPrediction:{status:"not_published"}});
     renderRecoveredPrediction(null);
-    renderResearchHealth(null);
+    renderHistory(null);renderResearchHealth(null);
     set("quick-prediction-state","未取得");
     set("quick-prediction-note","公開予測を検証できません");
     set("issued-status","検証データ未取得");
