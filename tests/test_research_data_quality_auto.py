@@ -281,3 +281,66 @@ def test_untrusted_source_cannot_dispatch_hourly_research_from_stale_queue(proje
     result = quality.audit(project, now=BEFORE)
     assert result["requested_recovery_workflow"] is None
     assert not result["source_two_independently_verified"]
+
+
+def mark_missing_original_freeze(project, monkeypatch):
+    # The shared classifier is already covered by its own tests. Exercise the
+    # genuine missing-file predicate even when the CI history is pinned at #699.
+    out = project / "loto7_agent_output"
+    (out / "accuracy_extension_agent_registration.json").write_text(
+        json.dumps({"start_target_round": 701}), encoding="utf-8")
+    (out / "accuracy_extension_agent_state.json").write_text(
+        json.dumps({"trusted_draws": 0, "current_target_round": None}),
+        encoding="utf-8")
+    classify = quality.missing_original_first_freeze
+    monkeypatch.setattr(quality, "missing_original_first_freeze",
+                        lambda path, latest: classify(path, max(latest, 701)))
+    return out
+
+
+@pytest.mark.parametrize("stale_science", [True, False])
+def test_irrecoverable_original_freeze_suppresses_both_research_retries(
+        project, monkeypatch, stale_science):
+    out = mark_missing_original_freeze(project, monkeypatch)
+    if stale_science:
+        put(out / "advanced_validation_lab_summary.json",
+            lambda s: s.update(historical_data_sha256="0"*64))
+    put(out / "research_autonomy_priority_queue.json",
+        lambda q: q.update(draw_history_sha256="0"*64))
+    before = {p: p.read_bytes() for p in out.iterdir() if p.is_file()}
+    report = quality.audit(project, now=BEFORE)
+    assert report["original_protocol_status"] == "BLOCKED_MISSING_PREFROZEN_701"
+    assert report["original_protocol_retry_suppressed"] is True
+    assert report["registered_science_stale"] is stale_science
+    assert report["candidate_priority_queue_stale"] is True
+    assert report["quality_condition"] == "attention"
+    assert "REGISTERED_SCIENCE_OUTDATED" not in report["quality_issues"]
+    assert "REGENERATE_PRIORITY_QUEUE_AFTER_SOURCE_UPDATE" not in report["quality_issues"]
+    assert "PRIORITY_QUEUE_HELD_BY_ORIGINAL_FREEZE_BLOCK" in report["quality_issues"]
+    assert report["requested_recovery_workflow"] is None
+    assert report["original_protocol_evidence_sha256"]["accuracy_extension_agent_freezes.jsonl"] is None
+    assert {p: p.read_bytes() for p in out.iterdir() if p.is_file()} == before
+    assert "BLOCKED_MISSING_PREFROZEN_701" in quality.markdown(report)
+
+
+def test_original_block_never_suppresses_overdue_official_result_recovery(
+        project, monkeypatch):
+    mark_missing_original_freeze(project, monkeypatch)
+    report = quality.audit(project, now=AFTER)
+    assert report["original_protocol_retry_suppressed"]
+    assert report["requested_recovery_workflow"] == "friday_result_check_watchdog.yml"
+
+
+def test_newly_appearing_original_provenance_fails_closed(project, monkeypatch):
+    out = mark_missing_original_freeze(project, monkeypatch)
+    classify = quality.missing_original_first_freeze
+
+    def changing_evidence(path, latest):
+        result = classify(path, latest)
+        (out / "accuracy_extension_agent_freezes.jsonl").write_text(
+            "concurrent evidence change", encoding="utf-8")
+        return result
+
+    monkeypatch.setattr(quality, "missing_original_first_freeze", changing_evidence)
+    with pytest.raises(ValueError, match="evidence changed"):
+        quality.audit(project, now=BEFORE)
