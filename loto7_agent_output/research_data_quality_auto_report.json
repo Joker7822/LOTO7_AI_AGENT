@@ -1,6 +1,6 @@
 {
   "version": "autonomous-data-quality-recovery-v1",
-  "checked_at_jst": "2026-12-17T15:33:07+09:00",
+  "checked_at_jst": "2026-12-17T21:36:43+09:00",
   "latest_verified_round": 707,
   "latest_history_round": 707,
   "historical_rows_checked": 707,
@@ -13,20 +13,29 @@
   "result_available_after_jst": "2026-12-18T20:30:00+09:00",
   "before_next_draw_result_deadline": true,
   "quality_issues": [
-    "REGISTERED_SCIENCE_OUTDATED",
-    "REGENERATE_PRIORITY_QUEUE_AFTER_SOURCE_UPDATE"
+    "BLOCKED_MISSING_PREFROZEN_701",
+    "PRIORITY_QUEUE_HELD_BY_ORIGINAL_FREEZE_BLOCK"
   ],
   "research_queue_tasks": 13,
   "candidate_priority_queue_stale": true,
-  "requested_recovery_workflow": "advanced_validation_lab.yml",
+  "registered_science_stale": true,
+  "original_protocol_status": "BLOCKED_MISSING_PREFROZEN_701",
+  "original_protocol_retry_suppressed": true,
+  "original_protocol_evidence_sha256": {
+    "accuracy_extension_agent_registration.json": "22a87fe8208c71ba8ca472549abd97ec40d80d7f14f33445752c45af7ae395fb",
+    "accuracy_extension_agent_state.json": "1bc44a1c5f4fd699b36f265582e4ad5c0ad4b746d9c2c2f690a465afb30c1760",
+    "accuracy_extension_agent_freezes.jsonl": null,
+    "accuracy_extension_agent_registry.json": null
+  },
+  "requested_recovery_workflow": null,
   "recovery_request_is_recommendation_until_actions_dispatches": true,
   "source_sha256": {
     "draw": "8c9cbd09b7602d51321b28265addcf082154d7277deeb4e5f80d1df219ec1b81",
-    "source": "6ab30f6e571ed21529e787b415c2621f48f4a429bf5046d3b8067864af2cc796",
+    "source": "757896d46162e0f3449786ad706def94ce2d5edcd0ecb068c035cad906b08476",
     "guard": "b768f76ee92790768909213ff1bf14d8578f25cd75543ffe518df68adc5e8056",
     "science": "adf6b82497a599452e035ccdc8be626f883bb3b677da22e11acb72b28a4707ad",
     "queue": "5b298e1fe24bd36af8923bbd8f353749fe828e0bf950781fb5dea99d620252ad",
-    "bibliography": "1e52fa5b42bc8428f0a6fbfe1af63d7ef018f69780b223f9de10908d3f73aae1"
+    "bibliography": "42f1c1a440a899837aea53cb01e7c74db56ab2d9932222398b880da654e3705a"
   },
   "research_mode": "WAIT_FOR_NEW_DATA",
   "same_data_trials_used": 600,
