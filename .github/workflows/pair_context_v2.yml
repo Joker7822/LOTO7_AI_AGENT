@@ -42,9 +42,12 @@ jobs:
        github.event.workflow_run.event != 'pull_request')
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      write_required: ${{ steps.report_gate.outputs.write_required }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          ref: ${{ github.event_name == 'workflow_run' && 'main' || github.sha }}
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
@@ -56,7 +59,7 @@ jobs:
           python -m pytest -q tests/test_pair_context_v2.py
       - name: Run isolated actual-data diagnostic
         run: |
-          proof="$(mktemp)"
+          proof="$RUNNER_TEMP/pair-context-v2-proof.json"
           python pair_context_v2.py --csv loto7.csv --out "$proof" --last-n 60
           python - "$proof" <<'PY'
           import json, sys
@@ -79,6 +82,43 @@ jobs:
           print("Scientific scope: historical-only", report["history_draws"])
           PY
           git diff --exit-code -- loto7.csv loto7_agent_output/
+      - name: Determine whether verified diagnostic needs publishing
+        id: report_gate
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          from joint_set_v2_signal_oos_guard import validate_trusted_source
+          out=Path("loto7_agent_output")
+          csv=Path("loto7.csv")
+          source_path=out/"source_validation.json"
+          source=json.loads(source_path.read_text(encoding="utf-8"))
+          proof=validate_trusted_source(csv,source_path)
+          if not proof.get("trusted") or not proof.get("secondary"):
+              raise SystemExit("Independent result not verified; no new diagnostic may be published")
+          sha=hashlib.sha256(csv.read_bytes()).hexdigest()
+          if (source.get("verification_provenance",{}).get("draw_csv_sha256") != sha
+                  or source["latest"]["round"] != proof["round"]):
+              raise SystemExit("Verified source identity mismatch")
+          fresh=Path(os.environ["RUNNER_TEMP"])/"pair-context-v2-proof.json"
+          report=json.loads(fresh.read_bytes())
+          if (report["data_sha256"] != sha
+                  or report["history_draws"] != source["latest"]["round"]
+                  or report["latest_draw_date"] != source["latest"]["date"]
+                  or report["implementation_sha256"] != hashlib.sha256(Path("pair_context_v2.py").read_bytes()).hexdigest()):
+              raise SystemExit("Fresh numerical diagnostic identity mismatch")
+          current=out/"pair_context_v2_validation.json"
+          try:
+              identical=current.read_bytes() == fresh.read_bytes()
+          except OSError:
+              identical=False
+          with Path(os.environ["GITHUB_OUTPUT"]).open("a",encoding="utf-8") as handle:
+              handle.write("write_required=" + str(not identical).lower() + "\n")
+          print("UNCHANGED_VERIFIED_DIAGNOSTIC" if identical else "DIAGNOSTIC_REFRESH_REQUIRED")
+          PY
 
   publish-research-only-report:
     needs: test-corrected-math
@@ -86,6 +126,7 @@ jobs:
       github.event_name != 'pull_request' &&
       github.ref == 'refs/heads/main' &&
       needs.test-corrected-math.result == 'success' &&
+      needs.test-corrected-math.outputs.write_required == 'true' &&
       (github.event_name != 'workflow_run' ||
        (github.event.workflow_run.conclusion == 'success' &&
         github.event.workflow_run.head_branch == 'main' &&
@@ -98,7 +139,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          fetch-depth: 0
+          ref: main
+          fetch-depth: 1
           persist-credentials: true
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
@@ -165,6 +207,8 @@ jobs:
             fi
             git commit -m "research: update checked int64 pair-context v2 diagnostic"
             if git push origin HEAD:main; then
+              git fetch origin main
+              git merge-base --is-ancestor HEAD origin/main
               echo "Corrected numerical research evidence persisted; no model replacement."
               exit 0
             fi

@@ -240,3 +240,71 @@ def test_pair_context_refresh_after_verified_results_is_main_only():
     assert 'obj["data_sha256"] == source["verification_provenance"]["draw_csv_sha256"]' in workflow
     assert 'obj["history_draws"] == source["latest"]["round"]' in workflow
     assert 'git add -- loto7_agent_output/pair_context_v2_validation.json' in workflow
+
+
+def test_report_gate_requires_fresh_verified_exact_evidence(tmp_path, monkeypatch):
+    import hashlib
+    import textwrap
+    import joint_set_v2_signal_oos_guard as guard
+
+    workflow = Path(".github/workflows/pair_context_v2.yml").read_text(encoding="utf-8")
+    reader, writer = workflow.split("  publish-research-only-report:", 1)
+    step = reader.split("      - name: Determine whether verified diagnostic needs publishing", 1)[1]
+    code = textwrap.dedent(step.split("python - <<'PY'\n", 1)[1].rsplit("\n          PY", 1)[0])
+    assert reader.index("Run isolated actual-data diagnostic") < reader.index("id: report_gate")
+    assert "steps.report_gate.outputs.write_required" in reader
+    assert "needs.test-corrected-math.outputs.write_required == 'true'" in writer
+    assert "needs.test-corrected-math.result == 'success'" in writer
+    assert "git reset --hard origin/main" in writer
+    assert "git merge-base --is-ancestor HEAD origin/main" in writer
+    assert "fetch-depth: 1" in writer
+
+    monkeypatch.chdir(tmp_path)
+    out = Path("loto7_agent_output")
+    out.mkdir()
+    runner = tmp_path / "runner"
+    runner.mkdir()
+    github_output = tmp_path / "github-output"
+    monkeypatch.setenv("RUNNER_TEMP", str(runner))
+    monkeypatch.setenv("GITHUB_OUTPUT", str(github_output))
+    csv = Path("loto7.csv")
+    csv.write_bytes(b"isolated input")
+    implementation = Path("pair_context_v2.py")
+    implementation.write_bytes(b"isolated implementation")
+    sha = hashlib.sha256(csv.read_bytes()).hexdigest()
+    source = {
+        "latest": {"round": 707, "date": "2026-12-11"},
+        "verification_provenance": {"draw_csv_sha256": sha},
+    }
+    (out / "source_validation.json").write_text(json.dumps(source))
+    verified = {"trusted": True, "secondary": ["independent"], "round": 707}
+    monkeypatch.setattr(guard, "validate_trusted_source", lambda *args: verified)
+    report = {
+        "data_sha256": sha, "history_draws": 707, "latest_draw_date": "2026-12-11",
+        "implementation_sha256": hashlib.sha256(implementation.read_bytes()).hexdigest(),
+        "historical_mean_log_delta_v2_minus_v1": -0.1,
+    }
+    fresh = runner / "pair-context-v2-proof.json"
+    fresh.write_text(json.dumps(report))
+    current = out / "pair_context_v2_validation.json"
+    current.write_bytes(fresh.read_bytes())
+
+    def evaluate():
+        github_output.unlink(missing_ok=True)
+        exec(compile(code, "<report_gate>", "exec"), {})
+        return github_output.read_text()
+
+    assert evaluate() == "write_required=false\n"
+    current.write_text(json.dumps({**report, "historical_mean_log_delta_v2_minus_v1": 0.5}))
+    assert evaluate() == "write_required=true\n"
+    current.unlink()
+    assert evaluate() == "write_required=true\n"
+    verified["trusted"] = False
+    with pytest.raises(SystemExit, match="Independent result not verified"):
+        evaluate()
+    assert not github_output.exists()
+    verified["trusted"] = True
+    fresh.write_text(json.dumps({**report, "history_draws": 706}))
+    with pytest.raises(SystemExit, match="Fresh numerical diagnostic identity mismatch"):
+        evaluate()
+    assert not github_output.exists()
