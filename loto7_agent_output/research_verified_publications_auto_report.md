@@ -1,25 +1,25 @@
 # Online literature automatic verification
 
 - Research source draw (NOT current lottery result): #707
-- DOI candidates: 29
+- DOI candidates: 30
 - Attempted this cycle: 3 / 3 max
 - Next rotation index: 3
-- Source SHA256: `8186f90da2d87f9655e150913afe6bdf0af58c90a6dfcd22a604d23ff6351031`
-- SHA chain tip: `bd30690b9f29df91f23b32dca8737ae682365c7134ea4e1aa241bb6779bd8625`
-- Run (UTC): 2026-12-16T21:42:43+00:00
+- Source SHA256: `78fdb815e410658858643839fb32092e8387b9183160aebed5ba3ecb876d6a6c`
+- SHA chain tip: `117cbaa3035df9b7bec469472bf149044d6495a55aa28f8e1650eb74ceea23c5`
+- Run (UTC): 2026-12-17T07:12:31+00:00
 
 ## Bibliographic status
 - conflict_do_not_use: 0
-- not_yet_checked: 26
+- not_yet_checked: 27
 - previously_verified_not_refreshed: 0
 - single_provider_only: 0
 - two_provider_bibliography_matched: 3
 - unavailable: 0
 
 ## DOI records checked this cycle
+- `10.2139/ssrn.7757119`: **two_provider_bibliography_matched**
 - `10.22541/essoar.15013058/v1`: **two_provider_bibliography_matched**
 - `10.9734/cjast/2026/v45i124824`: **two_provider_bibliography_matched**
-- `10.5220/0013481700003928`: **two_provider_bibliography_matched**
 
 **Independent Crossref/OpenAlex matching checks DOI, title and year,
 not peer-review status, full-text accuracy, reproducibility or real
