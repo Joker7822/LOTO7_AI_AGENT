@@ -10,6 +10,8 @@ therefore **when** the write token is exposed, not whether it exists._
 
 The 2026-12-16 R25 prospective workflow adds one split-job workflow (category A). Its verification job has only `contents: read`, and the append job receives `contents: write` only after verification and only on main outside PRs. It stages only new research freeze/grade records, rejects edits and deletions, checks the pre-draw deadline before pushing a freeze, and verifies remote ancestry. The historical audit counts above are the November snapshot, not a new full inventory measurement.
 
+The 2026-12-17 four-axis research health monitor adds a read-only workflow. It has no dispatch or repository write permission and stores only diagnostic Actions artifacts.
+
 ## Classification
 
 ### A. Split jobs — least privilege already applied (17)
@@ -87,9 +89,9 @@ category B and the guard requirement applies).
 | `weekly_production_fallback.yml` | schedule, manual | - |
 | `weekly_production_publisher.yml` | push(main), schedule, manual, workflow_run (trusted main only) | - |
 
-### Read-only (18)
+### Read-only (19)
 
-`contents: read` only. Two watchdogs additionally hold `actions: write`
+`contents: read`; the four-axis monitor also reads Actions metadata (`actions: read`). Two watchdogs additionally hold `actions: write`
 and no contents write; that is dispatch-only privilege, used to start
 another workflow via `gh workflow run`.
 
@@ -107,6 +109,7 @@ another workflow via `gh workflow run`.
 | `production_geometry35_policy.yml` | PR, manual | - |
 | `production_roi_cash_v2_adoption.yml` | PR, manual | - |
 | `research_evolution_round2_replay.yml` | PR, schedule, manual | - |
+| `research_health_monitor.yml` | PR, push(main), schedule, manual | actions: read |
 | `research_intelligence_core.yml` | PR, schedule, manual | - |
 | `prospective_recovery_v2.yml` | PR, manual | - |
 | `research_roi_cash_v2.yml` | PR, manual | - |

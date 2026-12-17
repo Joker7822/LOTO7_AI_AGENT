@@ -1,0 +1,57 @@
+name: Four-axis Research Health Monitor
+
+on:
+  schedule:
+    - cron: "53 */4 * * *"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "research_health_monitor.py"
+      - "tests/test_research_health_monitor.py"
+      - ".github/workflows/research_health_monitor.yml"
+  push:
+    branches: [main]
+    paths:
+      - "research_health_monitor.py"
+      - "tests/test_research_health_monitor.py"
+      - ".github/workflows/research_health_monitor.yml"
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: four-axis-research-health-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  read-only-health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+      - name: Install audited repository dependencies
+        run: python -m pip install -r requirements.txt pytest
+      - name: Test separate health axes and immutable research evidence
+        run: python -m pytest -q tests/test_research_health_monitor.py
+      - name: Audit own main workflow runs and current evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python research_health_monitor.py --repo-root . --output-dir "$RUNNER_TEMP/research-health"
+          git diff --exit-code
+          test -z "$(git ls-files --others --exclude-standard)"
+          cat "$RUNNER_TEMP/research-health/research_health.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Archive read-only report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: research-health-four-axis
+          path: |
+            ${{ runner.temp }}/research-health/research_health.json
+            ${{ runner.temp }}/research-health/research_health.md
+          retention-days: 30
