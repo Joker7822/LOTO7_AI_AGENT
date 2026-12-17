@@ -60,7 +60,8 @@ def artifact(record, digest, latest, trusted, *, sha_key, round_key=None, held=F
         return {"status": "MISSING_OR_INVALID"}
     seen = record.get(sha_key)
     round_seen = record.get(round_key) if round_key else None
-    matched = seen == digest and (round_key is None or round_seen == latest)
+    matched = seen == digest and (round_key is None or
+                                  (type(round_seen) is int and round_seen == latest))
     if not trusted:
         status = "SOURCE_UNVERIFIED"
     elif matched:
@@ -112,6 +113,8 @@ def collect(root, runs, now):
     except (OSError, ValueError, TypeError, KeyError):
         state = "PROVENANCE_INVALID"
     held = state == "BLOCKED_MISSING_PREFROZEN_701"
+    if state == "READY_FOR_BOUNDED_RESEARCH" and provenance.get("expected_wait") is True:
+        state = "WAIT_FOR_NEW_DATA"
     try:
         recovery, _ = audit(root) if trusted else ({}, None)
         recovery_status = recovery.get("status", "SOURCE_UNVERIFIED")
@@ -140,12 +143,29 @@ def collect(root, runs, now):
             or queue_inputs.get("source") != source_digest
             or queue_inputs.get("bibliography") != bib_sha):
         queue["status"] = "STALE_SAFETY_HELD" if held else "STALE_OR_MISMATCHED"
+    activity = read("always_on_accuracy_research_state.json")
+    heartbeat = {"status": "MISSING_OR_INVALID"}
+    if activity and activity.get("read_only_scientific_activity") is True and activity.get("promotion_authorized") is False:
+        try:
+            age = (now - timestamp(activity["last_activity_jst"])).total_seconds() / 3600
+            heartbeat = {"status": ("SOURCE_UNVERIFIED" if not trusted else
+                         "STALE_OR_MISMATCHED" if activity.get("latest_resolved_round") != latest or age > 4 or age < 0 else
+                         "CURRENT"), "reported_round": activity.get("latest_resolved_round"),
+                         "last_activity_at": activity["last_activity_jst"]}
+        except (KeyError, TypeError, ValueError, AttributeError):
+            pass
     qa = read("research_data_quality_auto_report.json")
     qa_artifact = artifact(
         {"sha": (qa.get("source_sha256") or {}).get("draw"), "round": qa.get("latest_history_round")}
         if qa else None, digest, latest, trusted, sha_key="sha", round_key="round")
-    if qa_artifact["status"] == "CURRENT" and (qa.get("source_sha256") or {}).get("source") != source_digest:
-        qa_artifact["status"] = "STALE_OR_MISMATCHED"
+    if qa_artifact["status"] == "CURRENT":
+        try:
+            age = (now - timestamp(qa["checked_at_jst"])).total_seconds() / 3600
+            qa_artifact["last_activity_at"] = qa["checked_at_jst"]
+            if (qa.get("source_sha256") or {}).get("source") != source_digest or not 0 <= age <= 12:
+                qa_artifact["status"] = "STALE_OR_MISMATCHED"
+        except (KeyError, TypeError, ValueError, AttributeError):
+            qa_artifact["status"] = "MISSING_OR_INVALID"
     pair = read("pair_context_v2_validation.json")
     pair_artifact = artifact(pair, digest, latest, trusted, sha_key="data_sha256",
                              round_key="history_draws")
@@ -156,6 +176,8 @@ def collect(root, runs, now):
         pair_artifact["status"] = "STALE_OR_MISMATCHED"
     pair_status = ("HISTORICAL_ONLY" if pair_artifact["status"] == "CURRENT"
                    and pair.get("historical_selection_only") is True
+                   and (pair.get("numerical_verification") or {}).get("status") == "pass"
+                   and pair.get("int64_corrupted_cooccurrence_cells") == 0
                    and pair.get("prospective_edge_confirmed") is False
                    and pair.get("promotion_authorized") is False else "EVIDENCE_NOT_CURRENT_OR_UNCONFIRMED")
     recovery_artifact = {
@@ -174,7 +196,7 @@ def collect(root, runs, now):
                             lab_fresh, {"status": "ORIGINAL_PROTOCOL_BLOCKED" if held else no_proof["status"],
                                         "promotion_authorized": False}),
         "always_on": row(runs.get("always_on"), now, "always_on", state,
-                         {"readiness": readiness, "priority_queue": queue}, no_proof),
+                         {"heartbeat": heartbeat, "readiness": readiness, "priority_queue": queue}, no_proof),
         "accuracy_extension": row(runs.get("accuracy_extension"), now, "accuracy_extension",
                                   {"legacy": state, "independent": recovery_status},
                                   recovery_artifact, recovery_science),

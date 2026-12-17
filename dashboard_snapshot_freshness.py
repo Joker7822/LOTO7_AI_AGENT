@@ -50,6 +50,11 @@ def equivalent_recent(previous: Path, candidate: Path, now: datetime) -> bool:
             if not all(k in obj for k in ("state_hashes_sha256", "workflows",
                                          "sources", "r25_oos", "latest_prediction")):
                 raise ValueError("missing essential evidence")
+            health = obj.get("research_health")
+            if health is not None:
+                if health["checked_at"] != obj["generated_at_jst"]:
+                    raise ValueError("unbound research health")
+                health.pop("checked_at")
             for key in ("source_commit", "generated_at_jst"):
                 obj.pop(key)
             for key in ("source_commit", "snapshot_generated_at_jst", "computed_at_jst"):

@@ -26,6 +26,8 @@ from public_recovered_prediction import preview as recovered_prediction_preview
 from dashboard_roi_cash_v2 import project_roi_cash_v2
 from dashboard_prize_totals import project as project_prize_totals
 from dashboard_r25_oos import project as project_r25_oos
+from dashboard_research_health import project as project_research_health
+from research_health_monitor import fetch_runs as fetch_research_runs
 from loto7_evolving_agent import fingerprint_file
 
 VERSION = "loto7-ops-snapshot-v1"
@@ -568,7 +570,7 @@ def research_priority_projection(root: Path, out: Path) -> tuple[dict, str | Non
 
 
 def create_snapshot(root: Path, workflows: list[dict], *, now: datetime | None = None,
-                    ref: str | None = None) -> dict:
+                    ref: str | None = None, research_runs: dict | None = None) -> dict:
     out = root / "loto7_agent_output"
     sources, sha = read_sources(out)
     series = read_future_series(out, sources)
@@ -635,6 +637,7 @@ def create_snapshot(root: Path, workflows: list[dict], *, now: datetime | None =
         "research_priorities": priorities,
         "prediction_metrics": metric_scorecard,
         "r25_oos": r25,
+        "research_health": project_research_health(root, research_runs, moment, sources["source"]["latest"]["round"]),
         "prize_totals": project_prize_totals(out, sources["source"], read_object(out / "weekly_production_prediction_state.json"), metric_scorecard),
         "limitations": "Read-only point-in-time repository state; API run statuses sampled separately. Historical charts never constitute prospective proof. No Production promotion.",
     }
@@ -656,7 +659,8 @@ def main() -> int:
              "run_id": None, "url": None, "updated_at": None, "recent_failure_count": None}
             for name, label in WORKFLOWS.items()
         ]
-    snapshot = create_snapshot(args.repo_root.resolve(), workflows)
+    research_runs = fetch_research_runs("Joker7822/LOTO7_AI_AGENT") if args.fetch_workflows else None
+    snapshot = create_snapshot(args.repo_root.resolve(), workflows, research_runs=research_runs)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     print(json.dumps({

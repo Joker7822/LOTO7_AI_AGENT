@@ -4,6 +4,9 @@ on:
   pull_request:
     paths:
       - "dashboard_status_snapshot.py"
+      - "dashboard_research_health.py"
+      - "research_health_monitor.py"
+      - "tests/test_dashboard_research_health.py"
       - "dashboard_r25_oos.py"
       - "tests/test_dashboard_r25_oos.py"
       - "research/r25_oos/**"
@@ -31,6 +34,9 @@ on:
     branches: [main]
     paths:
       - "dashboard_status_snapshot.py"
+      - "dashboard_research_health.py"
+      - "research_health_monitor.py"
+      - "tests/test_dashboard_research_health.py"
       - "dashboard_r25_oos.py"
       - "tests/test_dashboard_r25_oos.py"
       - "research/r25_oos/**"
@@ -50,6 +56,7 @@ on:
       - "docs/index.html"
       - "docs/style.css"
       - "docs/telemetry.mjs"
+      - "docs/research-health.mjs"
       - "docs/tests/**"
       - ".github/workflows/dashboard_ops_snapshot.yml"
       - "loto7.csv"
@@ -141,8 +148,8 @@ jobs:
         if: github.event_name == 'pull_request' || github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         run: |
           python -m pip install pytest
-          python -m compileall -q dashboard_snapshot_freshness.py dashboard_prize_totals.py dashboard_status_snapshot.py dashboard_roi_cash_v2.py evaluation_scorecard.py agent_operations_planner.py public_issued_prediction.py public_recovered_prediction.py
-          python -m pytest -q tests/test_dashboard_snapshot_freshness.py tests/test_dashboard_prize_totals.py tests/test_dashboard_status_snapshot.py tests/test_dashboard_r25_oos.py tests/test_evaluation_scorecard.py tests/test_agent_operations_planner.py tests/test_ephemeral_research_caches.py tests/test_public_issued_prediction.py tests/test_public_recovered_prediction.py tests/test_dashboard_roi_cash_v2.py tests/test_dashboard_workflow_runtime_deps.py
+          python -m compileall -q dashboard_research_health.py research_health_monitor.py dashboard_snapshot_freshness.py dashboard_prize_totals.py dashboard_status_snapshot.py dashboard_roi_cash_v2.py evaluation_scorecard.py agent_operations_planner.py public_issued_prediction.py public_recovered_prediction.py
+          python -m pytest -q tests/test_dashboard_research_health.py tests/test_dashboard_snapshot_freshness.py tests/test_dashboard_prize_totals.py tests/test_dashboard_status_snapshot.py tests/test_dashboard_r25_oos.py tests/test_evaluation_scorecard.py tests/test_agent_operations_planner.py tests/test_ephemeral_research_caches.py tests/test_public_issued_prediction.py tests/test_public_recovered_prediction.py tests/test_dashboard_roi_cash_v2.py tests/test_dashboard_workflow_runtime_deps.py
           node --check docs/app.js
           node --check docs/telemetry.mjs
           node --test docs/tests/*.test.mjs
