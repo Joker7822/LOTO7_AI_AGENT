@@ -251,7 +251,8 @@ def execute(root, repo, report):
         return
     # Exactly one API request, no retry of an ambiguous response.
     try:
-        subprocess.run(["gh", "workflow", "run", TARGET, "--repo", REPO, "--ref", "main"],
+        subprocess.run(["gh", "workflow", "run", TARGET, "--repo", REPO, "--ref", "main",
+                        "-f", f"recovery_run_id={latest['candidate_run_id']}"],
                        check=True, timeout=45, capture_output=True)
         report["dispatch"] = "REQUEST_ACCEPTED_NOT_YET_VERIFIED"
     except (OSError, subprocess.SubprocessError):

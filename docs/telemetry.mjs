@@ -706,6 +706,7 @@ export function normalizeSnapshot(snapshot, now = new Date()) {
     predictionMetrics,
     r25Oos,
     researchHealth,
+    reliability: reliabilityRows(snapshot.research_reliability, outdated),
     prizeTotals: normalizePrizeTotals(snapshot.prize_totals),
     operationsPlan: { overall:plan.overall, counts:plan.counts, tasks:incidentTasks },
     healthyRuns: workflows.filter(x => x.health === "ok").length
@@ -780,3 +781,19 @@ export const SERIES_TABS = Object.freeze([
       { id:"mean_top7_hits", label:"Top7平均", zero:49/37 }
     ] }
 ]);
+export function reliabilityRows(data, outdated) {
+  if (outdated || !data) return null;
+  const count = n => Number.isSafeInteger(n) && n >= 0;
+  return Object.fromEntries(["advanced_lab","always_on","accuracy_extension","pair_context","data_quality"].map(key => {
+    const v = data[key];
+    const ok = v && ["evaluated","failed","excluded","incidents","automatic","succeeded","recent","previous"].every(k=>count(v[k])) &&
+      v.failed <= v.evaluated && v.incidents <= v.failed && v.succeeded <= v.automatic && v.automatic <= v.evaluated &&
+      v.recent + v.previous <= v.incidents && typeof v.unresolved === "boolean" &&
+      [v.mttr,v.mtbf].every(x=>x===null || count(x)) &&
+      Array.isArray(v.history) && v.history.length === Math.min(5,v.incidents) &&
+      v.history.every(i=>i && count(i.run) && i.run>0 && typeof i.at==="string" && Number.isFinite(Date.parse(i.at)) &&
+        ["failure","startup_failure","timed_out","action_required"].includes(i.cause) &&
+        (i.restored===null ? i.seconds===null : count(i.restored) && i.restored>0 && count(i.seconds)));
+    return [key,ok?v:null];
+  }));
+}

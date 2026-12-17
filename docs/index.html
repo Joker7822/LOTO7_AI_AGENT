@@ -8,8 +8,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://raw.githubusercontent.com; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>LOTO7 AI AGENT | LIVE DASHBOARD</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=20261218-four-axis">
-  <script type="module" src="app.js?v=20261218-four-axis"></script>
+  <link rel="stylesheet" href="style.css?v=20261218-history">
+  <script type="module" src="app.js?v=20261218-history"></script>
 </head>
 <body>
   <a class="skip" href="#main">本文に移動</a>
@@ -256,6 +256,12 @@
         <p id="research-health-meta" class="muted" aria-live="polite">公開データ取得待ち</p>
         <div class="research-health-grid" id="research-health-grid"></div>
         <p class="science-note">実行成功は成果物の更新や予測優位性の証明とは別です。安全停止を解除せず、本番昇格・予測変更・新規試行を許可しません。</p>
+      </section>
+      <section class="section" id="reliability" aria-labelledby="reliability-title">
+        <div class="section-heading"><h2 id="reliability-title">障害と復旧の履歴</h2><p>直近30日間・main の実行記録</p></div>
+        <p class="science-note">連続する失敗は1件にまとめ、その後に開始した実行の成功で復帰とします。MTBFは復帰から次の障害までの平均です。取消・スキップは失敗率から除外します。</p>
+        <div class="research-health-grid" id="reliability-grid"></div>
+        <p class="science-note">自動再実行は復旧元のタイムアウトとボット起動を照合できたペア診断のみ。成果物の有効性は4軸監視で別に確認してください。</p>
       </section>
       <details class="research-details" id="research-details">
         <summary class="research-details-summary">
