@@ -1,3 +1,4 @@
+import { normalizeResearchHealth } from "./research-health.mjs?v=20261218-four-axis";
 // A single, committed main-branch snapshot eliminates mixed-time JSON reads.
 // GitHub Actions state itself is sampled, so the UI never claims real-time liveness.
 export const SNAPSHOT_VERSION = "loto7-ops-snapshot-v1";
@@ -664,6 +665,7 @@ export function normalizeSnapshot(snapshot, now = new Date()) {
   const researchPriorities = normalizeResearchPriorities(snapshot.research_priorities);
   const predictionMetrics = normalizePredictionMetrics(snapshot.prediction_metrics);
   const r25Oos = normalizeR25Oos(snapshot.r25_oos);
+  const researchHealth = normalizeResearchHealth(snapshot.research_health, timestamp, outdated, snapshot.sources.source?.latest?.round);
   const alerts = [];
   if(["attention","invalid_or_unverified"].includes(r25Oos.status))alerts.push({severity:"watch",source:"R25独立将来検証",description:"研究事前登録・凍結・採点の状態を確認してください。正式発行とは別の監視です。"});
   if (alwaysOnActivity.stale || alwaysOnActivity.status === "invalid_or_unsafe") alerts.push({
@@ -703,6 +705,7 @@ export function normalizeSnapshot(snapshot, now = new Date()) {
     researchPriorities,
     predictionMetrics,
     r25Oos,
+    researchHealth,
     prizeTotals: normalizePrizeTotals(snapshot.prize_totals),
     operationsPlan: { overall:plan.overall, counts:plan.counts, tasks:incidentTasks },
     healthyRuns: workflows.filter(x => x.health === "ok").length

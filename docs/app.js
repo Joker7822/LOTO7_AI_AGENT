@@ -1,5 +1,6 @@
+import { WORKER_NAMES, AXIS_LABELS } from "./research-health.mjs?v=20261218-four-axis";
 import { predictionTabFromHash, predictionTabView } from "./prediction-tabs.mjs?v=20261126-live-v2-cohort";
-import { loadPublishedSnapshot, SERIES_TABS } from "./telemetry.mjs?v=20261212-recovery-scope";
+import { loadPublishedSnapshot, SERIES_TABS } from "./telemetry.mjs?v=20261218-four-axis";
 import {
   LEVEL_LABELS, buildView, percent, displayMetric
 } from "./model.mjs?v=20261123-simplified-view";
@@ -693,7 +694,49 @@ function appendOperationalWarnings(ops){
     list.append(item);
   }
 }
-export async function refresh(){
+export function renderResearchHealth(ops){
+  const area=clear("research-health-grid");
+  if(!area)return;
+  const h=ops?.researchHealth;
+  if(h?.status!=="available"){
+    set("research-health-meta",h?.status==="stale"?"公開データが古いため現在の判定は確認できません":h?.status==="invalid"?"4軸の整合性を確認できません":"4軸監視データ未取得");
+    return;
+  }
+  set("research-health-meta","第"+h.round+"回 ／ 入力ソース"+(h.trusted?"照合済み":"未確認")+" ／ "+asJst(h.checkedAt));
+  const sub={main:"",legacy:"従来手順：",independent:"独立手順：",heartbeat:"活動証跡：",readiness:"準備状況：",priority_queue:"優先順位："};
+  for(const w of h.workers){
+    const card=node("article","panel research-health-card");
+    card.append(node("h3","",WORKER_NAMES[w.name]));
+    const axis=(label,entries)=>{
+      const group=node("div","research-health-axis");
+      group.append(node("small","",label));
+      for(const [key,status,detail] of entries){
+        const row=node("div","research-health-result");
+        const tone=["SUCCESS","CURRENT","CURRENT_PREFROZEN","checked_healthy","healthy","ok","pass"].includes(status)?"ok":
+          ["FAILED","TIMED_OUT","PROVENANCE_INVALID","RECOVERY_EVIDENCE_INVALID","INVALID_SCIENTIFIC_REVIEW"].includes(status)?"block":"watch";
+        row.append(pill(tone,(sub[key]||"")+(AXIS_LABELS[status]||"確認できません")));
+        if(detail)row.append(node("p","muted",detail));
+        group.append(row);
+      }
+      card.append(group);
+      return group;
+    };
+    const op=axis("稼働", [["main",w.operation.status,
+      (w.operation.created_at?asJst(w.operation.created_at)+" ／ ":"")+"監視許容 "+w.operation.tolerance_hours+"時間"]]);
+    if(w.runUrl){const link=node("a","research-health-run","Actions実行ログ");link.href=w.runUrl;op.append(link);}
+    axis("安全制約",Object.entries(w.safety).map(([k,v])=>[k,v]));
+    axis("成果物",Object.entries(w.artifact).map(([k,v])=>[k,v.status,
+      [v.round!==null?"第"+v.round+"回":"",v.pending_target!==null?"対象 第"+v.pending_target+"回":"",
+       v.last_activity_at?asJst(v.last_activity_at):""].filter(Boolean).join(" ／ ")]));
+    const s=w.science;
+    axis("科学的有効性",[["main",s.status,[s.verified_draws!==null?"検証 "+s.verified_draws+"回":"",
+      s.current_e_value!==null?"e値 "+s.current_e_value.toPrecision(4):"",
+      s.threshold!==null?"閾値 "+s.threshold:""].filter(Boolean).join(" ／ ")]]);
+    area.append(card);
+  }
+}
+
+async function refresh(){
   if(busy)return;
   busy=true;const button=el("refresh");
   if(button)button.disabled=true;set("refresh-label","更新中");
@@ -716,7 +759,7 @@ export async function refresh(){
     renderQuickPrediction(ops);
     renderPredictionTabs(ops,view);
     renderProgress(view);renderResearch(view);renderOperations(view);renderRoiCashV2(ops);renderIssuedPredictions(ops);renderRecoveredPrediction(ops);
-    renderWorkflowStatus(ops);renderR25Oos(ops);renderPredictionMetrics(ops);renderProspective(ops);renderScientific(ops);renderAlwaysOn(ops);renderResearchApplication(ops);renderResearchPriorities(ops);renderCommandCenter(ops);appendOperationalWarnings(ops);
+    renderResearchHealth(ops);renderWorkflowStatus(ops);renderR25Oos(ops);renderPredictionMetrics(ops);renderProspective(ops);renderScientific(ops);renderAlwaysOn(ops);renderResearchApplication(ops);renderResearchPriorities(ops);renderCommandCenter(ops);appendOperationalWarnings(ops);
     set("alerts-count",view.handoffs.length+view.inconsistencies.length+ops.alerts.length+" 件");
     document.title=(view.state==="ok"?"● ":view.state==="watch"?"◐ ":"！ ")+"LOTO7 AI AGENT | 現在の状態";
   }catch(e){
@@ -729,6 +772,7 @@ export async function refresh(){
     renderPredictionTabs(null,null);
     renderIssuedPredictions({issuedPrediction:{status:"not_published"}});
     renderRecoveredPrediction(null);
+    renderResearchHealth(null);
     set("quick-prediction-state","未取得");
     set("quick-prediction-note","公開予測を検証できません");
     set("issued-status","検証データ未取得");
