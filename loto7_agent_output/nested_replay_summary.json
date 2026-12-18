@@ -2,15 +2,15 @@
   "report_version": "nested-replay-v1",
   "evaluation_type": "nested_walk_forward_predeclared_model_family",
   "leakage_control": "All four candidate model configurations were predeclared before v4 research. At target row t, model selection uses only scored predictions from rows < t; the target result is excluded from selection.",
-  "csv_sha256": "8c9cbd09b7602d51321b28265addcf082154d7277deeb4e5f80d1df219ec1b81",
-  "source_rows": 707,
+  "csv_sha256": "32f6e1595f52a5abc316631f82262cb44b9aaf52c022e71bf708de3f78fe6576",
+  "source_rows": 708,
   "min_train": 100,
   "last_n": 120,
   "portfolio_pool_size": 350,
   "random_portfolios_per_round": 32,
   "evaluated_rounds": 120,
-  "first_round": 588,
-  "last_round": 707,
+  "first_round": 589,
+  "last_round": 708,
   "predeclared_models": [
     "baseline-5fdb8dc2ad",
     "stable-9892a39bad",
@@ -18,43 +18,43 @@
     "adaptive-56ece3c481"
   ],
   "selected_model_counts": {
-    "balanced-ac45a2d3fd": 57,
-    "stable-9892a39bad": 58,
+    "balanced-ac45a2d3fd": 56,
+    "stable-9892a39bad": 59,
     "adaptive-56ece3c481": 5
   },
   "champion_reference": {
     "model": "baseline-5fdb8dc2ad",
-    "mean_max_hits": 2.2416666666666667,
-    "mean_ticket_hits": 1.3550000000000002,
+    "mean_max_hits": 2.2333333333333334,
+    "mean_ticket_hits": 1.3533333333333333,
     "ge3_round_rate": 0.3333333333333333,
     "ge4_round_rate": 0.05,
-    "mean_score": 2.5313333333333334
+    "mean_score": 2.5228333333333333
   },
   "nested_research": {
     "mean_max_hits": 2.283333333333333,
-    "mean_ticket_hits": 1.3933333333333333,
+    "mean_ticket_hits": 1.396666666666667,
     "ge3_round_rate": 0.3416666666666667,
     "ge4_round_rate": 0.09166666666666666,
-    "mean_score": 2.611,
+    "mean_score": 2.6113333333333335,
     "score_delta_vs_champion": {
-      "mean": 0.07966666666666668,
-      "low95": -0.09968541666666665,
-      "high95": 0.25608333333333333
+      "mean": 0.0885,
+      "low95": -0.08683541666666665,
+      "high95": 0.2713666666666662
     },
     "score_delta_vs_random": {
-      "mean": -0.1584479166666667,
-      "low95": -0.3787793208333333,
-      "high95": 0.0683504756249998
+      "mean": -0.15860417500000004,
+      "low95": -0.3743580239583334,
+      "high95": 0.07033702416666664
     },
-    "round_win_rate_vs_champion": 0.43333333333333335,
+    "round_win_rate_vs_champion": 0.44166666666666665,
     "round_win_rate_vs_random": 0.3416666666666667
   },
   "random_reference": {
-    "mean_max_hits": 2.429427083333333,
-    "mean_ticket_hits": 1.3220833333333333,
-    "ge3_round_rate": 0.43359375,
+    "mean_max_hits": 2.4296875,
+    "mean_ticket_hits": 1.3225520833333335,
+    "ge3_round_rate": 0.43411458333333336,
     "ge4_round_rate": 0.07473958333333333,
-    "mean_score": 2.7694479666666667
+    "mean_score": 2.7699375583333334
   },
   "interpretation": "This is diagnostic nested backtesting. It is stronger than retrospectively testing the current Research Winner, but it remains historical evidence and never contributes to v4 future-OOS Champion promotion."
 }
