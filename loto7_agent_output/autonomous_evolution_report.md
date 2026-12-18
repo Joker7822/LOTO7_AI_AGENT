@@ -4,12 +4,13 @@
 - Independently verified source: **True**
 - Registered research mode: **SEARCH**
 - Action: **EVALUATE_SANDBOX_MUTATION**
-- Bounded diagnostic mutations this history: **1/4**
+- Bounded diagnostic mutations this history: **2/4**
 - Diagnostic leader (not Production): **678fd4e8e34e0e977c38**
 
 | Trial | Prior window | Smoothing | Uniform blend | Historical log edge |
 |---:|---:|---:|---:|---:|
 | 1 | 30 | 100 | 0.25 | -0.0006341 |
+| 2 | 70 | 180 | 0.35 | -0.0014453 |
 
 Fourth mutation parent: worst 16-draw log edge, then mean edge (research only).
 Smoothing and uniform blending change calibration, not frequency rank for a fixed window.
