@@ -9,17 +9,17 @@
 
 ## Signal + Dynamic Uniform Gate
 - mean Top7 hits: **1.5833**
-- mean actual mass: **0.189574**
-- mean log edge vs uniform: **-0.000925**
+- mean actual mass: **0.189589**
+- mean log edge vs uniform: **-0.000908**
 - mean Brier edge vs uniform: **-0.000045**
-- mean model gate: **0.474**
+- mean model gate: **0.481**
 
 ## Expected-Utility Five-Ticket Portfolio
-- mean max hits: **2.6333** / random **2.4387**
-- >=3 round rate: **56.67%** / random **43.82%**
-- >=4 round rate: **10.00%** / random **7.03%**
-- score: **3.0380** / random **2.7772**
-- score delta: **+0.2608** (bootstrap 95% CI +0.0076〜+0.5311)
+- mean max hits: **2.6000** / random **2.4387**
+- >=3 round rate: **55.00%** / random **43.82%**
+- >=4 round rate: **8.33%** / random **7.03%**
+- score: **2.9857** / random **2.7772**
+- score delta: **+0.2085** (bootstrap 95% CI -0.0404〜+0.4648)
 
 ## External metadata
 - trusted records: **0**
