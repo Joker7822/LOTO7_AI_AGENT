@@ -706,6 +706,7 @@ export function normalizeSnapshot(snapshot, now = new Date()) {
     predictionMetrics,
     r25Oos,
     researchHealth,
+    methodReview: validateReview(snapshot.method_review,series.portfolio,outdated,snapshot.sources.champion?.model_version),
     reliability: reliabilityRows(snapshot.research_reliability, outdated),
     prizeTotals: normalizePrizeTotals(snapshot.prize_totals),
     operationsPlan: { overall:plan.overall, counts:plan.counts, tasks:incidentTasks },
@@ -796,4 +797,26 @@ export function reliabilityRows(data, outdated) {
         (i.restored===null ? i.seconds===null : count(i.restored) && i.restored>0 && count(i.seconds)));
     return [key,ok?v:null];
   }));
+}
+
+export function validateReview(v, points, outdated, champion){
+  const keys=["random","champion","matched_ensemble"];
+  if(outdated || !v || v.automatic_promotion!==false || v.automatic_stop!==false ||
+    typeof v.registered_before_results!=="boolean" || typeof v.candidate!=="string" || !v.candidate ||
+    !champion || v.champion!==champion || v.candidate===champion ||
+    !Number.isSafeInteger(v.excluded) || v.excluded<0 ||
+    !Array.isArray(v.history) || v.history.length!==points.length || !points.length || points.length>26 ||
+    !Array.isArray(v.weakening) || !v.weakening.every(k=>keys.includes(k)) ||
+    !v.history.every((x,i)=>x && x.round===points[i].round && keys.every(k=>Number.isFinite(x[k])&&Math.abs(x[k])<100)))return null;
+  const n=points.length, means=[];
+  for(const key of keys){
+    const data=v.history.map(x=>x[key]), s=v.summary?.[key];
+    if(!s || !Number.isFinite(s.mean) || Math.abs(data.reduce((a,b)=>a+b,0)/n-s.mean)>0.000001 ||
+       data.filter(x=>x>0).length!==s.wins)return null;
+    means.push(s.mean);
+  }
+  if((n<26 && v.status!==(v.registered_before_results?"collecting":"diagnostic_only")) ||
+     (n===26 && v.status!=="stop_review" && !(v.status==="human_review" && v.registered_before_results && Math.min(...means)>0)) ||
+     v.reference_disagreement!==(Math.min(...means)<0 && Math.max(...means)>0))return null;
+  return v;
 }

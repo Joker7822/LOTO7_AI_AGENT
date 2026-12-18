@@ -21,6 +21,7 @@ from typing import Any
 
 from priority_binding import observation_matches
 from agent_operations_planner import build_plan
+from dashboard_method_review import project as project_method_review
 from evaluation_scorecard import build_scorecard
 from public_issued_prediction import preview as issued_production_preview
 from public_recovered_prediction import preview as recovered_prediction_preview
@@ -638,6 +639,7 @@ def create_snapshot(root: Path, workflows: list[dict], *, now: datetime | None =
         "research_application": application,
         "research_priorities": priorities,
         "prediction_metrics": metric_scorecard,
+        "method_review": project_method_review(out, sources["source"]["latest"]["round"]),
         "r25_oos": r25,
         "research_health": project_research_health(root, research_runs, moment, sources["source"]["latest"]["round"]),
         "prize_totals": project_prize_totals(out, sources["source"], read_object(out / "weekly_production_prediction_state.json"), metric_scorecard),
