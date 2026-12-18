@@ -140,7 +140,7 @@ def _priority_indices(out: Path, state_sha: str, chain_tip: str,
 
 
 def build(root: Path, *, fetch: Callable[[str], tuple[dict, int]] | None = None,
-          now: datetime | None = None) -> dict:
+          now: datetime | None = None, scheduled_rotation: bool = False) -> dict:
     root = root.resolve()
     out = root / "loto7_agent_output"
     state_path = out / discovery.STATE
@@ -169,6 +169,11 @@ def build(root: Path, *, fetch: Callable[[str], tuple[dict, int]] | None = None,
     stamp = now.astimezone(timezone.utc).isoformat(timespec="seconds")
     size = len(papers)
     count = min(MAX_PER_RUN, size)
+    # 01/07/13/19 UTC. With an invalidated discovery tip, select the
+    # calendar batch independently of old verification records and cursors.
+    if scheduled_rotation and not known and size:
+        slot = (int(now.timestamp()) - 3600) // 21600
+        start = (slot * MAX_PER_RUN) % size
     priority, queue_sha, priority_cursor = _priority_indices(
         out, state_sha, tip, papers, known, previous
     )
@@ -306,7 +311,7 @@ def main() -> int:
     p.add_argument("--output-dir", type=Path,
                    default=Path("loto7_agent_output"))
     args = p.parse_args()
-    report = build(args.repo_root)
+    report = build(args.repo_root, scheduled_rotation=True)
     target = args.output_dir
     target.mkdir(parents=True, exist_ok=True)
     (target / verify.EVIDENCE).write_text(

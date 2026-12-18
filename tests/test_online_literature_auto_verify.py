@@ -372,3 +372,21 @@ def test_bound_cursor_rejects_invalid_value_even_without_priority_queue(repo):
     persist(repo, old)
     with pytest.raises(ValueError, match="priority rotation cursor"):
         agent.build(repo, fetch=provider_fetch(repo), now=NOW)
+
+
+def test_calendar_batches_cover_all_dois_after_discovery_tip_changes(repo):
+    from datetime import timedelta
+    prior = current_sha_anchored_evidence(repo)
+    prior["discovery_tip_sha256"] = "0"*64
+    prior["priority_rotation_cursor"] = 999
+    persist(repo, prior)
+    expected = {p["doi"] for p in papers_at(repo)}
+    visited = set()
+    for i in range((len(expected)+2)//3):
+        result = agent.build(repo, fetch=provider_fetch(repo), now=NOW+timedelta(hours=6*i),
+                             scheduled_rotation=True)
+        assert result["priority_rotation_cursor"] == 0
+        assert result["verification_status_counts"]["not_yet_checked"] == len(expected)-3
+        assert result["automatic_adoption"] is False
+        visited.update(result["rotation_attempted_dois"])
+    assert visited == expected
