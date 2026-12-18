@@ -3,25 +3,25 @@
 - status: **active_target_prefrozen_waiting_result**
 - protocol start target: **701**
 - deliberately excluded target: **700**
-- trusted progress: **7 / 26**
-- current prefrozen target: **708**
+- trusted progress: **8 / 26**
+- current prefrozen target: **709**
 - primary endpoint: **fixed_horizon_mean_bernoulli_log_edge_vs_uniform**
 - Production promotion eligible: **NO**
 - interim tuning allowed: **NO**
 
 ## Interim descriptive signal metrics
-- mean Top7 hits: **1.2857142857142858**
-- mean actual inclusion probability: **0.1887437034302891**
-- mean Bernoulli log edge vs uniform: **-0.000571248919319827**
-- mean Bernoulli Brier edge vs uniform: **-0.00017533658569002637**
+- mean Top7 hits: **1.25**
+- mean actual inclusion probability: **0.1887389122128898**
+- mean Bernoulli log edge vs uniform: **-0.000577558614584299**
+- mean Bernoulli Brier edge vs uniform: **-0.0001771077652303575**
 
 ## Current freeze
-- target: **708**
+- target: **709**
 - selected config: **joint-v2-slow-regime-27463bd0dd**
-- Top7: **[24, 23, 3, 11, 21, 31, 16]**
+- Top7: **[23, 24, 21, 11, 31, 3, 36]**
 - gate: **0.05**
-- inclusion vector SHA256: `7266e70589efce1365d6c6f73fd0ea13010b9aaa111fe447d60f95da4a246092`
-- frozen at JST: **2026-12-12T01:22:13+09:00**
+- inclusion vector SHA256: `0a07e5495f838bf353414fed5f2d72c0e6a6713c48ccdf6de71ce6a488e5509c`
+- frozen at JST: **2026-12-18T21:41:38+09:00**
 
 ## Fixed-horizon inference
 - unavailable until **26/26 trusted future draws** are complete
