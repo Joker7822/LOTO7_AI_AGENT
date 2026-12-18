@@ -1,19 +1,19 @@
 # Always-on Accuracy Research — bounded hourly activities
 
-- Last executed: **2026-12-18T21:57:18+09:00**
-- Completed audit cycles: **177**
-- This cycle: **future_protocol** / 科学的事前凍結欠損のため監査のみ：事前凍結と真正将来採点の連続性を監査
+- Last executed: **2026-12-18T22:22:31+09:00**
+- Completed audit cycles: **178**
+- This cycle: **generalization** / 科学的事前凍結欠損のため監査のみ：過去モデル比較・多重比較を点検
 - Network discovery: **not_scheduled**
 - Trusted draw latest: **708**, two-source: **True**
 - Registered science: **BLOCKED_MISSING_PREFROZEN_701**
 - Observation only: **True**; no future e-value calculation or model selection
-- Research guard: **SEARCH**, same-data trials: **78/800**
+- Research guard: **SEARCH**, same-data trials: **98/800**
 - Future actuals: portfolio 15/26, v2 8, fifth-expert 0
 
 ## Completed evidence review
 - 第701回の初回事前凍結欠損。登録済み将来検証・e値・モデル選定は停止。文献と入力資料の監査のみ。
 - 真正Future-OOSの実測がまだ不足。改善を断定しない。
-- 26回固定holdout 15/26、新規v2 8回
+- 過去の4/5モデル比較は探索済み。独立した未来結果なしに選別・昇格しない。
 
 ## Online research leads (unreviewed; do NOT deploy as algorithms)
 - [pyconformal: Exact and Fast Conformal Prediction for Tabular Data and Time Series](https://doi.org/10.2139/ssrn.7757119) (2026) — UNREVIEWED
