@@ -439,6 +439,29 @@ def compare_sources(primary: Dict[str, object], sources: Dict[str, object]) -> T
     return "degraded_single_result_source", notes
 
 
+def result_provenance(csv_path, primary, sources, *, retained):
+    """Bind independent status to the actual matching receipt, never note text."""
+    receipt = sources.get("loto7_tsushin")
+    status, _ = compare_sources(primary, sources)
+    independent = (
+        status == "verified_two_result_sources"
+        and isinstance(receipt, dict)
+        and compare_sources(primary, {"loto7_tsushin": receipt})[0] == status
+        and bool(re.fullmatch(r"[a-fA-F0-9]{64}", receipt["response_sha256"]))
+    )
+    return {
+        "primary_domain": "takarakuji.rakuten.co.jp",
+        "primary_method": "recorded_published_csv_result",
+        "secondary_domain": "loto7.money-plan.net" if independent else None,
+        "secondary_official": False if independent else None,
+        "source_tier": "independent_non_official" if independent else None,
+        "independent_domains": independent,
+        "secondary_fetch": ("retained_receipt" if retained else "live_https_response")
+                           if independent else None,
+        "draw_csv_sha256": hashlib.sha256(csv_path.read_bytes()).hexdigest(),
+    }
+
+
 def previously_verified_secondary(
     report_path: Path, csv_path: Path, primary: Dict[str, object]
 ) -> Optional[Dict[str, object]]:
@@ -590,10 +613,12 @@ def main() -> int:
                 # After 20:00, a schedule jump cannot be accepted as a fresh result.
                 if expected is not None or expected_new_round(latest) is not None:
                     raise RuntimeError("official next schedule advances past missing result round(s)")
+            retained = False
             verification, notes = compare_sources(primary, sources)
             if verification == "degraded_single_result_source":
                 prior_secondary = previously_verified_secondary(args.report, args.csv, primary)
                 if prior_secondary is not None:
+                    retained = True
                     sources["loto7_tsushin"] = prior_secondary
                     verification, notes = compare_sources(primary, sources)
                     if verification == "verified_two_result_sources":
@@ -628,19 +653,8 @@ def main() -> int:
                 "sources": sources,
                 "schedule_continuity": continuity,
                 "result_freshness": "pending_missing_round" if continuity["status"] == "missing_result_gap" else "verified_latest_result" if verification == "verified_two_result_sources" else "unverified_latest_result",
-                "verification_provenance": {
-                    "primary_domain": "takarakuji.rakuten.co.jp",
-                    "primary_method": "recorded_published_csv_result",
-                    "secondary_domain": (
-                        "loto7.money-plan.net"
-                        if verification == "verified_two_result_sources"
-                        and any("LOTO7通信" in n for n in notes)
-                        else None
-                    ),
-                    "secondary_official": False if any("LOTO7通信" in n for n in notes) else None,
-                    "source_tier": "independent_non_official" if any("LOTO7通信" in n for n in notes) else None,
-                    "draw_csv_sha256": hashlib.sha256(args.csv.read_bytes()).hexdigest(),
-                },
+                "verification_provenance": result_provenance(
+                    args.csv, primary, sources, retained=retained),
                 "notes": notes,
             }
             write_report(args.report, report)

@@ -71,3 +71,23 @@ def test_no_reverse_trigger():
     assert "workflow_run:" not in triggers
     assert "gh workflow run" not in w
     assert w.index("after_bibliography=True") < w.index("git push origin HEAD:main")
+
+
+def test_grade_invalidates_same_draw_queue(root, monkeypatch):
+    out = root / "loto7_agent_output"
+    forward = dict(legacy_status=obs.BLOCK, latest=707, status="READY_TO_GRADE", pending_target=707)
+    monkeypatch.setattr(obs, "audit", lambda root: (forward, None))
+    obs.run(root)
+    old = json.loads((out / obs.QUEUE).read_bytes())
+    path = out / "science_recovery_v2_708.json"
+    path.write_text("{}")
+    assert not observation_matches(root, old)
+    forward.update(status="WAITING_FOR_RESULT", pending_target=708)
+    assert obs.run(root) == "UPDATED"
+    fresh = json.loads((out / obs.QUEUE).read_bytes())
+    assert observation_matches(root, fresh)
+    assert "第708回" in fresh["tasks"][1]["title"]
+    path.write_text("{ }")
+    assert not observation_matches(root, fresh)
+    path.unlink()
+    assert not observation_matches(root, fresh)
