@@ -351,3 +351,24 @@ def test_priority_queue_rejects_elevated_external_actions(repo):
         json.dumps(plan), encoding="utf-8")
     with pytest.raises(ValueError, match="elevate"):
         agent.build(repo, fetch=provider_fetch(repo), now=NOW)
+
+
+@pytest.mark.parametrize("field", ["discovery_state_sha256", "discovery_tip_sha256"])
+def test_unbound_bibliography_cannot_steer_next_priority_cycle(repo, field):
+    old = current_sha_anchored_evidence(repo)
+    old[field] = "0" * 64
+    old["priority_rotation_cursor"] = 1
+    persist(repo, old)
+    report = agent.build(repo, fetch=provider_fetch(repo), now=NOW)
+    assert report["priority_rotation_cursor"] == 0
+    assert report["rotation_start_index"] == 0
+    assert report["priority_dois_checked"] == []
+    assert report["automatic_adoption"] is False
+
+
+def test_bound_cursor_rejects_invalid_value_even_without_priority_queue(repo):
+    old = current_sha_anchored_evidence(repo)
+    old["priority_rotation_cursor"] = True
+    persist(repo, old)
+    with pytest.raises(ValueError, match="priority rotation cursor"):
+        agent.build(repo, fetch=provider_fetch(repo), now=NOW)

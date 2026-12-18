@@ -173,7 +173,10 @@ def build(root: Path, *, fetch: Callable[[str], tuple[dict, int]] | None = None,
         out, state_sha, tip, papers, known, previous
     )
     selected = []
-    next_cursor = previous.get("priority_rotation_cursor", 0)
+    # An invalidated bibliography cannot steer a later priority cycle.
+    next_cursor = previous.get("priority_rotation_cursor", 0) if known else 0
+    if type(next_cursor) is not int or next_cursor < 0:
+        raise ValueError("invalid priority rotation cursor")
     if priority and count:
         selected.append(priority[priority_cursor])
         next_cursor = (priority_cursor + 1) % len(priority)

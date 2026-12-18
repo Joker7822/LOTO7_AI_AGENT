@@ -8,12 +8,14 @@ on:
   push:
     branches: [main]
     paths:
+      - "online_literature_auto_verify.py"
       - "research_data_quality_auto.py"
       - "research_operations_recovery.py"
       - "tests/test_research_operations_recovery.py"
       - "research_autonomy_orchestrator.py"
       - "tests/test_research_data_quality_auto.py"
       - "tests/test_online_literature_auto_verify.py"
+      - "tests/replay_quality_incidents.py"
       - ".github/workflows/research_data_quality_auto.yml"
   pull_request:
     paths:
@@ -24,6 +26,7 @@ on:
       - "online_literature_auto_verify.py"
       - "tests/test_research_data_quality_auto.py"
       - "tests/test_online_literature_auto_verify.py"
+      - "tests/replay_quality_incidents.py"
       - ".github/workflows/research_data_quality_auto.yml"
       - "AUTONOMOUS_RESEARCH_PRIORITY_QUALITY.md"
 
@@ -57,6 +60,9 @@ jobs:
         run: |
           python -m compileall -q research_data_quality_auto.py online_literature_auto_verify.py research_operations_recovery.py
           python -m pytest -q tests/test_research_data_quality_auto.py tests/test_online_literature_auto_verify.py tests/test_research_operations_recovery.py
+      - name: Replay 14 historical quality incidents with current code and isolated data
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
+        run: python -m pytest -v tests/replay_quality_incidents.py
       - name: PR - audit without changing protected repository data
         if: github.event_name == 'pull_request'
         shell: bash
