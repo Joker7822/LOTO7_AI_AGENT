@@ -9,6 +9,9 @@ on:
     branches: [main]
     paths:
       - "online_literature_auto_verify.py"
+      - "priority_binding.py"
+      - "observation_priorities.py"
+      - "tests/test_priority_binding.py"
       - "tests/test_online_literature_auto_verify.py"
       - ".github/workflows/online_literature_auto_verify.yml"
       - "loto7_agent_output/always_on_accuracy_research_state.json"
@@ -16,6 +19,9 @@ on:
   pull_request:
     paths:
       - "online_literature_auto_verify.py"
+      - "priority_binding.py"
+      - "observation_priorities.py"
+      - "tests/test_priority_binding.py"
       - "tests/test_online_literature_auto_verify.py"
       - ".github/workflows/online_literature_auto_verify.yml"
       - "ONLINE_LITERATURE_AUTO_VERIFICATION.md"
@@ -44,7 +50,7 @@ jobs:
       - name: Test complete literature rotation and trust isolation
         run: |
           python -m compileall -q online_literature_auto_verify.py
-          python -m pytest -q tests/test_online_literature_auto_verify.py
+          python -m pytest -q tests/test_online_literature_auto_verify.py tests/test_priority_binding.py tests/test_observation_priorities.py
           # The legacy verifier's regression fixtures are pinned to #699.
           # Do not relax its scientific SHA gate against current #700 data.
           bash scripts/ci_verify_frozen_regressions.sh tests/test_research_evidence_resilience.py
@@ -69,7 +75,7 @@ jobs:
           python-version: "3.12"
       - name: Install existing research and testing libraries
         run: python -m pip install -r requirements.txt pytest
-      - name: Independently verify next three DOIs and commit only bibliography
+      - name: Verify bibliography and synchronize eligible observation priorities
         if: github.event_name != 'pull_request'
         shell: bash
         run: |
@@ -79,7 +85,13 @@ jobs:
           for attempt in 1 2 3; do
             git fetch origin main
             git reset --hard origin/main
-            python online_literature_auto_verify.py --repo-root . --output-dir loto7_agent_output
+            # Reuse a completed network check after unrelated push conflicts.
+            key="$(git rev-parse HEAD:loto7_agent_output/always_on_accuracy_research_state.json HEAD:loto7_agent_output/always_on_accuracy_research_journal.jsonl HEAD:loto7_agent_output/research_verified_publications.json HEAD:loto7_agent_output/research_autonomy_priority_queue.json HEAD:online_literature_auto_verify.py HEAD:always_on_accuracy_agent.py HEAD:research_literature_pipeline.py HEAD:research_evidence_resilience.py | sha256sum | cut -d' ' -f1)"
+            cache="$RUNNER_TEMP/doi-$key"
+            if [ ! -d "$cache" ]; then
+              python online_literature_auto_verify.py --repo-root . --output-dir "$cache"
+            fi
+            cp "$cache"/research_verified_publications{.json,_auto_report.md} loto7_agent_output/
             python - <<'PY'
           import hashlib, json
           from pathlib import Path
@@ -107,7 +119,16 @@ jobs:
             git add -- \
               loto7_agent_output/research_verified_publications.json \
               loto7_agent_output/research_verified_publications_auto_report.md
-            unexpected="$(git diff --cached --name-only | grep -Ev '^loto7_agent_output/research_verified_publications(_auto_report.md|.json)$' || true)"
+            sync="$(python -c 'from pathlib import Path; from observation_priorities import run; print(run(Path.cwd(), after_bibliography=True))')"
+            echo "Observation priorities: $sync"
+            case "$sync" in
+              UPDATED|UNCHANGED)
+                git add -- loto7_agent_output/research_autonomy_priority_queue.json loto7_agent_output/research_autonomy_priority_report.md ;;
+              DEFERRED) echo "Observation lane not eligible; preserve existing priorities" ;;
+              *) exit 1 ;;
+            esac
+            git diff --exit-code
+            unexpected="$(git diff --cached --name-only | grep -Ev '^loto7_agent_output/(research_verified_publications(_auto_report\.md|\.json)|research_autonomy_priority_(queue\.json|report\.md))$' || true)"
             if [ -n "$unexpected" ]; then
               echo "::error::Attempted to stage protected paths: $unexpected"
               exit 1

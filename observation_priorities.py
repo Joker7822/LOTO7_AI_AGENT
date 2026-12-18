@@ -1,5 +1,6 @@
 """Observation-only priorities during the original #701 safety hold."""
 import json
+from priority_binding import observation_matches
 from datetime import datetime
 from pathlib import Path
 
@@ -49,7 +50,7 @@ def build(proof, forward, publication, hashes, now):
                 authority={"scope":"observation_only", **dict.fromkeys(DENIED, False)})
 
 
-def run(root):
+def run(root, *, after_bibliography=False):
     out = root / "loto7_agent_output"
     files = {"source":out/"source_validation.json", "bibliography":out/"research_verified_publications.json",
              "guard":out/"research_cycle_guard.json", "draw":root/"loto7.csv"}
@@ -58,15 +59,32 @@ def run(root):
     hashes = fingerprints()
     proof = check(root)
     if proof["status"] != BLOCK:
+        if after_bibliography:
+            return "DEFERRED"
         raise ValueError("legacy boundary changed")
     forward, _ = audit(root)
     q = build(proof, forward, json.loads(files["bibliography"].read_bytes()), hashes, datetime.now(JST))
     if hashes != fingerprints() or hashes["draw"] != q["draw_history_sha256"]:
         raise ValueError("observation evidence changed")
-    (out / QUEUE).write_text(json.dumps(q, indent=2, ensure_ascii=False)+"\n", encoding="utf-8")
-    (out / REPORT).write_text("# 観察専用の研究優先順位\n\n" + "".join(
-        f"- {t['title']} — {t['reason']} {t['next_step']}\n" for t in q["tasks"]), encoding="utf-8")
+    report = "# 観察専用の研究優先順位\n\n" + "".join(
+        f"- {t['title']} — {t['reason']} {t['next_step']}\n" for t in q["tasks"])
+    queue_path, report_path = out / QUEUE, out / REPORT
+    if queue_path.is_file() and report_path.is_file():
+        try:
+            old = json.loads(queue_path.read_bytes())
+            stamp = datetime.fromisoformat(old["latest_audit_at_jst"])
+            if (stamp.tzinfo is not None and stamp <= datetime.now(JST)
+                    and report_path.read_text(encoding="utf-8") == report
+                    and {**old, "latest_audit_at_jst": q["latest_audit_at_jst"]} == q):
+                return "UNCHANGED"
+        except (ValueError, KeyError, TypeError):
+            pass
+    queue_path.write_text(json.dumps(q, indent=2, ensure_ascii=False)+"\n", encoding="utf-8")
+    report_path.write_text(report, encoding="utf-8")
+    if not observation_matches(root, json.loads(queue_path.read_bytes())):
+        raise ValueError("queue inputs changed during publication")
+    return "UPDATED"
 
 
 if __name__ == "__main__":
-    run(Path.cwd())
+    print(run(Path.cwd()))
