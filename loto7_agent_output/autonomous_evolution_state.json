@@ -1,18 +1,18 @@
 {
   "version": "autonomous-evolution-lab-v1",
-  "sequence": 29,
-  "last_record_sha256": "678dc50427d684601ec89157f5523c834f80270c0056e2cc7047a9292d4e8ceb",
-  "data_sha256": "8c9cbd09b7602d51321b28265addcf082154d7277deeb4e5f80d1df219ec1b81",
-  "latest_round": 707,
+  "sequence": 30,
+  "last_record_sha256": "e49e57c2bda3b5d870d861d076fa430bff985850e6ef274473ce451234b33875",
+  "data_sha256": "32f6e1595f52a5abc316631f82262cb44b9aaf52c022e71bf708de3f78fe6576",
+  "latest_round": 708,
   "trusted_source": true,
-  "research_mode": "WAIT_FOR_NEW_DATA",
-  "last_action": "WAIT_FOR_NEW_DATA_OR_VALIDATION",
-  "next_action": "WAIT_FOR_NEW_DATA_OR_VALIDATION",
-  "diagnostic_leader": "40ba57d79c21a7e040c3",
+  "research_mode": "SEARCH",
+  "last_action": "EVALUATE_SANDBOX_MUTATION",
+  "next_action": "EVALUATE_SANDBOX_MUTATION",
+  "diagnostic_leader": "678fd4e8e34e0e977c38",
   "trials": [
     {
       "trial": 1,
-      "candidate_id": "40ba57d79c21a7e040c3",
+      "candidate_id": "678fd4e8e34e0e977c38",
       "config": {
         "window": 30,
         "prior": 100,
@@ -20,18 +20,25 @@
       },
       "diagnostic": {
         "evaluated_historical_draws": 48,
-        "mean_log_edge": -0.000635300156305878,
-        "mean_top7_hits": 1.2291666666666667,
+        "mean_log_edge": -0.0006340660940766422,
+        "mean_top7_hits": 1.25,
+        "mean_top35_hits": 6.583333333333333,
+        "top35_all_main_rate": 0.625,
+        "mean_brier_edge_vs_uniform": -0.0001847967705231586,
+        "worst_block_log_edge": -0.0009157689680732284,
+        "positive_log_edge_blocks": 0,
+        "smoothing_changes_calibration_not_frequency_order": true,
         "uniform_expected_top7_hits": 1.3243243243243243,
         "chronological_block_log_edges": [
-          3.9216188650103363e-05,
-          -0.0012838501862950705,
-          -0.0006612664712726668
+          -0.00018877915962633583,
+          -0.0009157689680732284,
+          -0.0007976501545303614
         ],
         "historical_only": true,
         "independent_future_evidence": false,
         "production_eligible": false
-      }
+      },
+      "proposal_policy": "fixed_predeclared_plan"
     }
   ],
   "authority": {
