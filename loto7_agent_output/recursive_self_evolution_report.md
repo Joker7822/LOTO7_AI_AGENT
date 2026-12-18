@@ -1,10 +1,10 @@
 # Recursive self-evolution (research-only)
 
-- Total evolving program generations: **603474** (no global cap)
-- Last-run mutation attempts: **2269**
-- Historical assessment attempts: **1576**
-- Exact duplicate skips: **693** (known invalid: 0)
-- Newly invalid assessments: **2**
+- Total evolving program generations: **608532** (no global cap)
+- Last-run mutation attempts: **5058**
+- Historical assessment attempts: **3480**
+- Exact duplicate skips: **1578** (known invalid: 0)
+- Newly invalid assessments: **12**
 - Mutation policy learned: **{'restart': 0.199, 'splice': 0.199, 'tune': 0.204, 'wrap': 0.199, 'crossover': 0.199}**
 - Historical selection fitness: **+0.00655468**
 - Independent draw-source verified: **True**
