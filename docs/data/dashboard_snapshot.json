@@ -1,40 +1,40 @@
 {
   "version": "loto7-ops-snapshot-v1",
-  "generated_at_jst": "2026-12-18T20:26:39+09:00",
-  "source_commit": "d18aadf0e56c795c06d18497ffe04204750c4b4c",
-  "state_hashes_sha256": "48e82bbf8ce3d205746c098dfdfbdc4ec99f3cac3373d2da7cf93ea2173934f2",
+  "generated_at_jst": "2026-12-18T21:04:37+09:00",
+  "source_commit": "eaa7498108bf024d01589070ed3a697a0d2cb79e",
+  "state_hashes_sha256": "2af80ee3d30e698357da07d47141231e28de9d18f32e4399f87bfaf9d9bf9df6",
   "sources": {
     "source": {
       "status": "ok",
       "verification": "verified_two_result_sources",
-      "checked_at_jst": "2026-12-18T14:06:02+09:00",
+      "checked_at_jst": "2026-12-18T20:35:28+09:00",
       "latest": {
-        "round": 707,
-        "date": "2026-12-11",
+        "round": 708,
+        "date": "2026-12-18",
         "main": [
-          8,
+          2,
+          9,
           12,
-          15,
-          17,
-          21,
-          31,
-          37
+          23,
+          26,
+          29,
+          36
         ],
         "bonus": [
-          5,
-          16
+          1,
+          10
         ]
       },
       "sources": {
         "official_schedule": {
-          "round": 708,
-          "date": "2026-12-18"
+          "round": 709,
+          "date": "2026-12-25"
         }
       }
     },
     "council": {
       "overall": "watch",
-      "checked_at_jst": "2026-12-18T15:34:51+09:00",
+      "checked_at_jst": "2026-12-18T20:36:38+09:00",
       "roles": {
         "data_steward": {
           "status": "watch",
@@ -42,12 +42,12 @@
             {
               "code": "TRUSTED_RESULT_EXACT_MATCH",
               "level": "ok",
-              "evidence": "round=707; secondary=loto7_tsushin"
+              "evidence": "round=708; secondary=loto7_tsushin"
             },
             {
               "code": "PAIR_CONTEXT_INT8_OVERFLOW",
               "level": "watch",
-              "evidence": "legacy_int8_corrupted_cooccurrence_cells=27; corrected_int64_corrupted_cooccurrence_cells=0; history_draws=707; corrected_candidate_version=pair-context-v2-int64-prospective-candidate; candidate_report=current_independently_verified"
+              "evidence": "legacy_int8_corrupted_cooccurrence_cells=27; corrected_int64_corrupted_cooccurrence_cells=0; history_draws=708; corrected_candidate_version=pair-context-v2-int64-prospective-candidate; candidate_report=current_independently_verified"
             }
           ]
         },
@@ -67,12 +67,12 @@
             {
               "code": "OOS_REFERENCE_CONSISTENCY",
               "level": "ok",
-              "evidence": "champion=baseline-5fdb8dc2ad; frozen=708; trusted=14/26"
+              "evidence": "champion=baseline-5fdb8dc2ad; frozen=709; trusted=15/26"
             },
             {
               "code": "NO_EARLY_PORTFOLIO_CLAIM",
               "level": "watch",
-              "evidence": "holdout=14/26"
+              "evidence": "holdout=15/26"
             }
           ]
         },
@@ -82,7 +82,7 @@
             {
               "code": "DIAGNOSTIC_RESEARCH_ISOLATION",
               "level": "ok",
-              "evidence": "history reused; mode=WAIT_FOR_NEW_DATA; trials=600/800"
+              "evidence": "history reused; mode=SEARCH; trials=0/800"
             }
           ]
         },
@@ -92,7 +92,7 @@
             {
               "code": "RELEASE_SCHEDULE_GUARD",
               "level": "ok",
-              "evidence": "next=708 on 2026-12-18; already_published=True"
+              "evidence": "next=709 on 2026-12-25; already_published=False"
             }
           ]
         }
@@ -102,26 +102,26 @@
           "owner": "data_steward",
           "priority": "watch",
           "issue_code": "PAIR_CONTEXT_INT8_OVERFLOW",
-          "evidence": "legacy_int8_corrupted_cooccurrence_cells=27; corrected_int64_corrupted_cooccurrence_cells=0; history_draws=707; corrected_candidate_version=pair-context-v2-int64-prospective-candidate; candidate_report=current_independently_verified"
+          "evidence": "legacy_int8_corrupted_cooccurrence_cells=27; corrected_int64_corrupted_cooccurrence_cells=0; history_draws=708; corrected_candidate_version=pair-context-v2-int64-prospective-candidate; candidate_report=current_independently_verified"
         },
         {
           "owner": "oos_risk_officer",
           "priority": "watch",
           "issue_code": "NO_EARLY_PORTFOLIO_CLAIM",
-          "evidence": "holdout=14/26"
+          "evidence": "holdout=15/26"
         }
       ],
-      "latest_resolved_round": 707
+      "latest_resolved_round": 708
     },
     "research": {
-      "generation": 7747,
-      "total_research_evaluations": 54228,
+      "generation": 7758,
+      "total_research_evaluations": 54305,
       "champion_version": "baseline-5fdb8dc2ad",
-      "last_run_jst": "2026-12-12T15:34:25+09:00"
+      "last_run_jst": "2026-12-18T21:02:43+09:00"
     },
     "holdout": {
       "status": "active",
-      "trusted_draws": 14,
+      "trusted_draws": 15,
       "horizon_trusted_draws": 26,
       "graded_rounds": [
         693,
@@ -138,7 +138,8 @@
         704,
         705,
         706,
-        707
+        707,
+        708
       ],
       "start_target_round": 693
     },
@@ -193,8 +194,8 @@
       "synthetic_null_p_log_edge": 0.7384615384615385
     },
     "budget": {
-      "mode": "WAIT_FOR_NEW_DATA",
-      "signal_trials_this_data": 600,
+      "mode": "SEARCH",
+      "signal_trials_this_data": 18,
       "max_signal_trials_per_data": 800
     }
   },
@@ -205,9 +206,9 @@
       "health": "running",
       "status": "pending",
       "conclusion": null,
-      "run_id": 50285221783,
-      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/50285221783",
-      "updated_at": "2026-12-18T11:24:22Z",
+      "run_id": 50291082748,
+      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/50291082748",
+      "updated_at": "2026-12-18T12:01:58Z",
       "recent_failure_count": 0
     },
     {
@@ -224,12 +225,12 @@
     {
       "file": "always_on_accuracy_research.yml",
       "label": "自律研究監査",
-      "health": "running",
-      "status": "in_progress",
-      "conclusion": null,
+      "health": "warning",
+      "status": "completed",
+      "conclusion": "success",
       "run_id": 50285221617,
       "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/50285221617",
-      "updated_at": "2026-12-18T11:24:29Z",
+      "updated_at": "2026-12-18T11:28:21Z",
       "recent_failure_count": 0
     },
     {
@@ -249,20 +250,20 @@
       "health": "ok",
       "status": "completed",
       "conclusion": "success",
-      "run_id": 50284070442,
-      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/50284070442",
-      "updated_at": "2026-12-18T11:18:37Z",
+      "run_id": 50286460918,
+      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/50286460918",
+      "updated_at": "2026-12-18T11:39:42Z",
       "recent_failure_count": 0
     },
     {
       "file": "agent_role_council.yml",
       "label": "役割監査",
-      "health": "warning",
+      "health": "ok",
       "status": "completed",
-      "conclusion": "skipped",
-      "run_id": 50282179167,
-      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/50282179167",
-      "updated_at": "2026-12-18T11:05:29Z",
+      "conclusion": "success",
+      "run_id": 50286837643,
+      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/50286837643",
+      "updated_at": "2026-12-18T11:36:44Z",
       "recent_failure_count": 0
     },
     {
@@ -282,21 +283,21 @@
       "health": "ok",
       "status": "completed",
       "conclusion": "success",
-      "run_id": 50283621476,
-      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/50283621476",
-      "updated_at": "2026-12-18T11:14:48Z",
+      "run_id": 50286962221,
+      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/50286962221",
+      "updated_at": "2026-12-18T11:35:32Z",
       "recent_failure_count": 0
     },
     {
       "file": "friday_result_check_watchdog.yml",
       "label": "抽せん結果確認",
-      "health": "block",
+      "health": "ok",
       "status": "completed",
-      "conclusion": "failure",
-      "run_id": 50283677554,
-      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/50283677554",
-      "updated_at": "2026-12-18T11:17:06Z",
-      "recent_failure_count": 4
+      "conclusion": "success",
+      "run_id": 50286030959,
+      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/50286030959",
+      "updated_at": "2026-12-18T11:32:12Z",
+      "recent_failure_count": 2
     },
     {
       "file": "browser_dashboard_ci.yml",
@@ -304,9 +305,9 @@
       "health": "ok",
       "status": "completed",
       "conclusion": "success",
-      "run_id": 50172404842,
-      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/50172404842",
-      "updated_at": "2026-12-17T22:24:39Z",
+      "run_id": 50291082746,
+      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/50291082746",
+      "updated_at": "2026-12-18T12:02:07Z",
       "recent_failure_count": 0
     },
     {
@@ -420,6 +421,13 @@
         "mean_delta_vs_random": -0.0771428571,
         "mean_delta_vs_champion": -0.065,
         "holdout_max_hits": 1
+      },
+      {
+        "round": 708,
+        "date": "2026-12-18",
+        "mean_delta_vs_random": -0.072,
+        "mean_delta_vs_champion": 0.0306666667,
+        "holdout_max_hits": 3
       }
     ],
     "v2": [
@@ -602,100 +610,148 @@
         ]
       }
     ],
-    "result_status": "awaiting_independently_verified_draw",
-    "current_result": null,
-    "latest_verified": {
-      "round": 706,
-      "date": "2026-12-04",
+    "result_status": "independently_verified",
+    "current_result": {
+      "round": 708,
+      "date": "2026-12-18",
       "main": [
-        3,
+        2,
         9,
         12,
-        21,
-        25,
-        30,
-        35
+        23,
+        26,
+        29,
+        36
       ],
       "bonus": [
-        18,
-        24
+        1,
+        10
       ],
-      "source_verification": "verified_two_result_sources",
-      "issued_at_jst": "2026-12-04T16:54:59+09:00",
       "tickets": [
         {
           "ticket": 1,
-          "main_hits": 0,
-          "bonus_hits": 1,
-          "grade": "はずれ",
-          "numbers": [
-            7,
-            11,
-            15,
-            16,
-            24,
-            31,
-            34
-          ]
+          "main_hits": 1,
+          "bonus_hits": 0,
+          "grade": "はずれ"
         },
         {
           "ticket": 2,
-          "main_hits": 3,
+          "main_hits": 1,
           "bonus_hits": 0,
-          "grade": "はずれ",
-          "numbers": [
-            1,
-            12,
-            14,
-            25,
-            28,
-            30,
-            36
-          ]
+          "grade": "はずれ"
         },
         {
           "ticket": 3,
-          "main_hits": 2,
+          "main_hits": 1,
+          "bonus_hits": 1,
+          "grade": "はずれ"
+        },
+        {
+          "ticket": 4,
+          "main_hits": 4,
+          "bonus_hits": 0,
+          "grade": "5等"
+        },
+        {
+          "ticket": 5,
+          "main_hits": 0,
+          "bonus_hits": 1,
+          "grade": "はずれ"
+        }
+      ]
+    },
+    "latest_verified": {
+      "round": 708,
+      "date": "2026-12-18",
+      "main": [
+        2,
+        9,
+        12,
+        23,
+        26,
+        29,
+        36
+      ],
+      "bonus": [
+        1,
+        10
+      ],
+      "source_verification": "verified_two_result_sources",
+      "issued_at_jst": "2026-12-18T14:06:04+09:00",
+      "tickets": [
+        {
+          "ticket": 1,
+          "main_hits": 1,
           "bonus_hits": 0,
           "grade": "はずれ",
           "numbers": [
             3,
-            4,
-            5,
-            6,
-            10,
+            8,
+            12,
             21,
+            25,
+            31,
+            35
+          ]
+        },
+        {
+          "ticket": 2,
+          "main_hits": 1,
+          "bonus_hits": 0,
+          "grade": "はずれ",
+          "numbers": [
+            5,
+            15,
+            16,
+            22,
+            23,
+            24,
+            34
+          ]
+        },
+        {
+          "ticket": 3,
+          "main_hits": 1,
+          "bonus_hits": 1,
+          "grade": "はずれ",
+          "numbers": [
+            1,
+            4,
+            6,
+            11,
+            30,
+            36,
             37
           ]
         },
         {
           "ticket": 4,
-          "main_hits": 1,
+          "main_hits": 4,
           "bonus_hits": 0,
-          "grade": "はずれ",
+          "grade": "5等",
           "numbers": [
-            8,
+            2,
+            7,
             9,
             13,
-            20,
-            22,
             26,
+            28,
             29
           ]
         },
         {
           "ticket": 5,
-          "main_hits": 1,
+          "main_hits": 0,
           "bonus_hits": 1,
           "grade": "はずれ",
           "numbers": [
-            2,
+            10,
+            14,
             17,
             18,
-            23,
-            32,
-            33,
-            35
+            19,
+            20,
+            32
           ]
         }
       ]
@@ -821,7 +877,7 @@
     "adoption": "explicit_operator_instruction_not_statistical_promotion",
     "new_issuance_from_round": 705,
     "next_selected_policy": "production-ai-ranked35-roi-cooccurrence-v4",
-    "next_target_round": 708,
+    "next_target_round": 709,
     "latest_issued_target_round": 708,
     "latest_issued_policy": "production-ai-ranked35-roi-cooccurrence-v4",
     "latest_issued_v2": false,
@@ -857,16 +913,16 @@
     "adoption_pr_url": "https://github.com/Joker7822/LOTO7_AI_AGENT/pull/161"
   },
   "always_on_accuracy": {
-    "status": "registered_science_blocked_observational_audit",
+    "status": "stale_historical_activity",
     "observation_only": true,
     "registered_science_status": "BLOCKED_MISSING_PREFROZEN_701",
-    "activity_stale_vs_verified_round": false,
+    "activity_stale_vs_verified_round": true,
     "activity_latest_round": 707,
-    "verified_latest_round": 707,
-    "sequence": 173,
-    "last_activity_jst": "2026-12-18T20:01:34+09:00",
-    "current_phase": "calibration",
-    "current_activity": "科学的事前凍結欠損のため監査のみ：未来の校正と逐次e値を点検",
+    "verified_latest_round": 708,
+    "sequence": 174,
+    "last_activity_jst": "2026-12-18T20:28:16+09:00",
+    "current_phase": "budget_and_plan",
+    "current_activity": "科学的事前凍結欠損のため監査のみ：試行予算を守り次の検証を計画",
     "online_search_status": "not_scheduled",
     "research_mode": "WAIT_FOR_NEW_DATA",
     "two_source_verified": true,
@@ -926,7 +982,7 @@
       "第701回の初回事前凍結欠損。登録済み将来検証・e値・モデル選定は停止。文献と入力資料の監査のみ。",
       "探索予算ガードがWAIT_FOR_NEW_DATA。既存データの無制限再探索は禁止。",
       "真正Future-OOSの実測がまだ不足。改善を断定しない。",
-      "第701回事前凍結欠損：登録済みe値は更新せず、情報監査のみ継続。"
+      "同一履歴の新規試行予算 600/800"
     ]
   },
   "research_application": {
@@ -942,23 +998,23 @@
     "prediction_skill_confirmed": false,
     "historical": {
       "status": "historical_only",
-      "rounds": 607,
+      "rounds": 608,
       "start_round": 101,
-      "end_round": 707,
-      "top7_mean_hits": 1.3624382207578254,
+      "end_round": 708,
+      "top7_mean_hits": 1.361842105263158,
       "uniform_expected_hits": 1.3243243243243243,
-      "top7_delta_vs_uniform": 0.03811389643350105,
-      "p_value_exploratory": 0.32086358151108696
+      "top7_delta_vs_uniform": 0.03751778093883362,
+      "p_value_exploratory": 0.3280924141383747
     },
     "random_baseline": {
       "status": "historical_only",
-      "rounds": 607,
-      "portfolio_mean_max_hits": 2.243822075782537,
-      "random_mean_max_hits": 2.4244233937397035,
-      "mean_max_hits_delta": -0.1806013179571666,
-      "portfolio_mean_score": 2.5597034596375616,
-      "random_mean_score": 2.757822902800659,
-      "mean_score_delta": -0.1981194431630975,
+      "rounds": 608,
+      "portfolio_mean_max_hits": 2.2434210526315788,
+      "random_mean_max_hits": 2.424290707236842,
+      "mean_max_hits_delta": -0.18086965460526327,
+      "portfolio_mean_score": 2.558980263157895,
+      "random_mean_score": 2.7576157516447366,
+      "mean_score_delta": -0.19863548848684154,
       "random_portfolios_per_round": 32
     },
     "calibration": {
@@ -975,17 +1031,17 @@
     },
     "reference_payout": {
       "status": "historical_hypothetical_only",
-      "tickets": 3035,
+      "tickets": 3040,
       "winning_tickets": 127,
-      "reference_cost_yen": 910500,
+      "reference_cost_yen": 912000,
       "reference_payout_yen": 175900,
-      "reference_net_yen": -734600,
-      "reference_roi": 0.19319055464030752,
+      "reference_net_yen": -736100,
+      "reference_roi": 0.19287280701754386,
       "actual_profit": null
     },
     "future_oos": {
       "status": "diagnostic_only",
-      "trusted_draws": 14,
+      "trusted_draws": 15,
       "horizon_draws": 26,
       "policy_registered_before_first_outcome": false,
       "claim_status": "not_confirmed_holdout_incomplete",
@@ -994,11 +1050,11 @@
     "provenance": {
       "historical": {
         "file": "historical_replay_summary.json",
-        "sha256": "e7a50f6baf63b72b98488ffc2d921352603fba4f467c39e5eaab97e0e8b3f29f"
+        "sha256": "fd626ffbc5136db9c8f96d19410ebb57014d9fdb38d1ce7c1de612c97afa23e8"
       },
       "reconciliation": {
         "file": "historical_reconciliation_summary.json",
-        "sha256": "10ab71a9efb7ffe85ccf6a4c1627a0067464516fb88eb0edd4b73eb2f92dec4d"
+        "sha256": "175594ba7cc55fef3c8e9d04f6895b6bdd5caf6919e9002ca224dd89b42719ae"
       },
       "calibration": {
         "file": "champion_calibration_oos_state.json",
@@ -1006,9 +1062,126 @@
       },
       "future_oos": {
         "file": "future_holdout_evidence.json",
-        "sha256": "4c51c9d0c3347f02ce0aaf8bb2f3ed8a1cf5ba22f50770943be8d6d1c9760529"
+        "sha256": "447724bc4ed1918c8a2aeeeec77fb4f239f1557d18a4083f9b61444d7d6e8be7"
       }
     }
+  },
+  "method_review": {
+    "weakening": [],
+    "status": "diagnostic_only",
+    "candidate": "global-g00001-c01-2ac3662ad1",
+    "champion": "baseline-5fdb8dc2ad",
+    "history": [
+      {
+        "round": 693,
+        "random": 0.02,
+        "champion": -0.02,
+        "matched_ensemble": 0.954687
+      },
+      {
+        "round": 694,
+        "random": -1.06,
+        "champion": 0.04,
+        "matched_ensemble": -1.739688
+      },
+      {
+        "round": 695,
+        "random": 2.53,
+        "champion": 1.37,
+        "matched_ensemble": 1.031563
+      },
+      {
+        "round": 696,
+        "random": -1.35,
+        "champion": -1.43,
+        "matched_ensemble": -0.440937
+      },
+      {
+        "round": 697,
+        "random": -3.18,
+        "champion": 0.0,
+        "matched_ensemble": -0.39875
+      },
+      {
+        "round": 698,
+        "random": -1.35,
+        "champion": -1.37,
+        "matched_ensemble": -0.948125
+      },
+      {
+        "round": 699,
+        "random": 1.41,
+        "champion": 1.39,
+        "matched_ensemble": 1.004375
+      },
+      {
+        "round": 701,
+        "random": -1.37,
+        "champion": -3.2,
+        "matched_ensemble": -0.461875
+      },
+      {
+        "round": 702,
+        "random": 1.0,
+        "champion": 1.04,
+        "matched_ensemble": -0.4
+      },
+      {
+        "round": 703,
+        "random": -0.12,
+        "champion": 1.04,
+        "matched_ensemble": -0.738438
+      },
+      {
+        "round": 704,
+        "random": 2.41,
+        "champion": 1.31,
+        "matched_ensemble": 0.625625
+      },
+      {
+        "round": 705,
+        "random": 1.06,
+        "champion": 0.0,
+        "matched_ensemble": -0.358125
+      },
+      {
+        "round": 706,
+        "random": 0.02,
+        "champion": -0.02,
+        "matched_ensemble": -0.365312
+      },
+      {
+        "round": 707,
+        "random": -1.1,
+        "champion": -1.06,
+        "matched_ensemble": -1.333438
+      },
+      {
+        "round": 708,
+        "random": 0.0,
+        "champion": 1.37,
+        "matched_ensemble": 0.859063
+      }
+    ],
+    "summary": {
+      "random": {
+        "mean": -0.072,
+        "wins": 7
+      },
+      "champion": {
+        "mean": 0.0306667,
+        "wins": 7
+      },
+      "matched_ensemble": {
+        "mean": -0.180625,
+        "wins": 5
+      }
+    },
+    "excluded": 1,
+    "registered_before_results": false,
+    "reference_disagreement": true,
+    "automatic_promotion": false,
+    "automatic_stop": false
   },
   "r25_oos": {
     "version": "dashboard-r25-oos-v1",
@@ -1043,12 +1216,12 @@
   },
   "research_health": {
     "version": "dashboard-research-health-v1",
-    "checked_at": "2026-12-18T20:26:39+09:00",
+    "checked_at": "2026-12-18T21:04:37+09:00",
     "status": "available",
     "forecast_skill_established": false,
     "production_change_authorized": false,
     "new_trials_authorized": false,
-    "latest_source_round": 707,
+    "latest_source_round": 708,
     "source_trusted": true,
     "workers": {
       "advanced_lab": {
@@ -1078,7 +1251,7 @@
       },
       "always_on": {
         "operation": {
-          "status": "RUNNING",
+          "status": "SUCCESS",
           "run_id": 50285221617,
           "created_at": "2026-12-18T11:24:21Z",
           "tolerance_hours": 4
@@ -1088,10 +1261,10 @@
         },
         "artifact": {
           "heartbeat": {
-            "status": "CURRENT",
+            "status": "STALE_OR_MISMATCHED",
             "round": 707,
             "pending_target": null,
-            "last_activity_at": "2026-12-18T20:01:34+09:00"
+            "last_activity_at": "2026-12-18T20:28:16+09:00"
           },
           "readiness": {
             "status": "STALE_SAFETY_HELD",
@@ -1115,19 +1288,19 @@
       },
       "accuracy_extension": {
         "operation": {
-          "status": "SKIPPED",
-          "run_id": 50284070640,
-          "created_at": "2026-12-18T11:17:07Z",
+          "status": "FAILED",
+          "run_id": 50286460922,
+          "created_at": "2026-12-18T11:32:14Z",
           "tolerance_hours": 192
         },
         "safety": {
           "legacy": "BLOCKED_MISSING_PREFROZEN_701",
-          "independent": "WAITING_FOR_RESULT"
+          "independent": "READY_TO_GRADE"
         },
         "artifact": {
           "main": {
-            "status": "CURRENT_PREFROZEN",
-            "round": 707,
+            "status": "GRADE_PENDING",
+            "round": 708,
             "pending_target": 708,
             "last_activity_at": null
           }
@@ -1141,9 +1314,9 @@
       },
       "pair_context": {
         "operation": {
-          "status": "SKIPPED",
-          "run_id": 50284070585,
-          "created_at": "2026-12-18T11:17:07Z",
+          "status": "SUCCESS",
+          "run_id": 50286841023,
+          "created_at": "2026-12-18T11:34:35Z",
           "tolerance_hours": 36
         },
         "safety": {
@@ -1152,7 +1325,7 @@
         "artifact": {
           "main": {
             "status": "CURRENT",
-            "round": 707,
+            "round": 708,
             "pending_target": null,
             "last_activity_at": null
           }
@@ -1172,14 +1345,14 @@
           "tolerance_hours": 12
         },
         "safety": {
-          "main": "attention"
+          "main": "UNCONFIRMED"
         },
         "artifact": {
           "main": {
-            "status": "CURRENT",
+            "status": "STALE_OR_MISMATCHED",
             "round": 707,
             "pending_target": null,
-            "last_activity_at": "2026-12-18T19:59:48+09:00"
+            "last_activity_at": null
           }
         },
         "science": {
@@ -1226,23 +1399,23 @@
     "live": {
       "scope": "issued_production",
       "status": "verified",
-      "rounds": 14,
-      "tickets": 70,
+      "rounds": 15,
+      "tickets": 75,
       "grade_counts": {
         "1等": 0,
         "2等": 0,
         "3等": 0,
         "4等": 0,
-        "5等": 0,
+        "5等": 1,
         "6等": 5,
-        "はずれ": 65
+        "はずれ": 69
       },
-      "winning_tickets": 5,
-      "reference_cost_yen": 21000,
-      "reference_payout_yen": 5100,
-      "reference_roi": 0.24285714285714285,
+      "winning_tickets": 6,
+      "reference_cost_yen": 22500,
+      "reference_payout_yen": 6400,
+      "reference_roi": 0.28444444444444444,
       "excluded_rounds": 2,
-      "pending_rounds": 1,
+      "pending_rounds": 0,
       "actual_purchase_verified": false,
       "first_settled": {
         "round": 692,
@@ -1250,9 +1423,9 @@
         "created_at_jst": "2026-08-21T20:19:21+09:00"
       },
       "last_settled": {
-        "round": 706,
-        "draw_date": "2026-12-04",
-        "created_at_jst": "2026-12-04T16:54:59+09:00"
+        "round": 708,
+        "draw_date": "2026-12-18",
+        "created_at_jst": "2026-12-18T14:06:04+09:00"
       }
     },
     "live_v2": {
@@ -1294,18 +1467,18 @@
   "limitations": "Read-only point-in-time repository state; API run statuses sampled separately. Historical charts never constitute prospective proof. No Production promotion.",
   "operations_plan": {
     "version": "agent-operations-command-center-v1",
-    "source_commit": "d18aadf0e56c795c06d18497ffe04204750c4b4c",
-    "snapshot_generated_at_jst": "2026-12-18T20:26:39+09:00",
-    "computed_at_jst": "2026-12-18T11:26:39+00:00",
-    "overall": "block",
+    "source_commit": "eaa7498108bf024d01589070ed3a697a0d2cb79e",
+    "snapshot_generated_at_jst": "2026-12-18T21:04:37+09:00",
+    "computed_at_jst": "2026-12-18T12:04:37+00:00",
+    "overall": "watch",
     "counts": {
-      "block": 1,
-      "watch": 3,
-      "info": 1
+      "block": 0,
+      "watch": 4,
+      "info": 0
     },
     "checkpoints": {
       "portfolio": {
-        "trusted_draws": 14,
+        "trusted_draws": 15,
         "fixed_horizon": 26
       },
       "v2_signal": {
@@ -1319,17 +1492,17 @@
     },
     "tasks": [
       {
-        "id": "3d7825c47d358e5c",
-        "priority": "block",
-        "code": "WORKFLOW_FAILED:friday_result_check_watchdog.yml",
-        "owner": "抽せん確認エージェント",
-        "title": "抽せん結果確認：最新実行が失敗",
-        "detail": "直近の実行が失敗しています。過去の修正だけで復旧済みとは判定しません。",
-        "evidence": "50283677554",
-        "recommended_action": "抽せん結果を独立した2ソースで再確認してください。未確認結果で採点しないでください。",
+        "id": "615a36ffa6f66937",
+        "priority": "watch",
+        "code": "COUNCIL:NO_EARLY_PORTFOLIO_CLAIM",
+        "owner": "統計・リスクエージェント",
+        "title": "5口の26回将来検証はまだ途中です。精度改善を確定扱いしないでください。",
+        "detail": "監査の判定と元の公表記録を照合してください。",
+        "evidence": "NO_EARLY_PORTFOLIO_CLAIM",
+        "recommended_action": "既存の監査レポートを確認し、権限を持つ既存workflowまたは人が対処してください。",
         "requires_existing_workflow_or_human_review": true,
         "autonomous_mutation_allowed": false,
-        "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/50283677554"
+        "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/blob/main/loto7_agent_output/agent_role_council_report.md"
       },
       {
         "id": "bef623a2503719e7",
@@ -1345,17 +1518,17 @@
         "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/blob/main/loto7_agent_output/agent_role_council_report.md"
       },
       {
-        "id": "19c8bb2b335f8c90",
+        "id": "7967f305fcd0e265",
         "priority": "watch",
-        "code": "WORKFLOW_WARNING:agent_role_council.yml",
-        "owner": "監査エージェント",
-        "title": "役割監査：スキップ・キャンセルなどを確認",
-        "detail": "最新の実行が正常終了として記録されていません。",
-        "evidence": "50282179167",
-        "recommended_action": "監査結果と入力データの整合性を確認してください。",
+        "code": "WORKFLOW_WARNING:always_on_accuracy_research.yml",
+        "owner": "自律研究監査エージェント",
+        "title": "自律研究監査：研究台帳の更新を確認できません",
+        "detail": "Actionsの成功は研究台帳の更新を証明しません。",
+        "evidence": "50285221617",
+        "recommended_action": "事前凍結の欠損を後付け修復せず、研究活動台帳と科学レポートの前提を照合してください。",
         "requires_existing_workflow_or_human_review": true,
         "autonomous_mutation_allowed": false,
-        "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/50282179167"
+        "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/50285221617"
       },
       {
         "id": "7288ddaec1047e3d",
@@ -1369,19 +1542,6 @@
         "requires_existing_workflow_or_human_review": true,
         "autonomous_mutation_allowed": false,
         "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/50276199909"
-      },
-      {
-        "id": "615a36ffa6f66937",
-        "priority": "info",
-        "code": "COUNCIL:NO_EARLY_PORTFOLIO_CLAIM",
-        "owner": "統計・リスクエージェント",
-        "title": "5口の26回将来検証はまだ途中です。精度改善を確定扱いしないでください。",
-        "detail": "監査の判定と元の公表記録を照合してください。",
-        "evidence": "NO_EARLY_PORTFOLIO_CLAIM",
-        "recommended_action": "既存の監査レポートを確認し、権限を持つ既存workflowまたは人が対処してください。",
-        "requires_existing_workflow_or_human_review": true,
-        "autonomous_mutation_allowed": false,
-        "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/blob/main/loto7_agent_output/agent_role_council_report.md"
       }
     ],
     "authority": {
@@ -1410,7 +1570,7 @@
       "history": []
     },
     "always_on": {
-      "evaluated": 148,
+      "evaluated": 149,
       "excluded": 0,
       "failed": 0,
       "incidents": 0,
@@ -1424,18 +1584,25 @@
       "history": []
     },
     "accuracy_extension": {
-      "evaluated": 129,
-      "excluded": 5,
-      "failed": 5,
-      "incidents": 1,
-      "unresolved": false,
-      "recent": 0,
+      "evaluated": 131,
+      "excluded": 6,
+      "failed": 7,
+      "incidents": 2,
+      "unresolved": true,
+      "recent": 1,
       "previous": 0,
       "automatic": 0,
       "succeeded": 0,
       "mttr": 1846064,
-      "mtbf": null,
+      "mtbf": 475778,
       "history": [
+        {
+          "run": 50286143071,
+          "at": "2026-12-18T11:32:27+00:00",
+          "cause": "failure",
+          "restored": null,
+          "seconds": null
+        },
         {
           "run": 44914573443,
           "at": "2026-11-21T14:35:05+00:00",
@@ -1446,8 +1613,8 @@
       ]
     },
     "pair_context": {
-      "evaluated": 175,
-      "excluded": 5,
+      "evaluated": 178,
+      "excluded": 6,
       "failed": 0,
       "incidents": 0,
       "unresolved": false,
