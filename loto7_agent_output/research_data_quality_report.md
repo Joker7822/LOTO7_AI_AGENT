@@ -1,11 +1,11 @@
 # Research Data Quality
 
-- Checked: 2026-10-30T23:14:25+09:00
-- Status: **watch**
-- CSV rows: 700
-- Exact CSV SHA256: fa6ee78c6350e9b979597107a8650dae16399f91fba0d1c22149d4717e3116d6
+- Checked: 2026-12-19T06:36:21+09:00
+- Status: **pass**
+- CSV rows: 708
+- Exact CSV SHA256: 32f6e1595f52a5abc316631f82262cb44b9aaf52c022e71bf708de3f78fe6576
 
-- **watch / DRAW_UPDATE_OVERDUE**: next scheduled draw has passed its 20:00 JST result threshold
+- All configured data-integrity checks passed.
 
 Only these derived reports may be regenerated automatically.
 Unverified results must not be promoted or used for prospective scoring.

@@ -1,6 +1,6 @@
 {
   "version": "autonomous-data-quality-recovery-v1",
-  "checked_at_jst": "2026-12-19T05:48:07+09:00",
+  "checked_at_jst": "2026-12-19T06:36:21+09:00",
   "latest_verified_round": 708,
   "latest_history_round": 708,
   "historical_rows_checked": 708,
@@ -13,10 +13,11 @@
   "result_available_after_jst": "2026-12-25T20:30:00+09:00",
   "before_next_draw_result_deadline": true,
   "quality_issues": [
-    "BLOCKED_MISSING_PREFROZEN_701"
+    "BLOCKED_MISSING_PREFROZEN_701",
+    "PRIORITY_QUEUE_HELD_BY_ORIGINAL_FREEZE_BLOCK"
   ],
   "research_queue_tasks": 3,
-  "candidate_priority_queue_stale": false,
+  "candidate_priority_queue_stale": true,
   "registered_science_stale": true,
   "original_protocol_status": "BLOCKED_MISSING_PREFROZEN_701",
   "original_protocol_retry_suppressed": true,
@@ -30,7 +31,7 @@
   "recovery_request_is_recommendation_until_actions_dispatches": true,
   "source_sha256": {
     "draw": "32f6e1595f52a5abc316631f82262cb44b9aaf52c022e71bf708de3f78fe6576",
-    "source": "c4987a4b4410414c25d1d857c9e782a1c20338c8381929f61eeff43c00f0e746",
+    "source": "dda94d32c349ad359ed3d8f1b97ffcf9ef9d5505b5f05e8611b7902c0e22eb0c",
     "guard": "a5a3af385c3a06e635dcf7940b8dacb27a7ad0bc533216536f3b6f2ab5a2f172",
     "science": "adf6b82497a599452e035ccdc8be626f883bb3b677da22e11acb72b28a4707ad",
     "queue": "be6dc903c177983fb29154af89986b2e87c435c800a3a1d53df66aab5a54da84",
@@ -43,5 +44,6 @@
   "new_optimizer_trials": 0,
   "production_or_champion_modified": false,
   "registered_future_oos_modified": false,
-  "quality_condition": "attention"
+  "quality_condition": "attention",
+  "derived_quality": "REFRESHED"
 }
