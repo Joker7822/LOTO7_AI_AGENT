@@ -9,7 +9,7 @@
   <title>LOTO7 AI AGENT | LIVE DASHBOARD</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css?v=20261218-history">
-  <script type="module" src="app.js?v=20261218-history"></script>
+  <script type="module" src="app.js?v=20261218-method"></script>
 </head>
 <body>
   <a class="skip" href="#main">本文に移動</a>
@@ -247,6 +247,10 @@
 
       <section class="section" id="prospective-trend" aria-labelledby="prospective-trend-title">
         <div class="section-heading"><div><span class="section-index">05 / 実績の推移</span><h2 id="prospective-trend-title">将来予測の成績グラフ</h2></div><p>抽せん前に確定していた予測だけを集計</p></div>
+        <article class="panel" aria-labelledby="method-title">
+          <h3 id="method-title">固定候補の採用判定</h3>
+          <div id="method-review" aria-live="polite"></div>
+        </article>
         <div id="prospective-trends" class="prospective-grid" aria-live="polite"></div>
         <p class="explain">点線は比較基準（score差・log/Brier差は0、Top7は理論平均1.324個）です。まだ結果がない検証は空欄のまま表示します。途中経過は精度改善の証明ではありません。</p>
       </section>

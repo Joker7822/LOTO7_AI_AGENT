@@ -1,6 +1,6 @@
 import { WORKER_NAMES, AXIS_LABELS } from "./research-health.mjs?v=20261218-four-axis";
 import { predictionTabFromHash, predictionTabView } from "./prediction-tabs.mjs?v=20261126-live-v2-cohort";
-import { loadPublishedSnapshot, SERIES_TABS } from "./telemetry.mjs?v=20261218-history";
+import { loadPublishedSnapshot, SERIES_TABS } from "./telemetry.mjs?v=20261218-method";
 import {
   LEVEL_LABELS, buildView, percent, displayMetric
 } from "./model.mjs?v=20261123-simplified-view";
@@ -736,6 +736,30 @@ export function renderResearchHealth(ops){
   }
 }
 
+function renderMethodReview(v){
+  const root=clear("method-review");
+  if(!root)return;
+  if(!v){root.append(node("p","muted","比較の根拠を確認できないため判定を保留しています。"));return;}
+  const names={random:"一様ランダム",champion:"Champion",matched_ensemble:"同条件の32組平均"};
+  const states={diagnostic_only:"参考評価のみ・判定基準の事前登録なし",collecting:"将来検証中",stop_review:"採用見送り・研究継続の要否を審査",human_review:"人による採用審査の対象"};
+  const n=v.history.length;
+  root.append(node("p","science-note",states[v.status]+" ／ 検証 "+n+"/26回・除外 "+v.excluded+"回"));
+  root.append(node("p","muted",v.candidate+" ／ Champion "+v.champion));
+  const grid=node("div","prediction-summary-grid");
+  for(const [k,label] of Object.entries(names)){
+    const s=v.summary[k], item=node("div");
+    item.append(node("small","",label+"との差"),node("strong","",(s.mean>0?"+":"")+s.mean.toFixed(4)),
+      node("small","",s.wins+"勝 / "+n+"回"));
+    grid.append(item);
+  }
+  root.append(grid,node("p","science-note","候補の平均スコアから比較対象の平均を引いた値です。同点は勝ちに含めません。モデルの採用・停止は自動実行しません。"));
+  if(v.reference_disagreement)root.append(node("p","muted","比較対象によって優劣が変わります。"));
+  if(v.weakening.length)root.append(node("p","muted","前半の優位が後半に消失（各"+Math.floor(n/2)+"回）："+v.weakening.map(k=>names[k]).join("、")+"。過学習の有無は未確定です。"));
+  const details=node("details","incident-log");
+  details.append(node("summary","","回別の差を見る（ランダム ／ Champion ／ 32組平均）"));
+  for(const x of [...v.history].reverse())details.append(node("p","muted","第"+x.round+"回　"+Object.keys(names).map(k=>x[k].toFixed(4)).join(" ／ ")));
+  root.append(details);
+}
 function renderHistory(ops) {
   const area=clear("reliability-grid");
   if(!area)return;
@@ -801,7 +825,7 @@ async function refresh(){
     renderQuickPrediction(ops);
     renderPredictionTabs(ops,view);
     renderProgress(view);renderResearch(view);renderOperations(view);renderRoiCashV2(ops);renderIssuedPredictions(ops);renderRecoveredPrediction(ops);
-    renderHistory(ops);renderResearchHealth(ops);renderWorkflowStatus(ops);renderR25Oos(ops);renderPredictionMetrics(ops);renderProspective(ops);renderScientific(ops);renderAlwaysOn(ops);renderResearchApplication(ops);renderResearchPriorities(ops);renderCommandCenter(ops);appendOperationalWarnings(ops);
+    renderMethodReview(ops.methodReview);renderHistory(ops);renderResearchHealth(ops);renderWorkflowStatus(ops);renderR25Oos(ops);renderPredictionMetrics(ops);renderProspective(ops);renderScientific(ops);renderAlwaysOn(ops);renderResearchApplication(ops);renderResearchPriorities(ops);renderCommandCenter(ops);appendOperationalWarnings(ops);
     set("alerts-count",view.handoffs.length+view.inconsistencies.length+ops.alerts.length+" 件");
     document.title=(view.state==="ok"?"● ":view.state==="watch"?"◐ ":"！ ")+"LOTO7 AI AGENT | 現在の状態";
   }catch(e){
@@ -814,7 +838,7 @@ async function refresh(){
     renderPredictionTabs(null,null);
     renderIssuedPredictions({issuedPrediction:{status:"not_published"}});
     renderRecoveredPrediction(null);
-    renderHistory(null);renderResearchHealth(null);
+    renderMethodReview(null);renderHistory(null);renderResearchHealth(null);
     set("quick-prediction-state","未取得");
     set("quick-prediction-note","公開予測を検証できません");
     set("issued-status","検証データ未取得");
