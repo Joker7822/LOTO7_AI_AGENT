@@ -1,6 +1,7 @@
 """Four independent research-health axes; read-only, no promotion authority."""
 from __future__ import annotations
 
+from priority_binding import observation_matches
 import argparse
 import hashlib
 import json
@@ -140,6 +141,7 @@ def collect(root, runs, now):
     bib_sha = hashlib.sha256(bibliography.read_bytes()).hexdigest() if bibliography.is_file() else None
     queue_inputs = queue_record.get("input_evidence_sha256") or {}
     if queue["status"] == "CURRENT" and (not source_digest or not bib_sha
+            or not isinstance(queue_inputs, dict) or not observation_matches(root, queue_record)
             or queue_inputs.get("source") != source_digest
             or queue_inputs.get("bibliography") != bib_sha):
         queue["status"] = "STALE_SAFETY_HELD" if held else "STALE_OR_MISMATCHED"

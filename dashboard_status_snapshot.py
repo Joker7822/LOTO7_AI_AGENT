@@ -19,6 +19,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
+from priority_binding import observation_matches
 from agent_operations_planner import build_plan
 from evaluation_scorecard import build_scorecard
 from public_issued_prediction import preview as issued_production_preview
@@ -517,7 +518,8 @@ def research_priority_projection(root: Path, out: Path) -> tuple[dict, str | Non
                source.get("verification") == "verified_two_result_sources")
     original = raw.get("tasks")
     counts = raw.get("counts")
-    if (raw.get("version") != "research-priority-orchestrator-v1"
+    if (not observation_matches(root, raw)
+            or raw.get("version") != "research-priority-orchestrator-v1"
             or not isinstance(auth, dict)
             or any(auth.get(k) is not False for k in forbidden)
             or raw.get("draw_history_sha256") != fingerprint_file(root / "loto7.csv")
