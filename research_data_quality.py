@@ -172,9 +172,7 @@ def atomic_update(path: Path, content: str) -> bool:
     return True
 
 
-def run(root: Path, *, now: datetime | None = None) -> dict:
-    result = audit(root, now=now)
-    out = root / "loto7_agent_output"
+def render(result: dict) -> dict[str, str]:
     json_text = json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
     lines = ["# Research Data Quality", "",
              "- Checked: " + result["checked_at_jst"],
@@ -189,8 +187,13 @@ def run(root: Path, *, now: datetime | None = None) -> dict:
     lines.extend(["", "Only these derived reports may be regenerated automatically.",
                   "Unverified results must not be promoted or used for prospective scoring.",
                   "No change to CSV, registered OOS, research budget or Production.", ""])
-    changed = [name for name, body in ((JSON_REPORT, json_text),
-                                        (MD_REPORT, "\n".join(lines)))
+    return {JSON_REPORT: json_text, MD_REPORT: "\n".join(lines)}
+
+
+def run(root: Path, *, now: datetime | None = None) -> dict:
+    result = audit(root, now=now)
+    out = root / "loto7_agent_output"
+    changed = [name for name, body in render(result).items()
                if atomic_update(out / name, body)]
     return {**result, "derived_reports_regenerated": changed}
 

@@ -344,3 +344,34 @@ def test_newly_appearing_original_provenance_fails_closed(project, monkeypatch):
     monkeypatch.setattr(quality, "missing_original_first_freeze", changing_evidence)
     with pytest.raises(ValueError, match="evidence changed"):
         quality.audit(project, now=BEFORE)
+
+
+def test_derived_quality_repairs_only_reports_under_hold(project):
+    out = project / "loto7_agent_output"
+    q = quality.audit(project, now=datetime.now(JST))
+    q.update(original_protocol_status="BLOCKED_MISSING_PREFROZEN_701",
+             original_protocol_retry_suppressed=True)
+    files = [out / "research_data_quality.json", out / "research_data_quality_report.md"]
+    before = {p: p.read_bytes() for p in project.rglob("*") if p.is_file()}
+    assert quality.sync_quality(project, q) == "UPDATE_REQUIRED"
+    assert not any(p.exists() for p in files)
+    assert quality.sync_quality(project, q, apply=True) == "REFRESHED"
+    assert quality.sync_quality(project, q, apply=True) == "CURRENT"
+    for p in files:
+        p.write_bytes(b"broken")
+        assert quality.sync_quality(project, q, apply=True) == "REFRESHED"
+    assert quality.load(files[0])["latest_round"] == q["latest_verified_round"]
+    assert all(p.read_bytes() == data for p, data in before.items())
+    later = dict(q, checked_at_jst=(datetime.fromisoformat(q["checked_at_jst"]) + timedelta(hours=12)).isoformat())
+    assert quality.sync_quality(project, later) == "UPDATE_REQUIRED"
+
+
+def test_quality_defers_untrusted_and_rejects_drift(project):
+    q = quality.audit(project, now=datetime.now(JST))
+    invalid = dict(q, source_two_independently_verified=False)
+    assert quality.sync_quality(project, invalid, apply=True) == "DEFERRED_UNVERIFIED"
+    path = project / "loto7_agent_output" / "source_validation.json"
+    path.write_bytes(path.read_bytes() + b" ")
+    with pytest.raises(ValueError, match="inputs changed"):
+        quality.sync_quality(project, q, apply=True)
+    assert not (path.parent / "research_data_quality.json").exists()
