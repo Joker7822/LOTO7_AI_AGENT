@@ -213,6 +213,42 @@ def audit(root: Path, *, now: datetime | None = None) -> dict:
     }
 
 
+def sync_quality(root: Path, report: dict, *, apply=False) -> str:
+    """Only regenerate derived quality files from the exact trusted audit snapshot."""
+    import research_data_quality as detail
+
+    if report["source_two_independently_verified"] is not True:
+        return "DEFERRED_UNVERIFIED"
+    now = datetime.fromisoformat(report["checked_at_jst"])
+    fresh = detail.audit(root, now=now)
+    hashes = report["source_sha256"]
+    if (fresh["latest_round"] != report["latest_verified_round"]
+            or fresh["draw_csv_sha256"] != hashes["draw"]
+            or fresh["source_sha256"] != hashes["source"]):
+        raise ValueError("quality inputs changed after audit")
+    if fresh["status"] == "block":
+        return "DEFERRED_BLOCKED"
+    out = root / "loto7_agent_output"
+    try:
+        old = load(out / detail.JSON_REPORT)
+        stamp = old["checked_at_jst"]
+        age = (now - datetime.fromisoformat(stamp)).total_seconds()
+        expected = detail.render({**fresh, "checked_at_jst": stamp})
+        if 0 <= age < 12 * 3600 and all(
+                (out / name).read_bytes() == body.encode("utf-8")
+                for name, body in expected.items()):
+            return "CURRENT"
+    except (FileNotFoundError, ValueError, TypeError, KeyError):
+        pass
+    if not apply:
+        return "UPDATE_REQUIRED"
+    for name, body in detail.render(fresh).items():
+        detail.atomic_update(out / name, body)
+    if sync_quality(root, report) != "CURRENT":
+        raise ValueError("quality refresh verification failed")
+    return "REFRESHED"
+
+
 def markdown(report: dict) -> str:
     body = [
         "# Autonomous research data-quality audit",
@@ -224,6 +260,7 @@ def markdown(report: dict) -> str:
         f"- Awaiting scheduled draw without error: {report['before_next_draw_result_deadline']}",
         f"- Status: {report['quality_condition']}",
         f"- Original protocol: {report['original_protocol_status']}",
+        f"- Derived quality files: {report.get('derived_quality', 'not inspected')}",
         f"- Registered science stale: {report['registered_science_stale']}",
         f"- Priority queue stale: {report['candidate_priority_queue_stale']}",
         f"- Original-protocol retry suppressed: {report['original_protocol_retry_suppressed']}",
@@ -250,8 +287,10 @@ def main() -> int:
     p.add_argument("--repo-root", type=Path, default=Path("."))
     p.add_argument("--out-dir", type=Path, default=Path("loto7_agent_output"))
     p.add_argument("--github-output", type=Path)
+    p.add_argument("--sync-quality", action="store_true")
     opts = p.parse_args()
     data = audit(opts.repo_root)
+    data["derived_quality"] = sync_quality(opts.repo_root, data, apply=opts.sync_quality)
     opts.out_dir.mkdir(parents=True, exist_ok=True)
     (opts.out_dir / OUTPUT).write_text(json.dumps(
         data, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
