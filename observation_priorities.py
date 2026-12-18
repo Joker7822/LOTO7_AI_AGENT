@@ -1,6 +1,6 @@
 """Observation-only priorities during the original #701 safety hold."""
 import json
-from priority_binding import observation_matches
+from priority_binding import observation_matches, recovery_digest
 from datetime import datetime
 from pathlib import Path
 
@@ -55,7 +55,7 @@ def run(root, *, after_bibliography=False):
     files = {"source":out/"source_validation.json", "bibliography":out/"research_verified_publications.json",
              "guard":out/"research_cycle_guard.json", "draw":root/"loto7.csv"}
     def fingerprints():
-        return {k:digest(p.read_bytes()) for k,p in files.items()}
+        return {"recovery": recovery_digest(out), **{k:digest(p.read_bytes()) for k,p in files.items()}}
     hashes = fingerprints()
     proof = check(root)
     if proof["status"] != BLOCK:

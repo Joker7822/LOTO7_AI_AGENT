@@ -175,7 +175,7 @@ def test_workflows_have_fast_recovery_event_and_no_budget_reset():
     hourly = (root / ".github/workflows/always_on_accuracy_research.yml").read_text()
     lab = (root / ".github/workflows/advanced_validation_lab.yml").read_text()
     assert "workflow_run:" in hourly
-    assert 'workflows: ["Advanced Statistical Validation Lab"]' in hourly
+    assert 'workflows: ["Advanced Statistical Validation Lab", "Accuracy Extension Prospective Research"]' in hourly
     assert "github.event.workflow_run.conclusion == 'success'" in hourly
     assert "research_cycle_provenance_recovery.py" in hourly
     assert "advanced_validation_lab_summary.json" in hourly

@@ -201,3 +201,21 @@ def test_prior_receipt_is_not_reused_for_an_altered_draw_or_csv(snapshot, monkey
     with csv.open("a", encoding="utf-8") as stream:
         stream.write("\n")
     assert fv.previously_verified_secondary(report, csv, primary) is None
+
+
+@pytest.mark.parametrize("retained", [True, False])
+def test_archive_provenance_bound_to_receipt(snapshot, retained):
+    csv, report = snapshot
+    draw = json.loads(report.read_text())["latest"]
+    receipt = dict(draw, url=verify.url_for_round(700), response_sha256="a"*64,
+                   transport="direct_independent_publisher_page",
+                   source_tier="independent_non_official", fetched_at_jst="2026-10-23T21:00:00+09:00")
+    def proof(rec):
+        return fv.result_provenance(csv, draw, {"loto7_tsushin": rec}, retained=retained)
+    result = proof(receipt)
+    assert result["independent_domains"] is True
+    assert result["secondary_fetch"] == ("retained_receipt" if retained else "live_https_response")
+    for bad in ({"url": "https://example.org"}, {"date": None}, {"response_sha256": "z"*64},
+                {"round": 701}, {"bonus": [1, 2]}, {"fetched_at_jst": ""}):
+        assert proof({**receipt, **bad})["independent_domains"] is False
+    assert not fv.result_provenance(csv, draw, {"mizuho": draw}, retained=False)["independent_domains"]
