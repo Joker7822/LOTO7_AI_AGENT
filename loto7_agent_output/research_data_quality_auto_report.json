@@ -1,6 +1,6 @@
 {
   "version": "autonomous-data-quality-recovery-v1",
-  "checked_at_jst": "2026-12-20T04:58:57+09:00",
+  "checked_at_jst": "2026-12-20T08:29:07+09:00",
   "latest_verified_round": 708,
   "latest_history_round": 708,
   "historical_rows_checked": 708,
@@ -13,10 +13,11 @@
   "result_available_after_jst": "2026-12-25T20:30:00+09:00",
   "before_next_draw_result_deadline": true,
   "quality_issues": [
-    "BLOCKED_MISSING_PREFROZEN_701"
+    "BLOCKED_MISSING_PREFROZEN_701",
+    "PRIORITY_QUEUE_HELD_BY_ORIGINAL_FREEZE_BLOCK"
   ],
   "research_queue_tasks": 3,
-  "candidate_priority_queue_stale": false,
+  "candidate_priority_queue_stale": true,
   "registered_science_stale": true,
   "original_protocol_status": "BLOCKED_MISSING_PREFROZEN_701",
   "original_protocol_retry_suppressed": true,
@@ -30,11 +31,11 @@
   "recovery_request_is_recommendation_until_actions_dispatches": true,
   "source_sha256": {
     "draw": "32f6e1595f52a5abc316631f82262cb44b9aaf52c022e71bf708de3f78fe6576",
-    "source": "7260cfd6983f09ab57e478f31d459fb200f96a37f5959600a6543a398c2681f1",
-    "guard": "1ec94c183e041e17523773c13edb15b206b5af09088860e68419cc020fe97f96",
+    "source": "e2e4e0a0a2ffc4269c4dd094df08d20692ec380e501047d8d002f4712926d028",
+    "guard": "320d743593d263ba7dfc6365f3b8710ab8786993f77713516b07149740e74559",
     "science": "adf6b82497a599452e035ccdc8be626f883bb3b677da22e11acb72b28a4707ad",
-    "queue": "aef1c47c5413907edf321aa01ddab1e153fecdf294f0dceed67426a9f5167efb",
-    "bibliography": "229f731a96fdc077d7d1fdbeb9265d2d60a86d2b36eec66199352658ed023e41"
+    "queue": "1853b52dc9a8f79143376763284021c12d71efb006a7729d27ef6225a6f675f3",
+    "bibliography": "c0d3c5047804a6539afd77ed5a82ed60eb492c8fc7c37ccde128a72d3cae38ac"
   },
   "research_mode": "WAIT_FOR_NEW_DATA",
   "same_data_trials_used": 600,
@@ -44,5 +45,5 @@
   "production_or_champion_modified": false,
   "registered_future_oos_modified": false,
   "quality_condition": "attention",
-  "derived_quality": "CURRENT"
+  "derived_quality": "REFRESHED"
 }
