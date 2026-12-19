@@ -70,3 +70,9 @@ not a general-purpose, unlimited, unconstrained artificial intelligence.
 For a verified same-history v4 plateau below the trial cap, the scheduler checks the partial 64-world calibration state and the latest recursive journal snapshot. While these agree, result-completion events defer optional recursive optimization. Scheduled starts are eligible at JST hours divisible by three, or six when the best historical candidate predates the entire last batch. This uses the actual start hour, so delayed schedules can miss a slot.
 
 The Actions summary reports up to three generations for historical review only. Neither interim prospective scores nor the calibration p-value control allocation. Manual runs, code changes and new histories retain their existing checks. The independent v4 validation, publication, prospective scoring and model permissions remain unchanged. Inconsistent metadata falls back to full validation.
+
+## Historical selection diversity (2026-12-19 JST)
+
+Each formula is scored on the same 24 chronological prefixes. Record seven-bit sets (seven selected positions in a 37-bit mask) using stable ranking. Keep the best historical fitness first and scan lower-ranked candidates in descending fitness, breaking ties by earlier generation. Each new archive member must differ from **every** retained member on at least 12 draws, with at least 24 total number substitutions across those draws. These are exploratory design choices. They do not estimate winning probability. Leave unfilled slots empty. Prefer different input feature sets for recombination when possible. Different feature names alone do not prove independent strategies.
+
+On evaluator or input changes, replay stored formulas before applying the filter. Old journal records remain immutable. Exact expression deduplication is independent of this historical output filter. The production model, prospective evaluation and trial limits are unchanged.

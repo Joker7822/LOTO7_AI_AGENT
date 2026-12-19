@@ -215,7 +215,10 @@ def alter(parent: str, peer: str, move: str, rng: np.random.Generator) -> str:
 
 def assessment(features: list[dict[str, np.ndarray]], outcomes: np.ndarray,
                expression: str) -> dict:
-    parse_expression(expression)
+    tree = parse_expression(expression)
+    inputs = sorted({node.id for node in ast.walk(tree)
+                     if isinstance(node, ast.Name) and node.id in FEATURE_NAMES})
+    masks = []
     log_edges, hits = [], []
     if len(features) != EVALUATION_ROUNDS or len(outcomes) != len(features):
         raise ValueError("invalid historical evaluation interval")
@@ -224,12 +227,16 @@ def assessment(features: list[dict[str, np.ndarray]], outcomes: np.ndarray,
         y = result.astype(np.float64)
         edge = y * np.log(q / EXPECTED) + (1.0 - y) * np.log((1.0 - q) / (1.0 - EXPECTED))
         log_edges.append(float(edge.mean()))
-        hits.append(int(y[np.argsort(-q, kind="stable")[:PICKS]].sum()))
+        selected = np.argsort(-q, kind="stable")[:PICKS]
+        masks.append(sum(1 << int(index) for index in selected))
+        hits.append(int(y[selected].sum()))
     blocks = [float(np.mean(log_edges[i:i + 8])) for i in (0, 8, 16)]
     return {
         "fitness": float(np.mean(log_edges) - .12 * np.std(blocks) - 0.0000001 * len(expression)),
         "mean_log_edge_vs_uniform": float(np.mean(log_edges)),
         "mean_top7_hits": float(np.mean(hits)),
+        "top7_masks": masks,
+        "feature_inputs": inputs,
         "historical_selection_only": True,
         "prospective_improvement_proven": False,
     }
@@ -259,11 +266,24 @@ def reload_checkpoint(out: Path) -> tuple[dict | None, list[dict]]:
     return state, chain
 
 
+def distance(left: list[int], right: list[int]) -> tuple[int, int]:
+    """Count differing draws and total substitutions, ignoring within-set order."""
+    if len(left) != EVALUATION_ROUNDS or len(right) != EVALUATION_ROUNDS:
+        raise ValueError("incomplete top-seven history")
+    differences = [(a ^ b).bit_count() // 2 for a, b in zip(left, right)]
+    return sum(d > 0 for d in differences), sum(differences)
+
+
+def separated(left, right):
+    draws, changes = distance(left["assessment"]["top7_masks"], right["assessment"]["top7_masks"])
+    return draws >= EVALUATION_ROUNDS // 2 and changes >= EVALUATION_ROUNDS
+
+
 def elites(items: list[dict], count: int = 10) -> list[dict]:
     result, used = [], set()
     for item in sorted(items, key=lambda c: (-c["assessment"]["fitness"], c["generation"])):
         expr = item["expression"]
-        if expr not in used:
+        if expr not in used and all(separated(item, other) for other in result):
             result.append(item)
             used.add(expr)
         if len(result) >= count:
@@ -345,18 +365,20 @@ def cycle(root: Path, *, steps: int | None = None, seconds: float = 25.0) -> dic
     policy = copy.deepcopy(state["mutation_policy"]) if state else {
         move: {"trials": 0, "wins": 0} for move in MOVES
     }
-    if state and state.get("evaluation_data_sha256") != source["data_sha256"]:
-        # Historical scores are never compared across distinct data revisions.
-        rescored = []
-        for old in elites([*archive, champion]):
-            fresh = copy.deepcopy(old)
-            fresh["assessment"] = assessment(f, outcomes, fresh["expression"])
-            fresh["research_data_sha256"] = source["data_sha256"]
-            rescored.append(fresh)
-        archive = elites(rescored)
-        champion = archive[0] if archive else None
-        policy = {move: {"trials": 0, "wins": 0} for move in MOVES}
     scope = evaluation_scope(x, source["data_sha256"])
+    changed = state and state.get("evaluation_data_sha256") != source["data_sha256"]
+    if state and (changed or state.get("recent_candidate_memory", {}).get("scope") != scope):
+        # Rebuild signatures before filtering legacy entries. Never rewrite past snapshots.
+        rescored = {}
+        for old in [champion, *archive]:
+            expr = old["expression"]
+            if expr not in rescored:
+                rescored[expr] = dict(old, assessment=assessment(f, outcomes, expr),
+                                      research_data_sha256=source["data_sha256"])
+        archive = elites(list(rescored.values()))
+        champion = archive[0]
+        if changed:
+            policy = {move: {"trials": 0, "wins": 0} for move in MOVES}
     recent = restore_recent(state, scope)
     traces = []
     start = time.monotonic()
@@ -372,7 +394,10 @@ def cycle(root: Path, *, steps: int | None = None, seconds: float = 25.0) -> dic
         move = str(rng.choice(MOVES, p=adapt_probabilities(policy)))
         parent = champion if not archive or rng.random() < .6 else archive[int(rng.integers(len(archive)))]
         parent_expr = parent["expression"] if parent else "uniform"
-        peer = archive[int(rng.integers(len(archive)))]["expression"] if archive else "hot20"
+        # Prefer a different feature set for recombination when available.
+        peers = [other for other in archive if other["assessment"]["feature_inputs"]
+                 != parent["assessment"]["feature_inputs"]] or archive
+        peer = peers[int(rng.integers(len(peers)))]["expression"] if peers else "hot20"
         expr = "uniform" if champion is None else alter(parent_expr, peer, move, rng)
         identity = candidate_identity(expr)
         prior_status = recent.get(identity)
@@ -409,8 +434,8 @@ def cycle(root: Path, *, steps: int | None = None, seconds: float = 25.0) -> dic
         policy[move]["trials"] += 1
         if improvement:
             policy[move]["wins"] += 1
-            champion = cand
         archive = elites([*archive, cand])
+        champion = archive[0]
         traces.append({"generation": generation, "move": move,
                        "fitness": result["fitness"], "expression_sha256": digest(expr),
                        "identity_sha256": identity, "status": "assessed"})
@@ -420,7 +445,15 @@ def cycle(root: Path, *, steps: int | None = None, seconds: float = 25.0) -> dic
         return state
     if champion is None:
         raise ValueError("no initial research genome")
+    pairs = [distance(a["assessment"]["top7_masks"], b["assessment"]["top7_masks"])
+             for i, a in enumerate(archive) for b in archive[:i]]
     result = {
+        "archive_diversity": {
+            "members": len(archive), "pair_count": len(pairs),
+            "feature_sets": len({tuple(a["assessment"]["feature_inputs"]) for a in archive}),
+            "min_different_draws": min((d for d, _ in pairs), default=None),
+            "min_substitutions": min((n for _, n in pairs), default=None),
+        },
         "version": VERSION, "generations_total": generation,
         "evaluation_data_sha256": source["data_sha256"],
         "latest_verification": source["latest_verification"],
@@ -481,6 +514,7 @@ def cycle(root: Path, *, steps: int | None = None, seconds: float = 25.0) -> dic
         f"- Exact duplicate skips: **{duplicate_skips}** (known invalid: {invalid_skips})\n"
         f"- Newly invalid assessments: **{invalid_evaluations}**\n"
         f"- Mutation policy learned: **{dict((k, round(v, 3)) for k, v in result['mutation_probabilities'].items())}**\n"
+        f"- Historical archive diversity: {result['archive_diversity']}\n"
         f"- Historical selection fitness: **{champion['assessment']['fitness']:+.8f}**\n"
         f"- Independent draw-source verified: **{source['independent_source_verified']}**\n"
         f"- Draw history SHA256: {source['data_sha256']}\n\n"
