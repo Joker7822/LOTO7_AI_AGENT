@@ -48,3 +48,40 @@ class MethodTests(unittest.TestCase):
         self.assertEqual(review.decision(26,True,True,[-1]),"stop_review")
         self.assertEqual(review.decision(26,True,False,[1]),"stop_review")
         self.assertEqual(review.decision(26,True,True,[1]),"human_review")
+
+
+class WorkloadTests(unittest.TestCase):
+    def test_pair_counts(self):
+        a = [set(range(7)) for _ in range(24)]
+        b = [set(range(1,8)) for _ in range(24)]
+        self.assertEqual(review.overlap([a,a,b]), dict(common_total=456,identical_pairs=24,pairs=72))
+        with self.assertRaises(ValueError):
+            review.overlap([a,a,b[:-1]])
+
+    def test_no_cross_history_gain(self):
+        entry = dict(candidate_attempts=50, candidates_evaluated=40, duplicate_skips=10,
+                     last_generation=100, evaluation_data_sha256="a", best_historical_fitness=.02,
+                     snapshot={"recent_candidate_memory":{"scope":"same"}})
+        prev = dict(entry, last_generation=50, best_historical_fitness=.01)
+        self.assertAlmostEqual(review.cost(entry,prev)["gain_per_1000"],.25)
+        self.assertIsNone(review.cost(entry,dict(prev,evaluation_data_sha256="b"))["gain_per_1000"])
+        with self.assertRaises(ValueError):
+            review.cost(dict(entry,duplicate_skips=9),prev)
+
+    def test_actual_replay_when_current(self):
+        path = OUT/"recursive_self_evolution_state.json"
+        if not path.exists():
+            self.skipTest("fixture predates recursive research")
+        state = json.loads(path.read_bytes())
+        import hashlib
+        digest = hashlib.sha256((OUT.parent/"loto7.csv").read_bytes()).hexdigest()
+        if (state.get("evaluation_data_sha256") != digest or not state.get("independent_source_verified")
+                or not state.get("recent_candidate_memory")):
+            self.skipTest("no current verified checkpoint")
+        data = review.recursive_review(OUT,state["recorded_rounds"])
+        self.assertTrue(data["historical_only"])
+        self.assertEqual(data["pairs"],72)
+        self.assertLessEqual(data["common_total"],504)
+        self.assertNotIn("expression",json.dumps(data))
+        with self.assertRaises(ValueError):
+            review.recursive_review(OUT,state["recorded_rounds"]+1)

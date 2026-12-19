@@ -1,6 +1,6 @@
 import { WORKER_NAMES, AXIS_LABELS } from "./research-health.mjs?v=20261218-four-axis";
 import { predictionTabFromHash, predictionTabView } from "./prediction-tabs.mjs?v=20261126-live-v2-cohort";
-import { loadPublishedSnapshot, SERIES_TABS } from "./telemetry.mjs?v=20261218-method";
+import { loadPublishedSnapshot, SERIES_TABS, sensitivity } from "./telemetry.mjs?v=20261219-review";
 import {
   LEVEL_LABELS, buildView, percent, displayMetric
 } from "./model.mjs?v=20261123-simplified-view";
@@ -736,11 +736,18 @@ export function renderResearchHealth(ops){
   }
 }
 
-function renderMethodReview(v){
+function renderMethodReview(v,r){
   const root=clear("method-review");
   if(!root)return;
   if(!v){root.append(node("p","muted","比較の根拠を確認できないため判定を保留しています。"));return;}
   const names={random:"一様ランダム",champion:"Champion",matched_ensemble:"同条件の32組平均"};
+  const notes={
+    incomplete_26_draw_future_holdout:"検証があと"+(26-v.history.length)+"回必要",
+    confirmation_rule_not_prefrozen_before_first_outcome:"初回結果より前に判定基準を固定していないため、回数を満たしても新たな事前登録が必要",
+    no_confirmed_prospective_predictive_edge:"将来データでの優位性が未確認",
+    random_baseline_promotion_gate_not_met:"ランダム比較の採用条件が未達",
+    matched_ensemble_promotion_gate_not_met:"32組平均との比較条件が未達"
+  };
   const states={diagnostic_only:"参考評価のみ・判定基準の事前登録なし",collecting:"将来検証中",stop_review:"採用見送り・研究継続の要否を審査",human_review:"人による採用審査の対象"};
   const n=v.history.length;
   root.append(node("p","science-note",states[v.status]+" ／ 検証 "+n+"/26回・除外 "+v.excluded+"回"));
@@ -750,15 +757,37 @@ function renderMethodReview(v){
     const s=v.summary[k], item=node("div");
     item.append(node("small","",label+"との差"),node("strong","",(s.mean>0?"+":"")+s.mean.toFixed(4)),
       node("small","",s.wins+"勝 / "+n+"回"));
+    const range=sensitivity(v.history,k);
+    if(range)item.append(node("small","","1回ずつ除いた平均差 "+range.map(x=>x.toFixed(4)).join(" ～ ")));
     grid.append(item);
   }
   root.append(grid,node("p","science-note","候補の平均スコアから比較対象の平均を引いた値です。同点は勝ちに含めません。モデルの採用・停止は自動実行しません。"));
+  if(n>=2)root.append(node("p","muted","1回ずつ除いた範囲がゼロをまたぐと、どの回を除くかで優劣が逆転します。この範囲は信頼区間ではありません。"));
+  if(Array.isArray(v.review_blockers) && v.review_blockers.length){
+    root.append(node("h4","","本番採用に向けた未達項目"));
+    const list=node("ul","muted");
+    for(const code of v.review_blockers)list.append(node("li","",Object.hasOwn(notes,code)?notes[code]:"追加の監査確認が必要"));
+    root.append(list);
+  }
   if(v.reference_disagreement)root.append(node("p","muted","比較対象によって優劣が変わります。"));
   if(v.weakening.length)root.append(node("p","muted","前半の優位が後半に消失（各"+Math.floor(n/2)+"回）："+v.weakening.map(k=>names[k]).join("、")+"。過学習の有無は未確定です。"));
   const details=node("details","incident-log");
   details.append(node("summary","","回別の差を見る（ランダム ／ Champion ／ 32組平均）"));
   for(const x of [...v.history].reverse())details.append(node("p","muted","第"+x.round+"回　"+Object.keys(names).map(k=>x[k].toFixed(4)).join(" ／ ")));
   root.append(details);
+  root.append(node("h4","","別研究の診断 · 過去データで選んだ上位3候補"));
+  if(!r){root.append(node("p","muted","同じ抽せん履歴での再評価を確認できません。"));return;}
+  const diagnostics=node("div","prediction-summary-grid");
+  for(const [label,value,caption] of [
+    ["候補間の共通数字",(r.common_total/r.pairs).toFixed(2)+" / 7","全数字一致 "+r.identical_pairs+" / 72組"],
+    ["重複で省略した試行",r.skipped+" / "+r.attempts,"直近の評価試行 "+r.evaluated+"件"],
+    ["評価試行1,000件あたりの適合度差",r.gain_per_1000===null?"比較不可":r.gain_per_1000.toExponential(3),"上位3候補の適合度の幅 "+r.fitness_spread.toExponential(3)]
+  ]){
+    const item=node("div");
+    item.append(node("small","",label),node("strong","",value),node("small","",caption));
+    diagnostics.append(item);
+  }
+  root.append(diagnostics,node("p","muted","第"+r.round+"回までの直近24回で、各回の上位7数字を3通りの候補ペアで比較。過去の同じデータでの反復選抜には過学習のリスクがあります。評価試行数は計算量の目安で、将来の当選率や処理時間を示しません。"));
 }
 function renderHistory(ops) {
   const area=clear("reliability-grid");
@@ -825,7 +854,7 @@ async function refresh(){
     renderQuickPrediction(ops);
     renderPredictionTabs(ops,view);
     renderProgress(view);renderResearch(view);renderOperations(view);renderRoiCashV2(ops);renderIssuedPredictions(ops);renderRecoveredPrediction(ops);
-    renderMethodReview(ops.methodReview);renderHistory(ops);renderResearchHealth(ops);renderWorkflowStatus(ops);renderR25Oos(ops);renderPredictionMetrics(ops);renderProspective(ops);renderScientific(ops);renderAlwaysOn(ops);renderResearchApplication(ops);renderResearchPriorities(ops);renderCommandCenter(ops);appendOperationalWarnings(ops);
+    renderMethodReview(ops.methodReview,ops.recursiveReview);renderHistory(ops);renderResearchHealth(ops);renderWorkflowStatus(ops);renderR25Oos(ops);renderPredictionMetrics(ops);renderProspective(ops);renderScientific(ops);renderAlwaysOn(ops);renderResearchApplication(ops);renderResearchPriorities(ops);renderCommandCenter(ops);appendOperationalWarnings(ops);
     set("alerts-count",view.handoffs.length+view.inconsistencies.length+ops.alerts.length+" 件");
     document.title=(view.state==="ok"?"● ":view.state==="watch"?"◐ ":"！ ")+"LOTO7 AI AGENT | 現在の状態";
   }catch(e){

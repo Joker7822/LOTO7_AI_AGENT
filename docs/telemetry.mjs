@@ -706,6 +706,7 @@ export function normalizeSnapshot(snapshot, now = new Date()) {
     predictionMetrics,
     r25Oos,
     researchHealth,
+    recursiveReview: validateRecursive(snapshot.method_review?.recursive, snapshot.sources.source?.latest?.round, outdated),
     methodReview: validateReview(snapshot.method_review,series.portfolio,outdated,snapshot.sources.champion?.model_version),
     reliability: reliabilityRows(snapshot.research_reliability, outdated),
     prizeTotals: normalizePrizeTotals(snapshot.prize_totals),
@@ -819,4 +820,24 @@ export function validateReview(v, points, outdated, champion){
      (n===26 && v.status!=="stop_review" && !(v.status==="human_review" && v.registered_before_results && Math.min(...means)>0)) ||
      v.reference_disagreement!==(Math.min(...means)<0 && Math.max(...means)>0))return null;
   return v;
+}
+
+
+export function validateRecursive(r, latest, outdated){
+  if(outdated || !r || r.historical_only!==true || !Number.isSafeInteger(latest) || latest<24 ||
+    r.round!==latest || r.pairs!==72 || ![r.common_total,r.identical_pairs,r.attempts,r.skipped,r.evaluated]
+      .every(x=>Number.isSafeInteger(x)&&x>=0) || r.identical_pairs>72 ||
+    r.common_total<7*r.identical_pairs || r.common_total>432+r.identical_pairs ||
+    r.attempts<1 || r.attempts!==r.skipped+r.evaluated ||
+    !Number.isFinite(r.fitness_spread) || r.fitness_spread<0 ||
+    (r.gain_per_1000!==null && (!r.evaluated || !Number.isFinite(r.gain_per_1000))))return null;
+  return r;
+}
+
+export function sensitivity(history, key){
+  if(history.length<2)return null;
+  const values=history.map(x=>x[key]);
+  const total=values.reduce((a,b)=>a+b,0);
+  const n=values.length-1;
+  return [(total-Math.max(...values))/n,(total-Math.min(...values))/n];
 }
