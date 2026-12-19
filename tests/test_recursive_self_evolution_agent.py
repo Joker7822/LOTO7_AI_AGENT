@@ -378,3 +378,59 @@ def test_every_retained_profile_replays_and_stays_bounded(root):
         keys.append(agent.profile_key(c["input_effects"]))
     assert all(keys.count(k)<=2 for k in keys)
     assert len(set(keys)) == state["archive_diversity"]["effective_profiles"]
+
+
+def scalar_window(features, expression):
+    return np.stack([agent.expression_inclusion(row, expression) for row in features])
+
+
+def test_batched_probabilities_match_each_scalar_row(root):
+    x, _ = history(root)
+    f, _ = agent.evaluation_cache(x)
+    for expr in ("uniform", "2", "hot20", "hot80 - cold20", "tanh(gap + pair)",
+                 "sqrt(abs(decay - cold20) + 0.01)", "10 * hot20 * hot20"):
+        expected = scalar_window(f,expr)
+        np.testing.assert_array_equal(agent._window_inclusion(f,expr),expected)
+        np.testing.assert_array_equal(agent._window_inclusion(f[::-1],expr),expected[::-1])
+    for invalid in ("hot20 / (uniform - uniform)", "log1p(-uniform)", "uniform[0]"):
+        with pytest.raises(ValueError):
+            agent._window_inclusion(f,invalid)
+
+
+def test_cached_batch_keeps_evolution_identical_to_scalar(root, tmp_path, monkeypatch):
+    copy_root = tmp_path/"scalar"
+    shutil.copytree(root,copy_root)
+    fast = agent.cycle(root, steps=60)
+    monkeypatch.setattr(agent, "_window_inclusion", scalar_window)
+    slow = agent.cycle(copy_root, steps=60)
+    assert fast == slow
+    for name in (agent.STATE,agent.LEDGER,agent.PROGRAM,agent.REPORT):
+        assert (root/"loto7_agent_output"/name).read_bytes() == (copy_root/"loto7_agent_output"/name).read_bytes()
+
+
+def test_bounded_caches_preserve_validation_and_mutable_inputs():
+    agent._compiled.cache_clear()
+    with pytest.raises(ValueError):
+        agent._compiled("uniform ** 2")
+    assert agent._compiled.cache_info().currsize == 0
+    assert agent._compiled("uniform")[0] is agent._compiled("uniform")[0]
+    assert agent._compiled.cache_info().maxsize == 256
+    left, right = [127]*24, [127]*24
+    agent._mask_distance.cache_clear()
+    assert agent.distance(left,right) == agent.distance(left,right) == (0,0)
+    assert agent._mask_distance.cache_info().hits == 1
+    assert agent._mask_distance.cache_info().maxsize == 1024
+    right[0] <<= 1
+    assert agent.distance(left,right) == (1,1)
+
+
+def test_neutral_windows_share_only_current_data(root):
+    x,_ = history(root)
+    f, y = agent.evaluation_cache(x)
+    windows = {key: agent._neutral_rows(f,names) for key,names in agent.FAMILIES.items()}
+    assert windows["frequency20"][0]["hot20"] is f[0]["uniform"]
+    assert windows["frequency20"][0]["gap"] is f[0]["gap"]
+    assert windows["frequency20"][0]["hot20"] is not f[0]["hot20"]
+    expr = "tanh(hot20 + gap - pair)"
+    record = agent.assessment(f,y,expr)
+    assert agent.input_profile(f,expr,record,neutral_windows=windows) == agent.input_profile(f,expr,record)

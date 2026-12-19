@@ -15,6 +15,7 @@ import argparse
 import ast
 import copy
 import hashlib
+from functools import lru_cache
 import json
 import math
 import os
@@ -123,12 +124,18 @@ def parse_expression(source: str) -> ast.Expression:
     return tree
 
 
-def expression_inclusion(feats: dict[str, np.ndarray], expression: str) -> np.ndarray:
+@lru_cache(maxsize=256)
+def _compiled(expression: str):
+    """Only cache validated code and immutable names. Never retain a draw or mutable AST."""
     tree = parse_expression(expression)
-    env = {**FUNCTIONS, **feats}
+    inputs = tuple(sorted({node.id for node in ast.walk(tree)
+                           if isinstance(node, ast.Name) and node.id in FEATURE_NAMES}))
+    return compile(tree, "<evolved-math-expression>", "eval"), inputs
+
+
+def _odds(feats, code):
     with np.errstate(all="ignore"):
-        raw = eval(compile(tree, "<evolved-math-expression>", "eval"),
-                   {"__builtins__": {}}, env)
+        raw = eval(code, {"__builtins__": {}}, {**FUNCTIONS, **feats})
     if np.isscalar(raw):
         a = np.full(NUMBERS, raw, dtype=np.float64)
     else:
@@ -136,7 +143,11 @@ def expression_inclusion(feats: dict[str, np.ndarray], expression: str) -> np.nd
     if a.shape != (NUMBERS,) or not np.all(np.isfinite(a)) or np.max(np.abs(a)) > 1e8:
         raise ValueError("evolved expression produced invalid scores")
     normalized = np.clip((a - a.mean()) / (1.0 + a.std()), -5.0, 5.0)
-    odds = np.exp(normalized)
+    return np.exp(normalized)
+
+
+def expression_inclusion(feats: dict[str, np.ndarray], expression: str) -> np.ndarray:
+    odds = _odds(feats, _compiled(expression)[0])
     lo, hi = 0.0, 50.0
     for _ in range(58):
         mid = (lo + hi) / 2
@@ -147,6 +158,24 @@ def expression_inclusion(feats: dict[str, np.ndarray], expression: str) -> np.nd
             lo = mid
     q = np.clip(odds * ((lo + hi) / 2), 1e-9, 1 - 1e-9)
     if not np.isclose(q.sum(), PICKS, rtol=0, atol=1e-8):
+        raise ValueError("not a calibrated inclusion vector")
+    return q
+
+
+def _window_inclusion(features, expression):
+    # Preserve scalar evaluation and reduction order per row, including stable ties.
+    code, _ = _compiled(expression)
+    odds = np.stack([_odds(f, code) for f in features])
+    lo = np.zeros((len(features), 1))
+    hi = np.full_like(lo, 50.0)
+    for _ in range(58):
+        mid = (lo + hi) / 2
+        q = np.clip(odds * mid, 1e-9, 1 - 1e-9)
+        high = q.sum(axis=1, keepdims=True) > PICKS
+        hi = np.where(high, mid, hi)
+        lo = np.where(high, lo, mid)
+    q = np.clip(odds * ((lo + hi) / 2), 1e-9, 1 - 1e-9)
+    if not np.all(np.isclose(q.sum(axis=1), PICKS, rtol=0, atol=1e-8)):
         raise ValueError("not a calibrated inclusion vector")
     return q
 
@@ -215,15 +244,12 @@ def alter(parent: str, peer: str, move: str, rng: np.random.Generator) -> str:
 
 def assessment(features: list[dict[str, np.ndarray]], outcomes: np.ndarray,
                expression: str) -> dict:
-    tree = parse_expression(expression)
-    inputs = sorted({node.id for node in ast.walk(tree)
-                     if isinstance(node, ast.Name) and node.id in FEATURE_NAMES})
+    inputs = list(_compiled(expression)[1])
     masks = []
     log_edges, hits = [], []
     if len(features) != EVALUATION_ROUNDS or len(outcomes) != len(features):
         raise ValueError("invalid historical evaluation interval")
-    for f, result in zip(features, outcomes):
-        q = expression_inclusion(f, expression)
+    for q, result in zip(_window_inclusion(features, expression), outcomes):
         y = result.astype(np.float64)
         edge = y * np.log(q / EXPECTED) + (1.0 - y) * np.log((1.0 - q) / (1.0 - EXPECTED))
         log_edges.append(float(edge.mean()))
@@ -270,6 +296,11 @@ def distance(left: list[int], right: list[int]) -> tuple[int, int]:
     """Count differing draws and total substitutions, ignoring within-set order."""
     if len(left) != EVALUATION_ROUNDS or len(right) != EVALUATION_ROUNDS:
         raise ValueError("incomplete top-seven history")
+    return _mask_distance(tuple(left), tuple(right))
+
+
+@lru_cache(maxsize=1024)
+def _mask_distance(left, right):
     differences = [(a ^ b).bit_count() // 2 for a, b in zip(left, right)]
     return sum(d > 0 for d in differences), sum(differences)
 
@@ -285,7 +316,11 @@ FAMILIES = {"frequency20": ("hot20", "cold20"), "frequency80": ("hot80",),
 PROFILE_LIMIT = 2
 
 
-def input_profile(features, expression, assessment):
+def _neutral_rows(features, names):
+    return [{**f, **{name: f["uniform"] for name in names}} for f in features]
+
+
+def input_profile(features, expression, assessment, *, neutral_windows=None):
     """Perturb one input family at a time without consulting the draw outcomes."""
     masks = assessment["top7_masks"]
     if len(features) != EVALUATION_ROUNDS or len(masks) != len(features):
@@ -294,18 +329,16 @@ def input_profile(features, expression, assessment):
     for family, names in FAMILIES.items():
         if not set(names).intersection(assessment["feature_inputs"]):
             continue
-        changed = 0
-        for f, mask in zip(features, masks):
-            neutral = {**f, **{name: f["uniform"] for name in names}}
-            try:
-                q = expression_inclusion(neutral, expression)
-            except (ValueError, ArithmeticError, TypeError):
-                # A singular formula does not earn diversity credit for this family.
-                changed = None
-                break
-            selected = np.argsort(-q, kind="stable")[:PICKS]
-            changed += sum(1 << int(i) for i in selected) != mask
-        effects[family] = changed
+        neutral = (neutral_windows[family] if neutral_windows is not None
+                   else _neutral_rows(features, names))
+        try:
+            qs = _window_inclusion(neutral, expression)
+        except (ValueError, ArithmeticError, TypeError):
+            effects[family] = None
+            continue
+        top = np.argsort(-qs, axis=1, kind="stable")[:, :PICKS]
+        effects[family] = sum(sum(1 << int(i) for i in row) != mask
+                              for row, mask in zip(top, masks))
     return effects
 
 
@@ -313,14 +346,15 @@ def profile_key(effects):
     return tuple(sorted(k for k,n in effects.items() if n is not None and n >= 6))
 
 
-def elites(items: list[dict], count: int = 10, *, features=None) -> list[dict]:
+def elites(items: list[dict], count: int = 10, *, features=None, neutral_windows=None) -> list[dict]:
     result, used, profiles = [], set(), {}
     for item in sorted(items, key=lambda c: (-c["assessment"]["fitness"], c["generation"])):
         expr = item["expression"]
         if expr not in used and all(separated(item, other) for other in result):
             if features is not None:
                 if "input_effects" not in item:
-                    item["input_effects"] = input_profile(features, expr, item["assessment"])
+                    item["input_effects"] = input_profile(features, expr, item["assessment"],
+                                                         neutral_windows=neutral_windows)
                 key = profile_key(item["input_effects"])
                 if profiles.get(key, 0) >= PROFILE_LIMIT:
                     continue
@@ -398,6 +432,8 @@ def cycle(root: Path, *, steps: int | None = None, seconds: float = 25.0) -> dic
     root = root.resolve()
     x, source = history(root)
     f, outcomes = evaluation_cache(x)
+    # Only reuse views inside this cycle, never across history or evaluator changes.
+    neutral_windows = {k: _neutral_rows(f, names) for k, names in FAMILIES.items()}
     out = root / "loto7_agent_output"
     state, chain = reload_checkpoint(out)
     generation_start = state["generations_total"] if state else 0
@@ -418,7 +454,7 @@ def cycle(root: Path, *, steps: int | None = None, seconds: float = 25.0) -> dic
                                       research_data_sha256=source["data_sha256"])
         for old in rescored.values():
             old.pop("input_effects", None)
-        archive = elites(list(rescored.values()), features=f)
+        archive = elites(list(rescored.values()), features=f, neutral_windows=neutral_windows)
         champion = archive[0]
         if changed:
             policy = {move: {"trials": 0, "wins": 0} for move in MOVES}
@@ -478,7 +514,7 @@ def cycle(root: Path, *, steps: int | None = None, seconds: float = 25.0) -> dic
         if improvement:
             policy[move]["wins"] += 1
         if len(archive) < 10 or result["fitness"] > archive[-1]["assessment"]["fitness"]:
-            archive = elites([*archive, cand], features=f)
+            archive = elites([*archive, cand], features=f, neutral_windows=neutral_windows)
         champion = archive[0]
         traces.append({"generation": generation, "move": move,
                        "fitness": result["fitness"], "expression_sha256": digest(expr),

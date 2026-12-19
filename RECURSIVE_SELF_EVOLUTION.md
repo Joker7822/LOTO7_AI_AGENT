@@ -82,3 +82,9 @@ On evaluator or input changes, replay stored formulas before applying the filter
 For a candidate eligible by score and seven-number separation, replace each referenced input family with the uniform vector and recompute the top seven on the same 24 prefixes. Group hot20 with cold20, ignore constants and test hot80, decay, gap and pair separately. A family belongs to a candidate's profile if at least six sets change. An undefined calculation gives no credit for that family. Store the counts in the journal snapshot and prefer peers with a different profile. At most two members of one profile can occupy the ten archive slots. The original fitness ranking determines which survive.
 
 These exploratory thresholds address concentration. They do not demonstrate causal independence or predictive improvement. Perturbation adds computation within the existing time slice. Evaluation counts still measure proposed formula assessments, excluding the extra feature perturbations.
+
+## Batched historical evaluation (2026-12-20 JST)
+
+The 24 prior-only rows share a compiled, validated expression. Each row retains its own normalized odds and independent 58-step calibration interval. Stable ordering, clipping, rejection rules, fitness and the diversity thresholds remain unchanged. The one-draw function is the regression reference. Tests compare probability arrays and fixed-generation snapshots against row-wise evaluation.
+
+Cache limits are 256 validated programs and 1,024 immutable mask pairs. Neutralized feature views are created within a single cycle. Historical evaluations and their outcomes do not enter either process-wide cache. A fixed time slice may now explore more generations, so compare deterministic results at equal generation counts. An evaluator change starts a new cache scope.
