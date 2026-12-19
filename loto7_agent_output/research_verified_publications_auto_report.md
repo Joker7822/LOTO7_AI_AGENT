@@ -3,10 +3,10 @@
 - Research source draw (NOT current lottery result): #708
 - DOI candidates: 30
 - Attempted this cycle: 3 / 3 max
-- Next rotation index: 12
-- Source SHA256: `c4b4961f5a4bd8c6ee139c873db229afd9c7432d0183ec9e634bb6d206872c6d`
-- SHA chain tip: `a71431506f952cb307132a55d83b326669227cd7e92af335554ed3b0a16201c0`
-- Run (UTC): 2026-12-18T22:45:38+00:00
+- Next rotation index: 15
+- Source SHA256: `8668622da9ac00aea6369a496aab5cc755da6efcea8605f615b78a6e4428816e`
+- SHA chain tip: `6b08d8df4df0ca9fa6a7731347e2a69e82becd4d7218edeebab884542d869cda`
+- Run (UTC): 2026-12-19T06:09:07+00:00
 
 ## Bibliographic status
 - conflict_do_not_use: 0
@@ -17,9 +17,9 @@
 - unavailable: 0
 
 ## DOI records checked this cycle
-- `10.5194/egusphere-egu24-8807`: **two_provider_bibliography_matched**
-- `10.2139/ssrn.7350238`: **two_provider_bibliography_matched**
-- `10.2139/ssrn.6078546`: **two_provider_bibliography_matched**
+- `10.2139/ssrn.7346738`: **two_provider_bibliography_matched**
+- `10.2139/ssrn.7338919`: **two_provider_bibliography_matched**
+- `10.2139/ssrn.5946791`: **two_provider_bibliography_matched**
 
 **Independent Crossref/OpenAlex matching checks DOI, title and year,
 not peer-review status, full-text accuracy, reproducibility or real
