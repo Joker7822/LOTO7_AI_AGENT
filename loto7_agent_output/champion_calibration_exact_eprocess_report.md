@@ -3,7 +3,7 @@
 - version: **champion-calibration-exact-eprocess-v1**
 - preregistered at JST: **2026-09-01T12:31:54+09:00**
 - starts target: **round 693**
-- fixed horizon: **15/26 trusted draws**
+- fixed horizon: **16/26 trusted draws**
 - null: **conditional_on_the_past_each_future_winning_7_set_is_uniform_over_all_C(37,7)_subsets**
 - exact MGF: **without-replacement elementary-symmetric DP**
 - lambda mixture: **0.25, 0.5, 1.0, 2.0, 4.0**
@@ -12,12 +12,12 @@
 
 ## Current evidence
 
-- mean log edge vs Uniform: **-0.00127161**
-- log-score mixture e-value: **0.13183571**
-- mean Brier improvement vs Uniform: **-0.00007204**
-- Brier mixture e-value: **0.13208378**
-- mean actual-mass delta vs Uniform: **+0.00003227**
-- rank preserved: **15/15**
+- mean log edge vs Uniform: **-0.00153599**
+- log-score mixture e-value: **0.11178698**
+- mean Brier improvement vs Uniform: **-0.00008712**
+- Brier mixture e-value: **0.11167701**
+- mean actual-mass delta vs Uniform: **-0.00003089**
+- rank preserved: **16/16**
 
 ## Fixed claim rule
 
