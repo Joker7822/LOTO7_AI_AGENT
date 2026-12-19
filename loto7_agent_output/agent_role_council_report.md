@@ -1,9 +1,9 @@
 # LOTO7 AI Agent — Role Council
 
-- checked JST: **2026-12-19T09:01:15+09:00**
+- checked JST: **2026-12-19T10:01:55+09:00**
 - latest round: **708**
 - overall: **WATCH**
-- input snapshot SHA256: 0b151f946a44ef8aef7e6a7ceaa70c6a4c98a9ebd1e62e5cf515fc384141d334
+- input snapshot SHA256: c396fdc4c5098ca833f612a8b70f40d14401006a9ff740b48c05b63413bad2ed
 - **Read-only advice; never promote, publish, freeze or backfill.**
 
 ## Role checks
