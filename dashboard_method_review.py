@@ -80,9 +80,69 @@ def compare(state, champion, rows, matched, latest):
                 and sum(p[k] for p in history[-half:]) <= 0]
     return {"weakening":reversal, "status":decision(n, registered, gate["candidate_review_ready"], means),
             "candidate":candidate, "champion":champion, "history":history, "summary":summaries,
-            "excluded":len(rows)-n, "registered_before_results":registered,
+            "review_blockers":gate["reasons"], "excluded":len(rows)-n, "registered_before_results":registered,
             "reference_disagreement":min(means) < 0 < max(means),
             "automatic_promotion":False, "automatic_stop":False}
+
+
+def overlap(picks):
+    """Pairwise common numbers for the three historical candidates by draw."""
+    require(len(picks) == 3 and all(len(series) == 24 for series in picks))
+    counts = []
+    for group in zip(*picks):
+        require(all(len(row) == 7 and set(row) <= set(range(37)) for row in group))
+        counts.extend(len(group[i] & group[j]) for i,j in ((0,1),(0,2),(1,2)))
+    return {"common_total":sum(counts), "identical_pairs":counts.count(7), "pairs":len(counts)}
+
+
+def cost(entry, previous):
+    attempts, evaluated, skipped = (entry[k] for k in
+        ("candidate_attempts", "candidates_evaluated", "duplicate_skips"))
+    require(all(type(x) is int and x >= 0 for x in (attempts,evaluated,skipped))
+            and attempts == evaluated + skipped and attempts > 0)
+    gain = None
+    if (evaluated and previous and previous["evaluation_data_sha256"] == entry["evaluation_data_sha256"]
+            and previous["last_generation"] + attempts == entry["last_generation"]
+            and previous["snapshot"].get("recent_candidate_memory",{}).get("scope")
+            == entry["snapshot"]["recent_candidate_memory"]["scope"]):
+        gain = (score(entry["best_historical_fitness"]) - score(previous["best_historical_fitness"])) * 1000 / evaluated
+    return dict(attempts=attempts, evaluated=evaluated, skipped=skipped, gain_per_1000=gain)
+
+
+def recursive_review(out, latest):
+    """Replay already selected formulas on historical inputs, without executing generated programs."""
+    import recursive_self_evolution_runtime as runtime
+    import numpy as np
+
+    state, chain = runtime.reload_checkpoint(out)
+    require(state and chain and state == json.loads((out/runtime.STATE).read_bytes()))
+    x, meta = runtime.history(out.parent)
+    digest = meta["data_sha256"]
+    require(len(x) == latest == state["recorded_rounds"] and state["evaluation_rounds"] == 24
+            and state["evaluation_data_sha256"] == digest == chain[-1]["evaluation_data_sha256"]
+            and meta["independent_source_verified"] is True and state["independent_source_verified"] is True
+            and json.loads((out/"source_validation.json").read_bytes())["verification_provenance"]["draw_csv_sha256"] == digest
+            and state["recent_candidate_memory"]["scope"] == runtime.evaluation_scope(x,digest))
+    features, outcomes = runtime.evaluation_cache(x)
+    best = state["hall_of_fame"][:3]
+    require(len(best) == 3 and best[0] == state["research_champion"]
+            and len({c["expression"] for c in best}) == 3)
+    picks, scores = [], []
+    for c in best:
+        require(c["research_data_sha256"] == digest)
+        expression = c["expression"]
+        replay = runtime.assessment(features, outcomes, expression)
+        require(c["assessment"]["historical_selection_only"] is True
+                and c["assessment"]["prospective_improvement_proven"] is False)
+        for field in ("fitness", "mean_log_edge_vs_uniform", "mean_top7_hits"):
+            require(abs(score(replay[field])-score(c["assessment"][field])) < 1e-10)
+        scores.append(replay["fitness"])
+        picks.append([set(np.argsort(-runtime.expression_inclusion(f,expression),kind="stable")[:7])
+                      for f in features])
+    require(scores == sorted(scores,reverse=True)
+            and abs(scores[0]-score(chain[-1]["best_historical_fitness"])) < 1e-10)
+    return dict(round=latest, historical_only=True, fitness_spread=scores[0]-scores[-1],
+                **overlap(picks), **cost(chain[-1],chain[-2] if len(chain)>1 else None))
 
 
 def project(out: Path, latest):
@@ -92,7 +152,12 @@ def project(out: Path, latest):
         with (out/name).open(encoding="utf-8-sig", newline="") as f:
             return list(csv.DictReader(f))
     try:
-        return compare(read("future_holdout_state.json"), read("model_champion.json")["model_version"],
+        result = compare(read("future_holdout_state.json"), read("model_champion.json")["model_version"],
                        ledger("future_holdout_results.csv"), ledger("future_holdout_matched_ensemble_results.csv"), latest)
     except (OSError, ValueError, TypeError, KeyError, AttributeError, OverflowError, csv.Error, IndexError):
         return {"status":"unverified"}
+    try:
+        result["recursive"] = recursive_review(out,latest)
+    except (OSError, ImportError, ValueError, TypeError, KeyError, AttributeError, ArithmeticError, IndexError, RuntimeError):
+        result["recursive"] = None
+    return result
