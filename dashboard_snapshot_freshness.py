@@ -16,6 +16,11 @@ def refresh_required(path: Path, now: datetime) -> bool:
         snapshot = json.loads(path.read_text(encoding="utf-8"))
         if snapshot.get("version") != "loto7-ops-snapshot-v1":
             return True
+        # An evaluator rollout may publish before its first matching checkpoint.
+        # Let the post-research heartbeat retry that missing comparison promptly.
+        review = snapshot.get("method_review")
+        if isinstance(review, dict) and "recursive" in review and review["recursive"] is None:
+            return True
         created = datetime.fromisoformat(snapshot["generated_at_jst"])
         if created.tzinfo is None:
             return True
