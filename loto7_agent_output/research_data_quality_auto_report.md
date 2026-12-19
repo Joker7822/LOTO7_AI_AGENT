@@ -1,6 +1,6 @@
 # Autonomous research data-quality audit
 
-- Checked: 2026-12-19T14:42:09+09:00
+- Checked: 2026-12-19T23:37:53+09:00
 - Draw history: 1..708; rows=708
 - Two independent published sources matched: True
 - Next official result deadline: 2026-12-25T20:30:00+09:00
@@ -9,13 +9,12 @@
 - Original protocol: BLOCKED_MISSING_PREFROZEN_701
 - Derived quality files: REFRESHED
 - Registered science stale: True
-- Priority queue stale: True
+- Priority queue stale: False
 - Original-protocol retry suppressed: True
 - Allowed existing recovery workflow: none
 
 ## Current issues
 - BLOCKED_MISSING_PREFROZEN_701
-- PRIORITY_QUEUE_HELD_BY_ORIGINAL_FREEZE_BLOCK
 
 The missing original #701 pre-draw freeze cannot be restored
 by replay. Preserve the old reports and use only separately
