@@ -1,10 +1,10 @@
 # Autonomous WATCH improvement (research-only, auditable)
 
-- Time UTC: 2026-12-19T09:45:07+00:00
+- Time UTC: 2026-12-19T09:46:59+00:00
 - Result: **research_fix_checked_only_not_production_resolved**
 - Trusted source: True; round #708
 - Champion (unchanged): `baseline-5fdb8dc2ad`
-- Council evidence: fresh_read_only_review; snapshot 7a3c27aa4fd00e9ee770ce4caed7a0aa77c265f2781d76900ae594ee1970baad
+- Council evidence: fresh_read_only_review; snapshot 961b5efd933b1aada23195b21cebb72620f436b42574cbb9e22f9d963ae7c0f5
 - Budget: VALIDATION_ONLY / 600/800
 
 ## PAIR_CONTEXT_INT8_OVERFLOW
