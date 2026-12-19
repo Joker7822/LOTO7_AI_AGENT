@@ -21,69 +21,69 @@
   "online_decay": 0.995,
   "min_train": 100,
   "evaluated_rounds": 60,
-  "evaluated_round_start": 648,
-  "evaluated_round_end": 707,
-  "data_sha256": "8c9cbd09b7602d51321b28265addcf082154d7277deeb4e5f80d1df219ec1b81",
+  "evaluated_round_start": 649,
+  "evaluated_round_end": 708,
+  "data_sha256": "32f6e1595f52a5abc316631f82262cb44b9aaf52c022e71bf708de3f78fe6576",
   "scout": {
-    "mean_log_edge_vs_uniform": -7.65493598360728e-05,
-    "mean_brier_edge_vs_uniform": -2.2712698077259618e-05,
+    "mean_log_edge_vs_uniform": -7.59886900173895e-05,
+    "mean_brier_edge_vs_uniform": -2.2548165537130314e-05,
     "mean_top7_hits": 1.3833333333333333,
     "mean_weights": {
-      "uniform": 0.6005491486716218,
-      "bayes_short40": 0.11607199372803007,
-      "bayes_long160": 0.06040995547136469,
-      "momentum_shrink": 0.22296890212898351
+      "uniform": 0.6013831403254373,
+      "bayes_short40": 0.11538924902719438,
+      "bayes_long160": 0.06006390763068704,
+      "momentum_shrink": 0.22316370301668137
     },
     "last_prior_only_weights": {
-      "uniform": 0.6255111544488331,
-      "bayes_short40": 0.09608370506907302,
-      "bayes_long160": 0.049682153958639425,
-      "momentum_shrink": 0.2287229865234545
+      "uniform": 0.6305575651844807,
+      "bayes_short40": 0.09353563522389496,
+      "bayes_long160": 0.049847876929693204,
+      "momentum_shrink": 0.2260589226619312
     },
     "rank_bucket_calibration": [
       {
         "rank_bucket": "1-7",
         "realized_frequency": 0.1976190476190476,
-        "predicted_probability": 0.19386618681158266,
+        "predicted_probability": 0.19384586030450465,
         "observations": 420
       },
       {
         "rank_bucket": "8-14",
         "realized_frequency": 0.18571428571428572,
-        "predicted_probability": 0.1906556540393242,
+        "predicted_probability": 0.1906507017187771,
         "observations": 420
       },
       {
         "rank_bucket": "15-37",
         "realized_frequency": 0.18768115942028984,
-        "predicted_probability": 0.18731943974102835,
+        "predicted_probability": 0.18732713329726206,
         "observations": 1380
       }
     ],
     "log_edge_paired_bootstrap_95": {
-      "mean": -7.65493598360728e-05,
-      "low95": -0.00043153312624777304,
-      "high95": 0.00028458379526734583
+      "mean": -7.59886900173895e-05,
+      "low95": -0.0004303567082556414,
+      "high95": 0.00029503850677977224
     }
   },
   "v2_reference": {
     "available": true,
     "same_historical_rounds": true,
-    "mean_log_edge": -5.550995614405548e-05,
+    "mean_log_edge": -4.335512261224213e-05,
     "mean_top7_hits": 1.5666666666666667,
-    "mean_brier_edge": -1.8407013757744857e-05
+    "mean_brier_edge": -1.4684986417942691e-05
   },
   "full_budget_fair_draw_null": {
     "worlds": 64,
     "matching_algorithm_and_history_length": true,
-    "mean_log_edge": 1.6109568318627274e-05,
-    "log_edge_null_p95": 0.0002520061819562436,
-    "top7_null_mean": 1.3361979166666669,
+    "mean_log_edge": 1.8033993689984373e-05,
+    "log_edge_null_p95": 0.0002516545837512691,
+    "top7_null_mean": 1.3372395833333333,
     "simulation_seed": 74190329,
     "synthetic_worlds_not_prospective_evidence": true
   },
   "synthetic_null_p_log_edge": 0.7384615384615385,
-  "synthetic_null_p_top7": 0.35384615384615387,
+  "synthetic_null_p_top7": 0.36923076923076925,
   "agent_roles": {
     "hypothesis_engineer": "Construct fixed uniform, shrinkage-frequency and momentum experts.",
     "online_calibration_specialist": "Update weights using strictly previous outcomes and proper log score.",
