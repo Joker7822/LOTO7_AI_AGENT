@@ -64,3 +64,9 @@ not a general-purpose, unlimited, unconstrained artificial intelligence.
 ## Registered dependency isolation (2026-12-16 JST)
 
 `recursive_self_evolution_agent.py` is retained byte-for-byte at the preregistered v3 scientific version. Live recursive research runs `recursive_self_evolution_runtime.py`, retaining the wide-integer feature calculation and duplicate-candidate memory. The next normal research checkpoint generates code importing the live runtime. Historical registered evidence is not rewritten. A changed evaluator identity invalidates the recent-candidate cache, not the historical journal.
+
+## Validation priority (2026-12-19 JST)
+
+For a verified same-history v4 plateau below the trial cap, the scheduler checks the partial 64-world calibration state and the latest recursive journal snapshot. While these agree, result-completion events defer optional recursive optimization. Scheduled starts are eligible at JST hours divisible by three, or six when the best historical candidate predates the entire last batch. This uses the actual start hour, so delayed schedules can miss a slot.
+
+The Actions summary reports up to three generations for historical review only. Neither interim prospective scores nor the calibration p-value control allocation. Manual runs, code changes and new histories retain their existing checks. The independent v4 validation, publication, prospective scoring and model permissions remain unchanged. Inconsistent metadata falls back to full validation.
