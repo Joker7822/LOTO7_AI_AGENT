@@ -23,6 +23,10 @@ test("reject stale history, impossible overlap and unbalanced work counts",()=>{
     attempts:100,skipped:20,evaluated:80,gain_per_1000:null,fitness_spread:0.01};
   assert.equal(validateRecursive(r,708,false),r);
   assert.equal(validateRecursive(r,708,true),null);
+  const measured={...r,effective_profiles:2,unknown_effects:0};
+  assert.equal(validateRecursive(measured,708,false),measured);
+  assert.equal(validateRecursive({...measured,effective_profiles:1},708,false),null);
+  assert.equal(validateRecursive({...measured,unknown_effects:16},708,false),null);
   for(const diff of [{round:707},{historical_only:false},{common_total:457},{skipped:21},
     {gain_per_1000:Infinity},{fitness_spread:-1}])assert.equal(validateRecursive({...r,...diff},708,false),null);
 });

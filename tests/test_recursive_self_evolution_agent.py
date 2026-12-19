@@ -345,3 +345,36 @@ def test_migrate_and_replay_real_history_in_isolation(tmp_path):
         report = recursive_review(out,state["recorded_rounds"])
         assert report["historical_only"] and report["identical_pairs"] <= 36
         assert report["common_total"] <= 432
+
+
+def test_input_effects_ignore_constants_and_coincident_feature_names(root):
+    x, _ = history(root)
+    f, y = agent.evaluation_cache(x)
+    def measure(expr):
+        return agent.input_profile(f, expr, agent.assessment(f,y,expr))
+    assert measure("uniform") == {}
+    assert measure("hot20 + 0 * pair")["cooccurrence"] == 0
+    assert agent.profile_key(measure("hot20 + uniform")) == ("frequency20",)
+    assert agent.profile_key(measure("cold20")) == ("frequency20",)
+    assert agent.profile_key({"x":5,"y":6,"z":None}) == ("y",)
+
+
+def test_elites_limit_same_effective_inputs_and_keep_best():
+    def item(i, effects):
+        return dict(expression=str(i), generation=i, input_effects=effects,
+                    assessment=dict(fitness=10-i, top7_masks=[127 << (7*i)]*24))
+    pool = [item(1,{"frequency20":24}),item(2,{"frequency20":18,"interval":2}),
+            item(3,{"frequency20":6}),item(4,{"interval":24})]
+    assert [c["generation"] for c in agent.elites(pool[::-1],features=[])] == [1,2,4]
+
+
+def test_every_retained_profile_replays_and_stays_bounded(root):
+    state = agent.cycle(root,steps=40)
+    x, _ = history(root)
+    features, _ = agent.evaluation_cache(x)
+    keys = []
+    for c in state["hall_of_fame"]:
+        assert c["input_effects"] == agent.input_profile(features,c["expression"],c["assessment"])
+        keys.append(agent.profile_key(c["input_effects"]))
+    assert all(keys.count(k)<=2 for k in keys)
+    assert len(set(keys)) == state["archive_diversity"]["effective_profiles"]

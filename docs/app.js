@@ -1,6 +1,6 @@
 import { WORKER_NAMES, AXIS_LABELS } from "./research-health.mjs?v=20261218-four-axis";
 import { predictionTabFromHash, predictionTabView } from "./prediction-tabs.mjs?v=20261126-live-v2-cohort";
-import { loadPublishedSnapshot, SERIES_TABS, sensitivity } from "./telemetry.mjs?v=20261219-review";
+import { loadPublishedSnapshot, SERIES_TABS, sensitivity } from "./telemetry.mjs?v=20261220-inputs";
 import {
   LEVEL_LABELS, buildView, percent, displayMetric
 } from "./model.mjs?v=20261123-simplified-view";
@@ -786,6 +786,12 @@ function renderMethodReview(v,r){
     const item=node("div");
     item.append(node("small","",label),node("strong","",value),node("small","",caption));
     diagnostics.append(item);
+  }
+  if(r.effective_profiles){
+    root.append(node("p","science-note","上位3候補で選択に影響した特徴の組み合わせは"+r.effective_profiles+"種類。"+
+      "特徴を種類ごとに一定値に置き換え、24回中6回以上で上位7数字が変わるかを調べました。"+
+      (r.unknown_effects?"計算できなかった候補と特徴の組み合わせは"+r.unknown_effects+"件です。":"")+
+      "この違いだけでは予測手法の独立性は確認できません。"));
   }
   root.append(diagnostics,node("p","muted","第"+r.round+"回までの直近24回で、各回の上位7数字を3通りの候補ペアで比較。過去の同じデータでの反復選抜には過学習のリスクがあります。評価試行数は計算量の目安で、将来の当選率や処理時間を示しません。"));
 }

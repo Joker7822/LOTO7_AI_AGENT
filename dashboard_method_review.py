@@ -127,7 +127,8 @@ def recursive_review(out, latest):
     best = state["hall_of_fame"][:3]
     require(len(best) == 3 and best[0] == state["research_champion"]
             and len({c["expression"] for c in best}) == 3)
-    picks, scores = [], []
+    picks, scores, profiles = [], [], []
+    unknown = 0
     for c in best:
         require(c["research_data_sha256"] == digest)
         expression = c["expression"]
@@ -136,12 +137,18 @@ def recursive_review(out, latest):
                 and c["assessment"]["prospective_improvement_proven"] is False)
         for field in ("fitness", "mean_log_edge_vs_uniform", "mean_top7_hits"):
             require(abs(score(replay[field])-score(c["assessment"][field])) < 1e-10)
+        effects = runtime.input_profile(features,expression,replay)
+        require(effects == c["input_effects"])
+        profiles.append(runtime.profile_key(effects))
+        unknown += sum(v is None for v in effects.values())
         scores.append(replay["fitness"])
         picks.append([set(np.argsort(-runtime.expression_inclusion(f,expression),kind="stable")[:7])
                       for f in features])
     require(scores == sorted(scores,reverse=True)
             and abs(scores[0]-score(chain[-1]["best_historical_fitness"])) < 1e-10)
-    return dict(round=latest, historical_only=True, fitness_spread=scores[0]-scores[-1],
+    require(all(profiles.count(key) <= runtime.PROFILE_LIMIT for key in profiles))
+    return dict(round=latest, historical_only=True, effective_profiles=len(set(profiles)),
+                unknown_effects=unknown, fitness_spread=scores[0]-scores[-1],
                 **overlap(picks), **cost(chain[-1],chain[-2] if len(chain)>1 else None))
 
 
