@@ -288,3 +288,60 @@ def test_live_generated_program_uses_isolated_runtime():
     program = agent.generated_source("uniform", 1)
     assert "from recursive_self_evolution_runtime import" in program
     assert "from recursive_self_evolution_agent import" not in program
+
+
+def test_prediction_distance_and_fitness_priority():
+    def row(start):
+        return 127 << start
+    def item(gen, masks):
+        return dict(expression=str(gen), generation=gen,
+                    assessment=dict(fitness=1/gen, top7_masks=masks))
+    same = [row(0)] * 24
+    one_draw = same[:23] + [row(8)]
+    narrow = same[:12] + [row(1)]*12
+    boundary = same[:12] + [row(2)]*12
+    assert agent.distance(same, boundary) == (12,24)
+    choices = [item(i, sig) for i,sig in enumerate(
+        [same, same, one_draw, narrow, boundary, [row(10)]*24],1)]
+    assert [v["generation"] for v in agent.elites(choices[::-1])] == [1,5,6]
+    with pytest.raises(ValueError):
+        agent.distance(same, narrow[:-1])
+
+
+def test_stable_top_seven_and_distinct_formulas(root):
+    x, _ = history(root)
+    f,y = agent.evaluation_cache(x)
+    a = agent.assessment(f,y,"hot20")
+    b = agent.assessment(f,y,"hot20 * 1.0")
+    assert agent.candidate_identity("hot20") != agent.candidate_identity("hot20 * 1.0")
+    assert a["top7_masks"] == b["top7_masks"]
+    assert a["feature_inputs"] == ["hot20"]
+    assert all(mask.bit_count() == 7 for mask in a["top7_masks"])
+    assert agent.assessment(f,y,"uniform")["top7_masks"] == [127]*24
+
+
+def test_migrate_and_replay_real_history_in_isolation(tmp_path):
+    source = Path(__file__).resolve().parents[1]
+    folder = source/"loto7_agent_output"
+    if not (folder/agent.STATE).exists():
+        pytest.skip("historical fixture predates recursive agent")
+    out = tmp_path/"loto7_agent_output"
+    out.mkdir()
+    shutil.copy(source/"loto7.csv", tmp_path/"loto7.csv")
+    for name in (agent.STATE,agent.LEDGER,"source_validation.json"):
+        shutil.copy(folder/name,out/name)
+    old = (out/agent.LEDGER).read_bytes()
+    before = json.loads((out/agent.STATE).read_bytes())
+    state = agent.cycle(tmp_path,steps=80)
+    assert (out/agent.LEDGER).read_bytes().startswith(old)
+    assert state["research_champion"] == state["hall_of_fame"][0]
+    assert not any(state["authority"].values())
+    if before["evaluation_data_sha256"] == state["evaluation_data_sha256"] and (
+            before["independent_source_verified"] == state["independent_source_verified"]):
+        assert state["research_champion"]["assessment"]["fitness"] >= (
+            before["research_champion"]["assessment"]["fitness"] - 1e-10)
+    if state["independent_source_verified"]:
+        from dashboard_method_review import recursive_review
+        report = recursive_review(out,state["recorded_rounds"])
+        assert report["historical_only"] and report["identical_pairs"] <= 36
+        assert report["common_total"] <= 432

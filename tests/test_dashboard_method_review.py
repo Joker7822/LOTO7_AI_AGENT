@@ -78,6 +78,14 @@ class WorkloadTests(unittest.TestCase):
         if (state.get("evaluation_data_sha256") != digest or not state.get("independent_source_verified")
                 or not state.get("recent_candidate_memory")):
             self.skipTest("no current verified checkpoint")
+        import recursive_self_evolution_runtime as runtime
+        x, _ = runtime.history(OUT.parent)
+        if (state["recent_candidate_memory"]["scope"] != runtime.evaluation_scope(x,digest)
+                or len(state["hall_of_fame"]) < 3):
+            # A code rollout may precede the next signed-off research checkpoint.
+            with self.assertRaises(ValueError):
+                review.recursive_review(OUT,state["recorded_rounds"])
+            return
         data = review.recursive_review(OUT,state["recorded_rounds"])
         self.assertTrue(data["historical_only"])
         self.assertEqual(data["pairs"],72)
