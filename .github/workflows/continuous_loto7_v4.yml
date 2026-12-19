@@ -6,6 +6,7 @@ on:
     paths:
       - ".github/workflows/continuous_loto7_v4.yml"
       - "loto7_v4_runner.py"
+      - "scripts/v4_publication_window.sh"
       - "research_v4_no_production.py"
       - "strict_oos_governance.py"
       - "future_holdout_evidence.py"
@@ -50,6 +51,8 @@ on:
     # While WAIT_FOR_NEW_DATA, continue result checks after the Friday draw.
     # 09:00-13:00 UTC = 18:00-22:00 JST.
     - cron: "0 9-13 * * 5"
+    # Resume after the protected Friday publication window (17:10 JST).
+    - cron: "10 8 * * 5"
   workflow_run:
     workflows: ["Friday Result Check Watchdog", "LOTO7 Independent Result Corroboration"]
     types: [completed]
@@ -60,13 +63,45 @@ permissions:
   contents: write
   actions: write
 
-concurrency:
-  group: continuous-loto7-evolution
-  cancel-in-progress: false
-
 jobs:
-  continuous-research:
+  check-result-change:
     if: >-
+      github.event_name == 'workflow_run' &&
+      github.event.workflow_run.name == 'Friday Result Check Watchdog' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.event != 'pull_request'
+    permissions:
+      actions: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      unchanged: ${{ steps.inspect.outputs.unchanged }}
+    steps:
+      - id: inspect
+        name: Ignore only confirmed no-op result checks before acquiring the writer lock
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UPSTREAM: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        run: |
+          set -euo pipefail
+          endpoint="repos/$GITHUB_REPOSITORY/actions/runs/$UPSTREAM/attempts/$ATTEMPT/jobs"
+          result=$(gh api "$endpoint" --jq '[.jobs[] | select(.name == "ensure-result-check" and .conclusion == "success") | .steps[] | select(.name == "Recover missing results or reconciliation from fresh main") | .conclusion] == ["skipped"]' || echo false)
+          if [[ "$result" == true ]]; then
+            echo "unchanged=true" >> "$GITHUB_OUTPUT"
+            echo "No result recovery performed by $UPSTREAM. Writer queue unchanged." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  continuous-research:
+    needs: check-result-change
+    concurrency:
+      group: continuous-loto7-evolution
+      cancel-in-progress: false
+    if: >-
+      !cancelled() &&
+      needs.check-result-change.outputs.unchanged != 'true' &&
       github.ref == 'refs/heads/main' &&
       (github.event_name != 'workflow_run' ||
        (github.event.workflow_run.conclusion == 'success' &&
@@ -316,6 +351,11 @@ jobs:
               break
             fi
 
+            if bash scripts/v4_publication_window.sh; then
+              echo "Friday publication window: no new research iteration" >> "$GITHUB_STEP_SUMMARY"
+              if [ "$ITERATION" -eq 0 ]; then exit 0; fi
+              break
+            fi
             if [ "$LAST_FETCH" -eq 0 ] || [ $((NOW - LAST_FETCH)) -ge 3600 ]; then
               refresh_sources
             fi
@@ -547,6 +587,10 @@ jobs:
           )
           if [ "$MODE" = "WAIT_FOR_NEW_DATA" ]; then
             echo "WAIT_FOR_NEW_DATA: successor dispatch suppressed. Scheduled source checks remain active."
+            exit 0
+          fi
+          if bash scripts/v4_publication_window.sh; then
+            echo "Friday publication window: successor deferred" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           gh workflow run continuous_loto7_v4.yml --repo "$GITHUB_REPOSITORY" --ref main
