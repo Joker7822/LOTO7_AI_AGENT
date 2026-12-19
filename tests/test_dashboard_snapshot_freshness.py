@@ -62,3 +62,13 @@ def test_exact_evidence_dedup_only_ignores_snapshot_creation_metadata(tmp_path):
     assert not equivalent_recent(old,new,now-timedelta(seconds=1))
     new.write_text("not-json")
     assert not equivalent_recent(old,new,now)
+
+
+def test_recent_snapshot_with_pending_recursive_replay_retries(tmp_path):
+    now = datetime(2026, 12, 19, 9, 30, tzinfo=timezone.utc)
+    path = tmp_path/"snapshot.json"
+    for replay, expected in [(None, True), ({"historical_only": True, "pairs": 72}, False)]:
+        path.write_text(json.dumps({"version": "loto7-ops-snapshot-v1",
+                                    "generated_at_jst": now.isoformat(),
+                                    "method_review": {"recursive": replay}}))
+        assert refresh_required(path, now) is expected
