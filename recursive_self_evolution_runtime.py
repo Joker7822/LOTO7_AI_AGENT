@@ -279,11 +279,52 @@ def separated(left, right):
     return draws >= EVALUATION_ROUNDS // 2 and changes >= EVALUATION_ROUNDS
 
 
-def elites(items: list[dict], count: int = 10) -> list[dict]:
-    result, used = [], set()
+# hot20 and cold20 encode the same history. A constant is not an independent input.
+FAMILIES = {"frequency20": ("hot20", "cold20"), "frequency80": ("hot80",),
+            "recency": ("decay",), "interval": ("gap",), "cooccurrence": ("pair",)}
+PROFILE_LIMIT = 2
+
+
+def input_profile(features, expression, assessment):
+    """Perturb one input family at a time without consulting the draw outcomes."""
+    masks = assessment["top7_masks"]
+    if len(features) != EVALUATION_ROUNDS or len(masks) != len(features):
+        raise ValueError("incomplete feature history")
+    effects = {}
+    for family, names in FAMILIES.items():
+        if not set(names).intersection(assessment["feature_inputs"]):
+            continue
+        changed = 0
+        for f, mask in zip(features, masks):
+            neutral = {**f, **{name: f["uniform"] for name in names}}
+            try:
+                q = expression_inclusion(neutral, expression)
+            except (ValueError, ArithmeticError, TypeError):
+                # A singular formula does not earn diversity credit for this family.
+                changed = None
+                break
+            selected = np.argsort(-q, kind="stable")[:PICKS]
+            changed += sum(1 << int(i) for i in selected) != mask
+        effects[family] = changed
+    return effects
+
+
+def profile_key(effects):
+    return tuple(sorted(k for k,n in effects.items() if n is not None and n >= 6))
+
+
+def elites(items: list[dict], count: int = 10, *, features=None) -> list[dict]:
+    result, used, profiles = [], set(), {}
     for item in sorted(items, key=lambda c: (-c["assessment"]["fitness"], c["generation"])):
         expr = item["expression"]
         if expr not in used and all(separated(item, other) for other in result):
+            if features is not None:
+                if "input_effects" not in item:
+                    item["input_effects"] = input_profile(features, expr, item["assessment"])
+                key = profile_key(item["input_effects"])
+                if profiles.get(key, 0) >= PROFILE_LIMIT:
+                    continue
+                profiles[key] = profiles.get(key, 0) + 1
             result.append(item)
             used.add(expr)
         if len(result) >= count:
@@ -375,7 +416,9 @@ def cycle(root: Path, *, steps: int | None = None, seconds: float = 25.0) -> dic
             if expr not in rescored:
                 rescored[expr] = dict(old, assessment=assessment(f, outcomes, expr),
                                       research_data_sha256=source["data_sha256"])
-        archive = elites(list(rescored.values()))
+        for old in rescored.values():
+            old.pop("input_effects", None)
+        archive = elites(list(rescored.values()), features=f)
         champion = archive[0]
         if changed:
             policy = {move: {"trials": 0, "wins": 0} for move in MOVES}
@@ -395,8 +438,8 @@ def cycle(root: Path, *, steps: int | None = None, seconds: float = 25.0) -> dic
         parent = champion if not archive or rng.random() < .6 else archive[int(rng.integers(len(archive)))]
         parent_expr = parent["expression"] if parent else "uniform"
         # Prefer a different feature set for recombination when available.
-        peers = [other for other in archive if other["assessment"]["feature_inputs"]
-                 != parent["assessment"]["feature_inputs"]] or archive
+        peers = [other for other in archive if profile_key(other["input_effects"])
+                 != profile_key(parent["input_effects"])] or archive
         peer = peers[int(rng.integers(len(peers)))]["expression"] if peers else "hot20"
         expr = "uniform" if champion is None else alter(parent_expr, peer, move, rng)
         identity = candidate_identity(expr)
@@ -434,7 +477,8 @@ def cycle(root: Path, *, steps: int | None = None, seconds: float = 25.0) -> dic
         policy[move]["trials"] += 1
         if improvement:
             policy[move]["wins"] += 1
-        archive = elites([*archive, cand])
+        if len(archive) < 10 or result["fitness"] > archive[-1]["assessment"]["fitness"]:
+            archive = elites([*archive, cand], features=f)
         champion = archive[0]
         traces.append({"generation": generation, "move": move,
                        "fitness": result["fitness"], "expression_sha256": digest(expr),
@@ -450,6 +494,7 @@ def cycle(root: Path, *, steps: int | None = None, seconds: float = 25.0) -> dic
     result = {
         "archive_diversity": {
             "members": len(archive), "pair_count": len(pairs),
+            "effective_profiles": len({profile_key(a["input_effects"]) for a in archive}),
             "feature_sets": len({tuple(a["assessment"]["feature_inputs"]) for a in archive}),
             "min_different_draws": min((d for d, _ in pairs), default=None),
             "min_substitutions": min((n for _, n in pairs), default=None),

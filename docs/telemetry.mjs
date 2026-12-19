@@ -825,6 +825,8 @@ export function validateReview(v, points, outdated, champion){
 
 export function validateRecursive(r, latest, outdated){
   if(outdated || !r || r.historical_only!==true || !Number.isSafeInteger(latest) || latest<24 ||
+    (r.effective_profiles!==undefined && (![2,3].includes(r.effective_profiles) ||
+      !Number.isSafeInteger(r.unknown_effects) || r.unknown_effects<0 || r.unknown_effects>15)) ||
     r.round!==latest || r.pairs!==72 || ![r.common_total,r.identical_pairs,r.attempts,r.skipped,r.evaluated]
       .every(x=>Number.isSafeInteger(x)&&x>=0) || r.identical_pairs>72 ||
     r.common_total<7*r.identical_pairs || r.common_total>432+r.identical_pairs ||
