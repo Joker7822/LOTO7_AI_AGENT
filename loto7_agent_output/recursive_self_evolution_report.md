@@ -1,13 +1,13 @@
 # Recursive self-evolution (research-only)
 
-- Total evolving program generations: **703037** (no global cap)
-- Last-run mutation attempts: **6152**
-- Historical assessment attempts: **4572**
-- Exact duplicate skips: **1580** (known invalid: 0)
-- Newly invalid assessments: **17**
-- Mutation policy learned: **{'restart': 0.198, 'splice': 0.198, 'tune': 0.208, 'wrap': 0.198, 'crossover': 0.198}**
-- Historical archive diversity: {'members': 10, 'pair_count': 45, 'effective_profiles': 6, 'feature_sets': 8, 'min_different_draws': 18, 'min_substitutions': 24}
-- Historical selection fitness: **+0.01160563**
+- Total evolving program generations: **712124** (no global cap)
+- Last-run mutation attempts: **9087**
+- Historical assessment attempts: **6522**
+- Exact duplicate skips: **2565** (known invalid: 0)
+- Newly invalid assessments: **19**
+- Mutation policy learned: **{'restart': 0.198, 'splice': 0.198, 'tune': 0.209, 'wrap': 0.198, 'crossover': 0.198}**
+- Historical archive diversity: {'members': 10, 'pair_count': 45, 'effective_profiles': 5, 'feature_sets': 7, 'min_different_draws': 16, 'min_substitutions': 24}
+- Historical selection fitness: **+0.01197302**
 - Independent draw-source verified: **True**
 - Draw history SHA256: 32f6e1595f52a5abc316631f82262cb44b9aaf52c022e71bf708de3f78fe6576
 
@@ -35,16 +35,16 @@ No feedback to evolution, budget, registered evidence or production.
 
 | Archive generation | Worst 8-draw edge | Positive in all three blocks |
 |---:|---:|---|
-| 703000 | +0.00153870 | yes |
-| 702870 | +0.00418709 | yes |
-| 702869 | +0.00308030 | yes |
-| 702598 | +0.00211497 | yes |
-| 694552 | +0.00263553 | yes |
-| 697426 | +0.00119838 | yes |
-| 700049 | +0.00429269 | yes |
-| 701779 | +0.00385274 | yes |
-| 690642 | +0.00349976 | yes |
-| 702740 | +0.00016146 | yes |
+| 711897 | +0.00212470 | yes |
+| 711756 | +0.00463871 | yes |
+| 711202 | +0.00326950 | yes |
+| 711845 | +0.00257770 | yes |
+| 706387 | +0.00200868 | yes |
+| 710465 | +0.00088732 | yes |
+| 709464 | +0.00428287 | yes |
+| 710197 | +0.00349794 | yes |
+| 711550 | +0.00031903 | yes |
+| 712097 | +0.00365082 | yes |
 
 ### Search reliability
 
@@ -58,7 +58,7 @@ No interval for future draws. Two marginal intervals, no joint coverage claim.
 | Random search | -0.00116464 | -0.00022996 | +0.00045116 |
 
 Both margins positive in 0/12 seeds.
-Archive IDs positive after removing any one draw per block: [702870, 702869, 700049, 701779, 690642]
+Archive IDs positive after removing any one draw per block: [711756, 711202, 711845, 709464, 710197, 712097]
 Review requires both positive lower bounds and deletion stability in addition to the original rules.
 
 ### Uniform synthetic histories
@@ -70,3 +70,22 @@ Apparent gain means positive selection score and nonpositive test score.
 |---:|---:|---:|---:|---:|
 | 16 | 32 | 15 | +0.00050252 | -0.00044038 |
 | 64 | 32 | 20 | +0.00143786 | -0.00092595 |
+
+### Feature group audit
+
+Fixed evolution formulas, one family replaced with uniform inputs at a time.
+Delta = full minus neutralized log score. Positive favors keeping the family.
+Block deltas follow the three test periods above, averaged over 12 seeds.
+Changed counts score differences above 1e-12 among 36 paired evaluations.
+RETEST / CHECK_REMOVAL require consistent block means and a strict seed majority in every block.
+Losses counts negative deltas per block out of 12. MEANS labels lack majority support in at least one block.
+Order favors RETEST then positive mean delta per estimated input term per number.
+Work is a feature construction proxy, not elapsed time. Exploratory only. No automatic changes.
+
+| Family | Without | Delta | Block 1 | Block 2 | Block 3 | Changed | Losses | Work | Priority | Status |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| recency | -0.00215450 | +0.00035985 | +0.00137715 | -0.00008683 | -0.00021077 | 17/36 | 1/4/2 | 160.0 | 2.249e-06 | MIXED |
+| interval | -0.00186688 | +0.00007222 | -0.00027251 | +0.00018482 | +0.00030436 | 15/36 | 4/3/1 | 695.5 | 1.038e-07 | MIXED |
+| cooccurrence | -0.00132700 | -0.00046765 | -0.00177031 | -0.00011754 | +0.00048489 | 24/36 | 9/4/1 | 25733.5 | 0.000e+00 | MIXED |
+| frequency20 | -0.00099252 | -0.00080214 | -0.00215510 | -0.00014224 | -0.00010907 | 27/36 | 10/5/4 | 20.0 | 0.000e+00 | NEGATIVE_MEANS |
+| frequency80 | -0.00166992 | -0.00012474 | -0.00028042 | -0.00004677 | -0.00004702 | 9/36 | 3/3/1 | 80.0 | 0.000e+00 | NEGATIVE_MEANS |
