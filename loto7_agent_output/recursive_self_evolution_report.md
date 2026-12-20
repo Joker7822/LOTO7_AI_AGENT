@@ -1,13 +1,13 @@
 # Recursive self-evolution (research-only)
 
-- Total evolving program generations: **721715** (no global cap)
-- Last-run mutation attempts: **9591**
-- Historical assessment attempts: **6911**
-- Exact duplicate skips: **2680** (known invalid: 0)
-- Newly invalid assessments: **23**
+- Total evolving program generations: **730426** (no global cap)
+- Last-run mutation attempts: **8711**
+- Historical assessment attempts: **6304**
+- Exact duplicate skips: **2407** (known invalid: 0)
+- Newly invalid assessments: **18**
 - Mutation policy learned: **{'restart': 0.198, 'splice': 0.198, 'tune': 0.209, 'wrap': 0.198, 'crossover': 0.198}**
 - Historical archive diversity: {'members': 10, 'pair_count': 45, 'effective_profiles': 5, 'feature_sets': 6, 'min_different_draws': 18, 'min_substitutions': 24}
-- Historical selection fitness: **+0.01203316**
+- Historical selection fitness: **+0.01225337**
 - Independent draw-source verified: **True**
 - Draw history SHA256: 32f6e1595f52a5abc316631f82262cb44b9aaf52c022e71bf708de3f78fe6576
 
@@ -35,16 +35,16 @@ No feedback to evolution, budget, registered evidence or production.
 
 | Archive generation | Worst 8-draw edge | Positive in all three blocks |
 |---:|---:|---|
-| 719768 | +0.00230336 | yes |
-| 720403 | +0.00559381 | yes |
-| 721543 | +0.00327122 | yes |
-| 721527 | +0.00245164 | yes |
-| 719751 | +0.00458289 | yes |
-| 706387 | +0.00200868 | yes |
-| 716713 | +0.00120274 | yes |
-| 718220 | +0.00405373 | yes |
+| 729629 | +0.00575324 | yes |
+| 729779 | +0.00579360 | yes |
+| 728276 | +0.00230588 | yes |
+| 729731 | +0.00339870 | yes |
+| 726816 | +0.00473309 | yes |
+| 729721 | +0.00404362 | yes |
+| 727860 | +0.00121811 | yes |
+| 727239 | +0.00405185 | yes |
 | 718783 | +0.00013917 | yes |
-| 720552 | +0.00403509 | yes |
+| 728450 | +0.00404177 | yes |
 
 ### Search reliability
 
@@ -58,7 +58,7 @@ No interval for future draws. Two marginal intervals, no joint coverage claim.
 | Random search | -0.00116464 | -0.00022996 | +0.00045116 |
 
 Both margins positive in 0/12 seeds.
-Archive IDs positive after removing any one draw per block: [720403, 721543, 719751, 718220, 720552]
+Archive IDs positive after removing any one draw per block: [729629, 729779, 729731, 726816, 729721, 727239, 728450]
 Review requires both positive lower bounds and deletion stability in addition to the original rules.
 
 ### Uniform synthetic histories
@@ -103,3 +103,91 @@ Exploratory reuse of known draws. No multiple comparison adjustment or automatic
 | frequency20 | -0.00179465 | -0.00099252 | -0.00059745 | +0.00119720 | +0.00105887 | 10/6/6 | +0.00030962 | +0.00192747 |
 | frequency80 | -0.00179465 | -0.00166992 | -0.00159335 | +0.00020131 | +0.00006298 | 7/5/2 | -0.00138773 | +0.00118102 |
 | frequency20 + frequency80 | -0.00179465 | -0.00087470 | -0.00093337 | +0.00086129 | +0.00072296 | 9/6/7 | +0.00039724 | +0.00179824 |
+
+### All 32 feature subsets
+
+Fixed equal-weight averages of active signals. Empty = uniform. No evolution or fitting.
+Forward selector requires three positive preceding 8-draw blocks, maximizing worst edge per work unit.
+Fallback is uniform. Only prior scores determine each choice. Historical audit only.
+
+| Test draws | All subsets | Test edge | Production no20 | Test edge |
+|---|---|---:|---|---:|
+| 613-620 | uniform | +0.00000000 | uniform | +0.00000000 |
+| 621-628 | uniform | +0.00000000 | uniform | +0.00000000 |
+| 629-636 | uniform | +0.00000000 | uniform | +0.00000000 |
+| 637-644 | uniform | +0.00000000 | uniform | +0.00000000 |
+| 645-652 | decay | -0.00982721 | decay | -0.00982721 |
+| 653-660 | uniform | +0.00000000 | uniform | +0.00000000 |
+| 661-668 | uniform | +0.00000000 | uniform | +0.00000000 |
+| 669-676 | uniform | +0.00000000 | uniform | +0.00000000 |
+| 677-684 | uniform | +0.00000000 | uniform | +0.00000000 |
+| 685-692 | uniform | +0.00000000 | uniform | +0.00000000 |
+| 693-700 | uniform | +0.00000000 | uniform | +0.00000000 |
+| 701-708 | uniform | +0.00000000 | uniform | +0.00000000 |
+
+Selector mean -0.00081893 versus uniform over 96 draws.
+Production no20 replay mean -0.00081893 versus uniform.
+Retrospective means by active family count, equally weighted across subsets.
+
+| Families | Count | Mean edge |
+|---:|---:|---:|
+| 0 | 1 | +0.00000000 |
+| 1 | 5 | -0.00381390 |
+| 2 | 10 | -0.00263994 |
+| 3 | 10 | -0.00221334 |
+| 4 | 5 | -0.00199116 |
+| 5 | 1 | -0.00185515 |
+
+Priority = positive mean edge per estimated construction term, zero for nonpositive results.
+This descriptive ranking does not feed the forward selector. Work is not elapsed time.
+
+| Subset | Mean edge | Last 24 | Positive blocks | Work | Priority |
+|---|---:|---:|---:|---:|---:|
+| uniform | +0.00000000 | +0.00000000 | 0/12 | 0.0 | 0.000e+00 |
+| decay+gap+pair | -0.00158377 | -0.00233624 | 5/12 | 25221.0 | 0.000e+00 |
+| decay+pair | -0.00166414 | -0.00356752 | 4/12 | 24561.5 | 0.000e+00 |
+| hot20+hot80+gap+pair | -0.00166995 | -0.00368977 | 5/12 | 25161.0 | 0.000e+00 |
+| hot20+gap+pair | -0.00168864 | -0.00396505 | 5/12 | 25081.0 | 0.000e+00 |
+| hot80+gap+pair | -0.00171850 | -0.00225633 | 5/12 | 25141.0 | 0.000e+00 |
+| hot20+decay+gap+pair | -0.00175551 | -0.00389191 | 4/12 | 25241.0 | 0.000e+00 |
+| hot80+decay+gap+pair | -0.00182962 | -0.00265477 | 4/12 | 25301.0 | 0.000e+00 |
+| gap+pair | -0.00184089 | -0.00213972 | 4/12 | 25061.0 | 0.000e+00 |
+| hot20+hot80+decay+gap+pair | -0.00185515 | -0.00380652 | 4/12 | 25321.0 | 0.000e+00 |
+| hot80+pair | -0.00195676 | -0.00353846 | 3/12 | 24481.5 | 0.000e+00 |
+| hot20+hot80+pair | -0.00196924 | -0.00511099 | 4/12 | 24501.5 | 0.000e+00 |
+| hot80+decay+pair | -0.00210130 | -0.00372973 | 3/12 | 24641.5 | 0.000e+00 |
+| hot20+decay+pair | -0.00211873 | -0.00539626 | 4/12 | 24581.5 | 0.000e+00 |
+| decay+gap | -0.00214980 | -0.00217493 | 3/12 | 819.5 | 0.000e+00 |
+| hot20+hot80+decay+pair | -0.00216062 | -0.00495242 | 3/12 | 24661.5 | 0.000e+00 |
+| hot20+pair | -0.00222206 | -0.00619374 | 4/12 | 24421.5 | 0.000e+00 |
+| hot80+gap | -0.00240677 | -0.00211368 | 4/12 | 739.5 | 0.000e+00 |
+| pair | -0.00243236 | -0.00447620 | 3/12 | 24401.5 | 0.000e+00 |
+| hot20+hot80+gap | -0.00243445 | -0.00436786 | 3/12 | 759.5 | 0.000e+00 |
+| gap | -0.00245409 | -0.00086702 | 4/12 | 659.5 | 0.000e+00 |
+| hot80+decay+gap | -0.00251415 | -0.00289064 | 3/12 | 899.5 | 0.000e+00 |
+| hot20+hot80+decay+gap | -0.00254011 | -0.00441723 | 3/12 | 919.5 | 0.000e+00 |
+| hot20+decay+gap | -0.00259547 | -0.00466922 | 2/12 | 839.5 | 0.000e+00 |
+| hot20+gap | -0.00281380 | -0.00502910 | 1/12 | 679.5 | 0.000e+00 |
+| decay | -0.00331904 | -0.00501124 | 3/12 | 160.0 | 0.000e+00 |
+| hot20+hot80+decay | -0.00340917 | -0.00636257 | 3/12 | 260.0 | 0.000e+00 |
+| hot80+decay | -0.00359281 | -0.00499269 | 2/12 | 240.0 | 0.000e+00 |
+| hot20+hot80 | -0.00370865 | -0.00721153 | 2/12 | 100.0 | 0.000e+00 |
+| hot20+decay | -0.00404372 | -0.00771065 | 2/12 | 180.0 | 0.000e+00 |
+| hot80 | -0.00424289 | -0.00533318 | 2/12 | 80.0 | 0.000e+00 |
+| hot20 | -0.00662112 | -0.01161978 | 2/12 | 20.0 | 0.000e+00 |
+
+Pair contrast averages the second difference over eight backgrounds, including weight dilution.
+Rescue requires both singles nonpositive and their pair positive. No significance or promotion claim.
+
+| Pair | Gain vs better single | Mean contrast | Rescue |
+|---|---:|---:|---|
+| hot20+hot80 | +0.00053424 | +0.00112880 | no |
+| hot20+decay | -0.00072468 | +0.00054398 | no |
+| hot20+gap | -0.00035971 | +0.00076106 | no |
+| hot20+pair | +0.00021029 | +0.00089680 | no |
+| hot80+decay | -0.00027377 | -0.00009232 | no |
+| hot80+gap | +0.00004732 | +0.00007919 | no |
+| hot80+pair | +0.00047559 | +0.00011211 | no |
+| decay+gap | +0.00030429 | -0.00006750 | no |
+| decay+pair | +0.00076822 | -0.00001099 | no |
+| gap+pair | +0.00059147 | -0.00079320 | no |
