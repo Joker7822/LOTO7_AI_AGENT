@@ -88,3 +88,11 @@ These exploratory thresholds address concentration. They do not demonstrate caus
 The 24 prior-only rows share a compiled, validated expression. Each row retains its own normalized odds and independent 58-step calibration interval. Stable ordering, clipping, rejection rules, fitness and the diversity thresholds remain unchanged. The one-draw function is the regression reference. Tests compare probability arrays and fixed-generation snapshots against row-wise evaluation.
 
 Cache limits are 256 validated programs and 1,024 immutable mask pairs. Neutralized feature views are created within a single cycle. Historical evaluations and their outcomes do not enter either process-wide cache. A fixed time slice may now explore more generations, so compare deterministic results at equal generation counts. An evaluator change starts a new cache scope.
+
+## Walk-forward diagnostic (2026-12-20 JST)
+
+After the 25-second search, the same workflow runs a separate historical check in memory. In each of three consecutive eight-draw test blocks, both searches start from uniform, using the preceding 24 outcomes for selection and earlier data for the features. The seed is derived solely from the training prefix. Earlier test results can enter later training windows. Each method receives 64 valid assessments including uniform within 256 attempts. Time and invalid proposal counts may differ. A failed selection or undefined validation score leaves no shortlist.
+
+The selected formula stays fixed for each block. Its inputs advance one draw at a time. Compare mean per-number marginal log score against uniform and random formula search. Require positive margins over both on average and in at least two blocks. The archive screen separately requires positive historical edge in all three eight-draw slices. Both conditions are exploratory filters. Only the study report changes. No result controls selection, promotion or registered ledgers.
+
+This is a small-budget method replay on already known results. It cannot establish statistical significance, measure the entire adaptive search's false discovery rate, or certify any current candidate. Future evidence still needs a separate prospective protocol.

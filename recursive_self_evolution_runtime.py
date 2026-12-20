@@ -425,17 +425,11 @@ def remember(memory: dict[str, str], key: str, status: str) -> None:
         del memory[next(iter(memory))]
 
 
-def cycle(root: Path, *, steps: int | None = None, seconds: float = 25.0) -> dict:
-    """Meta-evolve a program and its mutation operator policy indefinitely."""
-    if steps is not None and steps < 0 or seconds < 0:
-        raise ValueError("negative execution budget")
-    root = root.resolve()
-    x, source = history(root)
+def _search(x, source, state, steps, seconds, *, valid_limit=None, random_only=False):
+    """Run the same bounded search in memory. Replay never loads live checkpoints."""
     f, outcomes = evaluation_cache(x)
     # Only reuse views inside this cycle, never across history or evaluator changes.
     neutral_windows = {k: _neutral_rows(f, names) for k, names in FAMILIES.items()}
-    out = root / "loto7_agent_output"
-    state, chain = reload_checkpoint(out)
     generation_start = state["generations_total"] if state else 0
     champion = copy.deepcopy(state["research_champion"]) if state else None
     archive = copy.deepcopy(state["hall_of_fame"]) if state else []
@@ -465,6 +459,8 @@ def cycle(root: Path, *, steps: int | None = None, seconds: float = 25.0) -> dic
     while (steps is None or completed < steps) and (
         steps is not None or time.monotonic() - start < seconds
     ):
+        if valid_limit is not None and evaluated - invalid_evaluations >= valid_limit:
+            break
         generation = generation_start + completed + 1
         seed = int(hashlib.sha256(
             (source["data_sha256"] + "|recursive|" + str(generation)).encode()
@@ -477,7 +473,12 @@ def cycle(root: Path, *, steps: int | None = None, seconds: float = 25.0) -> dic
         peers = [other for other in archive if profile_key(other["input_effects"])
                  != profile_key(parent["input_effects"])] or archive
         peer = peers[int(rng.integers(len(peers)))]["expression"] if peers else "hot20"
-        expr = "uniform" if champion is None else alter(parent_expr, peer, move, rng)
+        if champion is None:
+            expr = "uniform"
+        elif random_only:
+            expr = random_expr(np.random.default_rng([seed, 1]))
+        else:
+            expr = alter(parent_expr, peer, move, rng)
         identity = candidate_identity(expr)
         prior_status = recent.get(identity)
         if prior_status is not None and champion is not None:
@@ -522,7 +523,7 @@ def cycle(root: Path, *, steps: int | None = None, seconds: float = 25.0) -> dic
         completed += 1
     generation = generation_start + completed
     if completed == 0 and state is not None and state.get("evaluation_data_sha256") == source["data_sha256"]:
-        return state
+        return state, []
     if champion is None:
         raise ValueError("no initial research genome")
     pairs = [distance(a["assessment"]["top7_masks"], b["assessment"]["top7_masks"])
@@ -563,6 +564,27 @@ def cycle(root: Path, *, steps: int | None = None, seconds: float = 25.0) -> dic
         "scope": "autonomous_recursive_mathematical_program_and_meta_policy_evolution_research_only",
         "claim": "Repeated historical optimization cannot establish future lottery advantage.",
     }
+    return result, traces
+
+
+def cycle(root: Path, *, steps: int | None = None, seconds: float = 25.0) -> dict:
+    """Meta-evolve a program and its mutation operator policy indefinitely."""
+    if steps is not None and steps < 0 or seconds < 0:
+        raise ValueError("negative execution budget")
+    root = root.resolve()
+    x, source = history(root)
+    out = root / "loto7_agent_output"
+    state, chain = reload_checkpoint(out)
+    result, traces = _search(x, source, state, steps, seconds)
+    if result is state:
+        return state
+    generation_start = state["generations_total"] if state else 0
+    generation = result["generations_total"]
+    champion = result["research_champion"]
+    stats = result["last_run_search"]
+    completed, evaluated = stats["attempts"], stats["assessment_attempts"]
+    duplicate_skips, invalid_skips = stats["duplicate_skips"], stats["known_invalid_skips"]
+    invalid_evaluations = stats["new_invalid_assessments"]
     event = {
         "sequence": len(chain) + 1,
         "previous_record_sha256": chain[-1]["record_sha256"] if chain else GENESIS,

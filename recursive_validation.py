@@ -1,0 +1,130 @@
+"""Historical walk-forward diagnostics. No forecast or candidate-selection authority."""
+import hashlib
+from pathlib import Path
+
+import numpy as np
+
+import recursive_self_evolution_runtime as rt
+
+BUDGET = 64
+BLOCK = 8
+FOLDS = 3
+HEADING = "## Historical walk-forward audit"
+
+
+def select(prefix, random_only, budget=BUDGET):
+    if type(budget) is not int or not 1 <= budget <= BUDGET:
+        raise ValueError("invalid replay budget")
+    # Never seed from the final CSV, the current archive or a validation outcome.
+    source = dict(data_sha256=hashlib.sha256(prefix.tobytes()).hexdigest(),
+                  latest_verification="historical_replay", recorded_rounds=len(prefix),
+                  independent_source_verified=False)
+    state, _ = rt._search(prefix, source, None, 4*budget, 0,
+                          valid_limit=budget, random_only=random_only)
+    stats = state["last_run_search"]
+    if stats["assessment_attempts"] - stats["new_invalid_assessments"] != budget:
+        raise ValueError("unequal search budgets")
+    return state["research_champion"]
+
+
+def edges(features, outcomes, expression):
+    q = rt._window_inclusion(features, expression)
+    y = outcomes.astype(np.float64)
+    values = (y*np.log(q/rt.EXPECTED) + (1-y)*np.log((1-q)/(1-rt.EXPECTED))).mean(axis=1)
+    if not np.isfinite(values).all():
+        raise ValueError("invalid validation score")
+    return values
+
+
+def fold(x, end, budget=BUDGET):
+    if end < rt.MIN_TRAIN + rt.EVALUATION_ROUNDS or end+BLOCK > len(x):
+        raise ValueError("invalid split")
+    candidates = [select(x[:end], random_only, budget) for random_only in (False, True)]
+    features = [rt.feature_vectors(x[:t]) for t in range(end,end+BLOCK)]
+    row = dict(train=[end-rt.EVALUATION_ROUNDS+1,end], test=[end+1,end+BLOCK], budget=budget)
+    for label,c in zip(("evolution","random"),candidates):
+        score = float(edges(features,x[end:end+BLOCK],c["expression"]).mean())
+        train = c["assessment"]["mean_log_edge_vs_uniform"]
+        row[label] = dict(formula=rt.digest(c["expression"]), train=train, test=score, gap=train-score)
+    return row
+
+
+def screen(x, archive):
+    # All three blocks have already been seen. A shortlist is for review only.
+    features, outcomes = rt.evaluation_cache(x)
+    rows = []
+    for candidate in archive:
+        values = edges(features,outcomes,candidate["expression"])
+        if abs(float(values.mean())-candidate["assessment"]["mean_log_edge_vs_uniform"]) > 1e-10:
+            raise ValueError("stale archive evaluation")
+        blocks = values.reshape(FOLDS,BLOCK).mean(axis=1)
+        rows.append((candidate["generation"],float(blocks.min()),bool(np.all(blocks > 0))))
+    return rows
+
+
+def diagnose(x, archive, budget=BUDGET):
+    rows = [fold(x,len(x)-i*BLOCK,budget) for i in range(FOLDS,0,-1)]
+    wins = sum(r["evolution"]["test"] > max(0,r["random"]["test"]) for r in rows)
+    def avg(label, key):
+        return float(np.mean([r[label][key] for r in rows]))
+    ok = wins >= 2 and avg("evolution","test") > max(0,avg("random","test"))
+    screened = screen(x,archive)
+    return dict(folds=rows, wins=wins, train=avg("evolution","train"),
+                test=avg("evolution","test"), gap=avg("evolution","gap"),
+                random=avg("random","test"), screened=screened,
+                shortlist=[g for g,_,passed in screened if passed and ok],
+                decision="REVIEW_ONLY" if ok else "HOLD", promotion_authorized=False)
+
+
+def render(result):
+    lines = [HEADING, "", "Historical diagnostic only. No prospective evidence or promotion.",
+             "Scores are mean marginal log-score differences versus uniform. Higher is better.",
+             f"Each search starts from uniform with {result['folds'][0]['budget']} valid assessments per fold, including uniform.",
+             "The 24-round selection window precedes each 8-round test. No live archive seeds.",
+             "", "| Selection | Test | Evolution train | Evolution test | Random search test | Train minus test |",
+             "|---|---|---:|---:|---:|---:|"]
+    for row in result["folds"]:
+        a,b = row["train"]
+        c,d = row["test"]
+        e = row["evolution"]
+        lines.append(f"| {a}-{b} | {c}-{d} | {e['train']:+.8f} | {e['test']:+.8f} | "
+                     f"{row['random']['test']:+.8f} | {e['gap']:+.8f} |")
+    lines += ["", f"Mean test edge {result['test']:+.8f}, random search {result['random']:+.8f}, "
+              f"train minus test {result['gap']:+.8f}.",
+              f"Beat both baselines in {result['wins']}/3 folds. Method: {result['decision']}.",
+              f"Historical review shortlist (generation IDs): {result['shortlist']}",
+              "The archive screen reuses selected history. It is not validation of those formulas.",
+              "Require a positive worst 8-round block and a method beating both baselines on average and in 2/3 folds.",
+              "No feedback to evolution, budget, registered evidence or production."]
+    lines.extend(["", "| Archive generation | Worst 8-draw edge | Positive in all three blocks |",
+                  "|---:|---:|---|"])
+    for generation, worst, stable in result["screened"]:
+        lines.append(f"| {generation} | {worst:+.8f} | {'yes' if stable else 'no'} |")
+    return "\n".join(lines)
+
+
+def publish(root):
+    out = root/"loto7_agent_output"
+    path = out/rt.REPORT
+    body = path.read_text(encoding="utf-8").split(HEADING,1)[0].rstrip()
+    state, _ = rt.reload_checkpoint(out)
+    x, source = rt.history(root)
+    if (state["recent_candidate_memory"]["scope"] != rt.evaluation_scope(x,source["data_sha256"])
+            or source["data_sha256"] != state["evaluation_data_sha256"]
+            or source["recorded_rounds"] != state["recorded_rounds"]
+            or f"**{state['generations_total']}**" not in body
+            or source["data_sha256"] not in body):
+        raise ValueError("report and history disagree")
+    if not (source["independent_source_verified"] and state["independent_source_verified"]):
+        section = HEADING+"\n\nHOLD: awaiting verified history."
+    else:
+        try:
+            section = render(diagnose(x,state["hall_of_fame"]))
+        except (ValueError, ArithmeticError, TypeError) as exc:
+            section = HEADING+"\n\nHOLD: incomplete replay. No shortlist."
+            print("::warning::Historical replay unavailable",type(exc).__name__)
+    rt.atomic(path,body+"\n\n"+section+"\n")
+
+
+if __name__ == "__main__":
+    publish(Path.cwd())
