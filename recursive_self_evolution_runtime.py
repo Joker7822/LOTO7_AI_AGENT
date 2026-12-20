@@ -425,7 +425,7 @@ def remember(memory: dict[str, str], key: str, status: str) -> None:
         del memory[next(iter(memory))]
 
 
-def _search(x, source, state, steps, seconds, *, valid_limit=None, random_only=False):
+def _search(x, source, state, steps, seconds, *, valid_limit=None, random_only=False, replay_trial=0):
     """Run the same bounded search in memory. Replay never loads live checkpoints."""
     f, outcomes = evaluation_cache(x)
     # Only reuse views inside this cycle, never across history or evaluator changes.
@@ -465,6 +465,8 @@ def _search(x, source, state, steps, seconds, *, valid_limit=None, random_only=F
         seed = int(hashlib.sha256(
             (source["data_sha256"] + "|recursive|" + str(generation)).encode()
         ).hexdigest()[:16], 16)
+        if replay_trial:
+            seed = int.from_bytes(hashlib.sha256(f"{seed}|trial|{replay_trial}".encode()).digest()[:8], "big")
         rng = np.random.default_rng(seed)
         move = str(rng.choice(MOVES, p=adapt_probabilities(policy)))
         parent = champion if not archive or rng.random() < .6 else archive[int(rng.integers(len(archive)))]
