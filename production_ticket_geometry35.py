@@ -151,9 +151,7 @@ def prepare_new_production_outputs(
         if (history is None or champion_config is None
                 or champion_config.version() != champion_version):
             raise RuntimeError("ranked Production requires the exact approved Champion and history")
-        if target_round >= subset32.FIRST_TARGET:
-            if policy != ROI_COOCCURRENCE_VERSION:
-                raise RuntimeError("unexpected subset layout")
+        if policy == ROI_COOCCURRENCE_VERSION and target_round >= subset32.FIRST_TARGET:
             q, ranking, rank_model, details = subset32.production_rank(history, target_round)
             ranked_extras["production_subset32"] = details
         else:
@@ -236,7 +234,7 @@ def prepare_new_production_outputs(
             "scores_binary64": [format(float(score), ".17g") for score in q],
         }, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
         ranked_extras.update({
-            "production_ranking_method": (subset32.VERSION if target_round >= subset32.FIRST_TARGET
+            "production_ranking_method": (subset32.VERSION if "production_subset32" in ranked_extras
                                           else "approved_champion_walk_forward_final_score_v1"),
             "production_rank_order": ranking,
             "production_rank_top35": ranking[:35],
@@ -258,7 +256,7 @@ def prepare_new_production_outputs(
         "production_ticket_policy_version": policy,
         "production_ticket_policy_role": (
             "subset32_no20_top35_with_roi_cooccurrence_v4_operator_override_no_skill_claim"
-            if target_round >= subset32.FIRST_TARGET else
+            if "production_subset32" in ranked_extras else
             "champion_ranked_top35_with_roi_cooccurrence_v4_operator_override_no_skill_claim"
             if policy == ROI_COOCCURRENCE_VERSION else
             "champion_ranked_top35_with_roi_cash_v2_operator_override_no_skill_claim"

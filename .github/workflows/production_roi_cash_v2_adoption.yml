@@ -12,6 +12,8 @@ on:
       - "production_disjoint35_policy.py"
       - "production_ticket_geometry35.py"
       - "weekly_production_prediction.py"
+      - "production_subset32.py"
+      - "tests/test_production_subset32.py"
       - "audit_ledger.py"
       - "research/roi_cash_agent_v2.py"
       - "research/roi_cash_agent_v2_replay.py"
@@ -49,7 +51,7 @@ jobs:
         run: |
           set -euo pipefail
           python -m compileall -q             production_roi_cash35_v2.py production_disjoint35_policy.py             production_ticket_geometry35.py weekly_production_prediction.py             audit_ledger.py research/roi_cash_agent_v2.py
-          python -m pytest -q             tests/test_production_roi_cash35_v2.py             tests/test_production_combination_agent35.py             tests/test_production_ai_ranked35.py             tests/test_production_ticket_geometry35.py             tests/test_roi_cash_agent_v2.py             tests/test_roi_cash_v2_promotion_gate.py             tests/test_audit_ledger.py tests/test_production_roi_cooccurrence35_v4.py
+          python -m pytest -q             tests/test_production_roi_cash35_v2.py             tests/test_production_combination_agent35.py             tests/test_production_ai_ranked35.py             tests/test_production_ticket_geometry35.py             tests/test_roi_cash_agent_v2.py             tests/test_roi_cash_v2_promotion_gate.py             tests/test_audit_ledger.py tests/test_production_roi_cooccurrence35_v4.py tests/test_production_subset32.py
       - name: Relearn from earliest draw through all verified draws, triple-arm ROI replay
         env:
           PYTHONPATH: .
@@ -123,6 +125,14 @@ jobs:
               with tempfile.TemporaryDirectory() as scratch:
                   out=Path(scratch)
                   state=geometry.prepare_new_production_outputs(csv_path=root/"loto7.csv",out_dir=out,champion_version=champion.version(),data_sha=fingerprint_file(root/"loto7.csv"),latest_round=len(hist),target_round=len(hist)+1,latest_draw_date=clean["抽せん日"].iloc[-1].date().isoformat(),git_sha=os.environ.get("GITHUB_SHA","ci"),source_path=root/"loto7_agent_output/source_validation.json",history=hist,champion_config=champion)
+                  if len(hist)+1 >= 709:
+                      from production_subset32 import production_rank
+                      _, order, model, details = production_rank(hist,len(hist)+1)
+                      assert state["production_rank_order"] == order
+                      assert state["production_subset32"] == details
+                      assert state["production_rank_model_version"] == model
+                      assert not details["mask"] & 1
+                      print("Subset ranking preview", details)
                   expected,_=v4_candidate(canon,state["production_rank_order"])
                   rows=ledger.read_csv(out/"candidate_tickets.csv")
                   assert [tuple(map(int,r["numbers"].split())) for r in rows]==expected
