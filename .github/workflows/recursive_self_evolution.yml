@@ -16,6 +16,7 @@ on:
       - "recursive_self_evolution_runtime.py"
       - "research_resource_plan.py"
       - "recursive_validation.py"
+      - "production_subset32.py"
       - "tests/test_recursive_validation.py"
       - "tests/test_research_resource_plan.py"
       - "tests/test_recursive_self_evolution_agent.py"
@@ -29,6 +30,7 @@ on:
       - "recursive_self_evolution_runtime.py"
       - "research_resource_plan.py"
       - "recursive_validation.py"
+      - "production_subset32.py"
       - "tests/test_recursive_validation.py"
       - "tests/test_research_resource_plan.py"
       - "tests/test_recursive_self_evolution_agent.py"
@@ -89,6 +91,7 @@ jobs:
           assert "incomplete comparison" not in report
           if "awaiting verified history" not in report:
               assert "| frequency20 + frequency80 |" in report
+              assert "Production no20 replay mean" in report
           PY
           python - "$tmp" <<'PY'
           import json

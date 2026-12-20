@@ -3,6 +3,7 @@
 
 Legacy targets 702-704 use seeded uniform geometry, 705 uses ROI cash v2.
 New 706+ targets use operator-selected v4 cooccurrence refinement.
+New 709+ rankings use a separate versioned no20 subset selector.
 This layout does not establish a predictive edge over a fair lottery.
 Pre-existing freezes and strict Future-OOS evidence are not modified.
 
@@ -18,6 +19,7 @@ import math
 from dataclasses import asdict
 
 import numpy as np
+import production_subset32 as subset32
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
@@ -149,14 +151,20 @@ def prepare_new_production_outputs(
         if (history is None or champion_config is None
                 or champion_config.version() != champion_version):
             raise RuntimeError("ranked Production requires the exact approved Champion and history")
-        # Learn from draws through latest_round only; the target is unobserved.
-        bt = walk_forward_evolve(
-            history, min_train=min_train, eta=champion_config.eta,
-            decay=champion_config.decay,
-            expert_uniform_mix=champion_config.expert_uniform_mix,
-        )
-        q = final_score(history, bt, uniform_mix=champion_config.final_uniform_mix)
-        tickets, ranking = ranked_portfolio_from_scores(q)
+        if policy == ROI_COOCCURRENCE_VERSION and target_round >= subset32.FIRST_TARGET:
+            q, ranking, rank_model, details = subset32.production_rank(history, target_round)
+            ranked_extras["production_subset32"] = details
+        else:
+            rank_model = champion_version
+            # Learn from draws through latest_round only; the target is unobserved.
+            bt = walk_forward_evolve(
+                history, min_train=min_train, eta=champion_config.eta,
+                decay=champion_config.decay,
+                expert_uniform_mix=champion_config.expert_uniform_mix,
+            )
+            q = final_score(history, bt, uniform_mix=champion_config.final_uniform_mix)
+            tickets, ranking = ranked_portfolio_from_scores(q)
+            expert_weights = {key: float(bt.final_weights[i]) for i, key in enumerate(bt.keys)}
         if policy == COMBINATION_VERSION:
             if len(history) != latest_round or len(history) < 100:
                 raise RuntimeError("combination Production needs at least 100 contiguous prior draws")
@@ -218,36 +226,37 @@ def prepare_new_production_outputs(
                 raise RuntimeError("ROI v4 source history and approved Champion history differ")
             tickets, meta = candidate_from_canonical_rows(canonical_rows, ranking)
             ranked_extras.update(provenance(target_round=target_round, data_sha=data_sha,
-                champion_version=champion_version, ranking=ranking, tickets=tickets, meta=meta))
-        expert_weights = {
-            key: float(bt.final_weights[i]) for i, key in enumerate(bt.keys)
-        }
+                champion_version=rank_model, ranking=ranking, tickets=tickets, meta=meta))
         rank_payload = json.dumps({
             "data_sha256": data_sha,
-            "champion_version": champion_version,
+            "champion_version": rank_model,
             "ranking": ranking,
             "scores_binary64": [format(float(score), ".17g") for score in q],
         }, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
         ranked_extras.update({
-            "production_ranking_method": "approved_champion_walk_forward_final_score_v1",
+            "production_ranking_method": (subset32.VERSION if "production_subset32" in ranked_extras
+                                          else "approved_champion_walk_forward_final_score_v1"),
             "production_rank_order": ranking,
             "production_rank_top35": ranking[:35],
             "production_rank_excluded_numbers": ranking[35:],
             "production_rank_sha256": hashlib.sha256(rank_payload.encode("utf-8")).hexdigest(),
             "production_rank_base_data_sha256": data_sha,
-            "production_rank_model_version": champion_version,
+            "production_rank_model_version": rank_model,
         })
     else:
         tickets = portfolio_for_target(target_round)
     text = render_ticket_csv(tickets)
     text_sha = hashlib.sha256(text.encode("utf-8")).hexdigest()
-    model_version = f"{champion_version}+{policy}"
+    signal = ranked_extras.get("production_rank_model_version", champion_version)
+    model_version = f"{signal}+{policy}"
     state = {
         "agent_version": v4.AGENT_VERSION,
         "model_version": model_version,
         "signal_champion_version": champion_version,
         "production_ticket_policy_version": policy,
         "production_ticket_policy_role": (
+            "subset32_no20_top35_with_roi_cooccurrence_v4_operator_override_no_skill_claim"
+            if "production_subset32" in ranked_extras else
             "champion_ranked_top35_with_roi_cooccurrence_v4_operator_override_no_skill_claim"
             if policy == ROI_COOCCURRENCE_VERSION else
             "champion_ranked_top35_with_roi_cash_v2_operator_override_no_skill_claim"

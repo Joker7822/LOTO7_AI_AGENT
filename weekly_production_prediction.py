@@ -246,6 +246,8 @@ def publish(
             tuple(int(n) for n in r.get("numbers", "").split())
             for r in ticket_rows
         ])
+    from production_subset32 import verify_before_append
+    verify_before_append(loto_rows, state, target_round)
     # Recheck after expensive training, immediately before the canonical append.
     checked_at = v4.now_jst()
     geometry35.production_window_guard(datetime.fromisoformat(checked_at))
@@ -287,6 +289,8 @@ def publish(
             if target_round >= geometry35.MIN_TARGET_ROUND else "champion_original"
         ),
     }
+    if "production_subset32" in state:
+        result["production_subset32"] = state["production_subset32"]
     v4.write_json(out_dir / "weekly_production_prediction_state.json", result)
     return result
 
