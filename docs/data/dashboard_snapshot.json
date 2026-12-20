@@ -1,8 +1,8 @@
 {
   "version": "loto7-ops-snapshot-v1",
-  "generated_at_jst": "2026-12-21T06:39:08+09:00",
-  "source_commit": "7c466ff527199c702cc50d8a3b4e85c1dab4a9a4",
-  "state_hashes_sha256": "b3f8e555b5d12bee18962862582f55c788946fedead5a2fa385e60f3bbc5e333",
+  "generated_at_jst": "2026-12-21T07:21:09+09:00",
+  "source_commit": "4012fae39c8cc5141292d8d16bab2e3dd50bcd9e",
+  "state_hashes_sha256": "f30596456417ca31491362ad9bf613f7ecb91d4c8191c08b00eb6a8dcd0bab68",
   "sources": {
     "source": {
       "status": "ok",
@@ -1003,8 +1003,45 @@
     "status": "stale_or_unsafe"
   },
   "research_priorities": {
-    "status": "stale_or_unsafe",
-    "tasks": []
+    "status": "audited_research_plan",
+    "research_mode": "WAIT_FOR_NEW_DATA",
+    "source_two_verified": true,
+    "total_tasks": 3,
+    "counts": {
+      "block": 1,
+      "watch": 0,
+      "info": 2
+    },
+    "tasks": [
+      {
+        "priority": "block",
+        "lane": "prospective_integrity",
+        "owner": "oos_custodian",
+        "title": "旧検証の安全停止を維持",
+        "reason": "第701回の事前凍結記録がありません。",
+        "next_step": "過去の採点・再凍結は禁止。独立検証と分けて管理します。",
+        "safe_autonomous_action": "report_only"
+      },
+      {
+        "priority": "info",
+        "lane": "prospective_integrity",
+        "owner": "oos_custodian",
+        "title": "独立検証・第709回",
+        "reason": "事前凍結済み・結果待ち",
+        "next_step": "専用処理の結果を確認します。予測優位性は未確立です。",
+        "safe_autonomous_action": "report_only"
+      },
+      {
+        "priority": "info",
+        "lane": "bibliography",
+        "owner": "literature_verifier",
+        "title": "文献の書誌情報を巡回照合",
+        "reason": "監査記録の更新後は以前の一致判定を継承しません。",
+        "next_step": "CrossrefとOpenAlexで書誌情報を照合します。手法の採用は保留します。",
+        "safe_autonomous_action": "report_only"
+      }
+    ],
+    "promotion_authorized": false
   },
   "prediction_metrics": {
     "version": "prediction-metrics-scorecard-v1",
@@ -1251,7 +1288,7 @@
   },
   "research_health": {
     "version": "dashboard-research-health-v1",
-    "checked_at": "2026-12-21T06:39:08+09:00",
+    "checked_at": "2026-12-21T07:21:09+09:00",
     "status": "available",
     "forecast_skill_established": false,
     "production_change_authorized": false,
@@ -1308,7 +1345,7 @@
             "last_activity_at": null
           },
           "priority_queue": {
-            "status": "STALE_SAFETY_HELD",
+            "status": "CURRENT",
             "round": 708,
             "pending_target": null,
             "last_activity_at": null
@@ -1502,9 +1539,9 @@
   "limitations": "Read-only point-in-time repository state; API run statuses sampled separately. Historical charts never constitute prospective proof. No Production promotion.",
   "operations_plan": {
     "version": "agent-operations-command-center-v1",
-    "source_commit": "7c466ff527199c702cc50d8a3b4e85c1dab4a9a4",
-    "snapshot_generated_at_jst": "2026-12-21T06:39:08+09:00",
-    "computed_at_jst": "2026-12-20T21:39:08+00:00",
+    "source_commit": "4012fae39c8cc5141292d8d16bab2e3dd50bcd9e",
+    "snapshot_generated_at_jst": "2026-12-21T07:21:09+09:00",
+    "computed_at_jst": "2026-12-20T22:21:09+00:00",
     "overall": "watch",
     "counts": {
       "block": 0,
