@@ -86,6 +86,9 @@ jobs:
           report = (tmp/"loto7_agent_output/recursive_self_evolution_report.md").read_text()
           assert HEADING in report
           assert "incomplete replay" not in report
+          assert "incomplete comparison" not in report
+          if "awaiting verified history" not in report:
+              assert "| frequency20 + frequency80 |" in report
           PY
           python - "$tmp" <<'PY'
           import json

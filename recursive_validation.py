@@ -12,7 +12,7 @@ FOLDS = 3
 HEADING = "## Historical walk-forward audit"
 
 
-def select(prefix, random_only, budget=BUDGET, trial=0):
+def select(prefix, random_only, budget=BUDGET, trial=0, *, exclude=()):
     if type(budget) is not int or not 1 <= budget <= BUDGET:
         raise ValueError("invalid replay budget")
     # Never seed from the final CSV, the current archive or a validation outcome.
@@ -20,7 +20,8 @@ def select(prefix, random_only, budget=BUDGET, trial=0):
                   latest_verification="historical_replay", recorded_rounds=len(prefix),
                   independent_source_verified=False)
     state, _ = rt._search(prefix, source, None, 4*budget, 0,
-                          valid_limit=budget, random_only=random_only, replay_trial=trial)
+                          valid_limit=budget, random_only=random_only, replay_trial=trial,
+                          exclude_families=exclude)
     stats = state["last_run_search"]
     if stats["assessment_attempts"] - stats["new_invalid_assessments"] != budget:
         raise ValueError("unequal search budgets")
@@ -51,6 +52,9 @@ def fold(x, end, budget=BUDGET, trial=0):
                             candidates[0]["expression"]).mean())
         for family, names in rt.FAMILIES.items()
     }
+    row["both_off"] = float(edges(rt._neutral_rows(features, rt.FAMILIES["frequency20"] +
+                                                   rt.FAMILIES["frequency80"]),
+                                  x[end:end+BLOCK], candidates[0]["expression"]).mean())
     return row
 
 
@@ -200,6 +204,39 @@ def feature_report(panel, length):
     return lines
 
 
+def restricted_score(x, end, trial, exclude):
+    candidate = select(x[:end], False, BUDGET, trial, exclude=exclude)
+    features = [rt.feature_vectors(x[:t]) for t in range(end, end+BLOCK)]
+    return float(edges(features, x[end:end+BLOCK], candidate["expression"]).mean())
+
+
+def refit_report(x, panel):
+    lines = ["### Frequency exclusion before selection", "",
+             "Same 12 seeds and three blocks. Each restricted search starts from uniform with 64 valid assessments.",
+             "Excluded inputs become uniform before duplicate detection and scoring. Feature calculation still runs.",
+             "Frozen masks the original winner only. Refit searches again. Higher scores favor the variant.",
+             "Gain = refit minus full. Wins count positive gains by block. Bounds cover the conditional median seed gain.",
+             "Exploratory reuse of known draws. No multiple comparison adjustment or automatic promotion.",
+             "", "| Excluded | Full | Frozen | Refit | Gain | Gain vs random search | Wins by block | 96.14% lower | Upper |",
+             "|---|---:|---:|---:|---:|---:|---|---:|---:|"]
+    full = np.array([[r["evolution"]["test"] for r in rows] for rows in panel])
+    control = np.array([[r["random"]["test"] for r in rows] for rows in panel])
+    for groups in (("frequency20",), ("frequency80",), ("frequency20", "frequency80")):
+        frozen = np.array([[r["without"][groups[0]] if len(groups) == 1 else r["both_off"]
+                            for r in rows] for rows in panel])
+        refit = np.array([[restricted_score(x, r["train"][1], trial, groups) for r in rows]
+                          for trial, rows in enumerate(panel)])
+        if refit.shape != (TRIALS, FOLDS) or not np.isfinite([refit, full, frozen, control]).all():
+            raise ValueError("invalid frequency comparison")
+        gain = refit - full
+        low, _, high = median_band(gain.mean(axis=1))
+        wins = "/".join(map(str, (gain > 1e-12).sum(axis=0)))
+        lines.append(f"| {' + '.join(groups)} | {full.mean():+.8f} | {frozen.mean():+.8f} | "
+                     f"{refit.mean():+.8f} | {gain.mean():+.8f} | {(refit-control).mean():+.8f} | "
+                     f"{wins} | {low:+.8f} | {high:+.8f} |")
+    return lines
+
+
 def reliability(x, archive):
     result = diagnose(x, archive)
     panel = [result["folds"]]
@@ -241,6 +278,11 @@ def reliability(x, archive):
         lines.append(f"| {budget} | {positive.sum()} | {(positive & (test <= 0)).sum()} | "
                      f"{train.mean():+.8f} | {test.mean():+.8f} |")
     lines.extend(["", *feature_report(panel, len(x))])
+    try:
+        lines.extend(["", *refit_report(x, panel)])
+    except (ArithmeticError, ValueError, TypeError) as exc:
+        print("::warning::Frequency comparison unavailable", type(exc).__name__)
+        lines.extend(["", "### Frequency exclusion before selection", "", "HOLD: incomplete comparison."])
     return "\n".join(lines)
 
 

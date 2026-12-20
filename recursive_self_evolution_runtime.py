@@ -425,8 +425,16 @@ def remember(memory: dict[str, str], key: str, status: str) -> None:
         del memory[next(iter(memory))]
 
 
-def _search(x, source, state, steps, seconds, *, valid_limit=None, random_only=False, replay_trial=0):
+def _search(x, source, state, steps, seconds, *, valid_limit=None, random_only=False, replay_trial=0,
+            exclude_families=()):
     """Run the same bounded search in memory. Replay never loads live checkpoints."""
+    blocked = None
+    if exclude_families:
+        if (state is not None or valid_limit is None or source.get("latest_verification") != "historical_replay"
+                or not set(exclude_families) <= set(FAMILIES)):
+            raise ValueError("feature restrictions require a bounded cold replay")
+        names = [name for family in exclude_families for name in FAMILIES[family]]
+        blocked = re.compile(r"\b(?:" + "|".join(map(re.escape, names)) + r")\b")
     f, outcomes = evaluation_cache(x)
     # Only reuse views inside this cycle, never across history or evaluator changes.
     neutral_windows = {k: _neutral_rows(f, names) for k, names in FAMILIES.items()}
@@ -481,6 +489,8 @@ def _search(x, source, state, steps, seconds, *, valid_limit=None, random_only=F
             expr = random_expr(np.random.default_rng([seed, 1]))
         else:
             expr = alter(parent_expr, peer, move, rng)
+        if blocked is not None:
+            expr = blocked.sub("uniform", expr)
         identity = candidate_identity(expr)
         prior_status = recent.get(identity)
         if prior_status is not None and champion is not None:
