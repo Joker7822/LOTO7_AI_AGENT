@@ -107,6 +107,7 @@ def test_seed_gate_overrides_successful_first_replay(monkeypatch):
         return dict(train=[end-23, end], test=[end+1, end+8], budget=budget,
                     evolution=e, random=dict(test=0), without=dict.fromkeys(v.rt.FAMILIES, 0))
     monkeypatch.setattr(v, "fold", fake)
+    monkeypatch.setattr(v, "refit_report", lambda *_: [])
     report = v.reliability(draws(), [dict(generation=42, expression="uniform")])
     assert "Method: HOLD" in report and "generation IDs): []" in report
     assert "1/12 seeds" in report
@@ -144,3 +145,44 @@ def test_feature_panel_ranking_consistency_and_coverage():
     panel[0][0]["without"]["interval"] = np.nan
     with pytest.raises(ValueError):
         v.feature_audit(panel, 160)
+
+
+def test_frequency_exclusion_precedes_identity_and_assessment(monkeypatch):
+    seen = []
+    identity = v.rt.candidate_identity
+    def check(expr):
+        seen.append(expr)
+        return identity(expr)
+    monkeypatch.setattr(v.rt, "candidate_identity", check)
+    monkeypatch.setattr(v.rt, "alter", lambda *args: "(hot20 + cold20 + hot80 + gap)")
+    candidate = v.select(draws(), False, 2, exclude=("frequency20", "frequency80"))
+    assert "(uniform + uniform + uniform + gap)" in seen
+    assert not any(name in expr for expr in seen+[candidate["expression"]]
+                   for name in ("hot20", "cold20", "hot80"))
+    with pytest.raises(ValueError):
+        v.select(draws(), False, 2, exclude=("unknown",))
+    with pytest.raises(ValueError):
+        v.rt._search(draws(), {}, None, 1, 0, exclude_families=("frequency20",))
+
+
+def test_restricted_selection_uses_only_prefix(monkeypatch):
+    x = draws()
+    def capture(prefix, random_only, budget, trial, *, exclude):
+        assert len(prefix) == 136 and not random_only
+        assert budget == 64 and trial == 6 and exclude == ("frequency80",)
+        return dict(expression="uniform")
+    monkeypatch.setattr(v, "select", capture)
+    assert abs(v.restricted_score(x, 136, 6, ("frequency80",))) < 1e-12
+
+
+def test_paired_refit_gain_and_invalid_scores(monkeypatch):
+    rows = [dict(train=[end-23, end], evolution=dict(test=-0.5), random=dict(test=0.25),
+                 without=dict(frequency20=-0.1, frequency80=0.), both_off=-0.3)
+            for end in (136,144,152)]
+    monkeypatch.setattr(v, "restricted_score", lambda *args: 0.125)
+    lines = v.refit_report(draws(), [rows]*12)
+    assert len([line for line in lines if "12/12/12" in line]) == 3
+    assert " -0.30000000 | +0.12500000 | +0.62500000 | -0.12500000 " in lines[-1]
+    monkeypatch.setattr(v, "restricted_score", lambda *args: np.nan)
+    with pytest.raises(ValueError):
+        v.refit_report(draws(), [rows]*12)
