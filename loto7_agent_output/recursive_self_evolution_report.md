@@ -1,13 +1,13 @@
 # Recursive self-evolution (research-only)
 
-- Total evolving program generations: **712124** (no global cap)
-- Last-run mutation attempts: **9087**
-- Historical assessment attempts: **6522**
-- Exact duplicate skips: **2565** (known invalid: 0)
-- Newly invalid assessments: **19**
+- Total evolving program generations: **721715** (no global cap)
+- Last-run mutation attempts: **9591**
+- Historical assessment attempts: **6911**
+- Exact duplicate skips: **2680** (known invalid: 0)
+- Newly invalid assessments: **23**
 - Mutation policy learned: **{'restart': 0.198, 'splice': 0.198, 'tune': 0.209, 'wrap': 0.198, 'crossover': 0.198}**
-- Historical archive diversity: {'members': 10, 'pair_count': 45, 'effective_profiles': 5, 'feature_sets': 7, 'min_different_draws': 16, 'min_substitutions': 24}
-- Historical selection fitness: **+0.01197302**
+- Historical archive diversity: {'members': 10, 'pair_count': 45, 'effective_profiles': 5, 'feature_sets': 6, 'min_different_draws': 18, 'min_substitutions': 24}
+- Historical selection fitness: **+0.01203316**
 - Independent draw-source verified: **True**
 - Draw history SHA256: 32f6e1595f52a5abc316631f82262cb44b9aaf52c022e71bf708de3f78fe6576
 
@@ -35,16 +35,16 @@ No feedback to evolution, budget, registered evidence or production.
 
 | Archive generation | Worst 8-draw edge | Positive in all three blocks |
 |---:|---:|---|
-| 711897 | +0.00212470 | yes |
-| 711756 | +0.00463871 | yes |
-| 711202 | +0.00326950 | yes |
-| 711845 | +0.00257770 | yes |
+| 719768 | +0.00230336 | yes |
+| 720403 | +0.00559381 | yes |
+| 721543 | +0.00327122 | yes |
+| 721527 | +0.00245164 | yes |
+| 719751 | +0.00458289 | yes |
 | 706387 | +0.00200868 | yes |
-| 710465 | +0.00088732 | yes |
-| 709464 | +0.00428287 | yes |
-| 710197 | +0.00349794 | yes |
-| 711550 | +0.00031903 | yes |
-| 712097 | +0.00365082 | yes |
+| 716713 | +0.00120274 | yes |
+| 718220 | +0.00405373 | yes |
+| 718783 | +0.00013917 | yes |
+| 720552 | +0.00403509 | yes |
 
 ### Search reliability
 
@@ -58,7 +58,7 @@ No interval for future draws. Two marginal intervals, no joint coverage claim.
 | Random search | -0.00116464 | -0.00022996 | +0.00045116 |
 
 Both margins positive in 0/12 seeds.
-Archive IDs positive after removing any one draw per block: [711756, 711202, 711845, 709464, 710197, 712097]
+Archive IDs positive after removing any one draw per block: [720403, 721543, 719751, 718220, 720552]
 Review requires both positive lower bounds and deletion stability in addition to the original rules.
 
 ### Uniform synthetic histories
@@ -89,3 +89,17 @@ Work is a feature construction proxy, not elapsed time. Exploratory only. No aut
 | cooccurrence | -0.00132700 | -0.00046765 | -0.00177031 | -0.00011754 | +0.00048489 | 24/36 | 9/4/1 | 25733.5 | 0.000e+00 | MIXED |
 | frequency20 | -0.00099252 | -0.00080214 | -0.00215510 | -0.00014224 | -0.00010907 | 27/36 | 10/5/4 | 20.0 | 0.000e+00 | NEGATIVE_MEANS |
 | frequency80 | -0.00166992 | -0.00012474 | -0.00028042 | -0.00004677 | -0.00004702 | 9/36 | 3/3/1 | 80.0 | 0.000e+00 | NEGATIVE_MEANS |
+
+### Frequency exclusion before selection
+
+Same 12 seeds and three blocks. Each restricted search starts from uniform with 64 valid assessments.
+Excluded inputs become uniform before duplicate detection and scoring. Feature calculation still runs.
+Frozen masks the original winner only. Refit searches again. Higher scores favor the variant.
+Gain = refit minus full. Wins count positive gains by block. Bounds cover the conditional median seed gain.
+Exploratory reuse of known draws. No multiple comparison adjustment or automatic promotion.
+
+| Excluded | Full | Frozen | Refit | Gain | Gain vs random search | Wins by block | 96.14% lower | Upper |
+|---|---:|---:|---:|---:|---:|---|---:|---:|
+| frequency20 | -0.00179465 | -0.00099252 | -0.00059745 | +0.00119720 | +0.00105887 | 10/6/6 | +0.00030962 | +0.00192747 |
+| frequency80 | -0.00179465 | -0.00166992 | -0.00159335 | +0.00020131 | +0.00006298 | 7/5/2 | -0.00138773 | +0.00118102 |
+| frequency20 + frequency80 | -0.00179465 | -0.00087470 | -0.00093337 | +0.00086129 | +0.00072296 | 9/6/7 | +0.00039724 | +0.00179824 |
