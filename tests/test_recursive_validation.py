@@ -186,3 +186,25 @@ def test_paired_refit_gain_and_invalid_scores(monkeypatch):
     monkeypatch.setattr(v, "restricted_score", lambda *args: np.nan)
     with pytest.raises(ValueError):
         v.refit_report(draws(), [rows]*12)
+
+
+def test_subset_panel_counts_and_no_future_inputs():
+    import production_subset32 as p
+    x = np.tile(draws(), (2, 1))
+    before = v.subset_scores(x)
+    assert before.shape == (32, 15)
+    assert len(set(map(p.subset_name, p.MASKS))) == 32
+    x[-8:] = np.roll(x[-8:], 1, axis=1)
+    np.testing.assert_array_equal(v.subset_scores(x)[:, :-1], before[:, :-1])
+    actual = p.probabilities(x)
+    for m in p.MASKS[1:]:
+        expr = f"({p.subset_name(m)}) / {bin(m).count('1')}"
+        expected = v.rt._window_inclusion([v.rt.feature_vectors(x)], expr)[0]
+        np.testing.assert_allclose(actual[m], expected, atol=1e-12, rtol=0)
+    means = np.zeros(32)
+    means[3] = 1.
+    pairs = list(v.pair_effects(means))
+    assert len(pairs) == 10 and pairs[0] == (3, 1., .125, True)
+    assert "Production no20 replay mean" in v.subset_report(x)
+    with pytest.raises(ValueError):
+        v.subset_scores(draws())

@@ -3,6 +3,7 @@ import hashlib
 from pathlib import Path
 
 import numpy as np
+from production_subset32 import (SIGNALS, MASKS, subset_name, subset_work, choose_subset, block_scores)
 
 import recursive_self_evolution_runtime as rt
 
@@ -286,6 +287,69 @@ def reliability(x, archive):
     return "\n".join(lines)
 
 
+# A fixed reference model per subset keeps formula search out of the comparison.
+WINDOWS = 12
+
+
+def subset_scores(x):
+    return block_scores(x, WINDOWS + FOLDS)
+
+
+def pair_effects(means):
+    for i in range(len(SIGNALS)):
+        for j in range(i+1, len(SIGNALS)):
+            a, b = 1 << i, 1 << j
+            pair = a | b
+            effects = [means[k | pair] - means[k | a] - means[k | b] + means[k]
+                       for k in MASKS if not k & pair]
+            rescue = (max(means[a], means[b]) <= 0 and means[pair] > 1e-12)
+            yield pair, means[pair] - max(means[a], means[b]), np.mean(effects), rescue
+
+
+def subset_report(x):
+    scores = subset_scores(x)
+    if scores.shape != (len(MASKS), WINDOWS+FOLDS) or not np.isfinite(scores).all():
+        raise ValueError("invalid combination scores")
+    start = len(x) - WINDOWS*BLOCK
+    test = scores[:, FOLDS:]
+    means = test.mean(axis=1)
+    work = [np.mean([subset_work(m, t) for t in range(start, len(x))]) for m in MASKS]
+    lines = ["### All 32 feature subsets", "",
+             "Fixed equal-weight averages of active signals. Empty = uniform. No evolution or fitting.",
+             "Forward selector requires three positive preceding 8-draw blocks, maximizing worst edge per work unit.",
+             "Fallback is uniform. Only prior scores determine each choice. Historical audit only.",
+             "", "| Test draws | All subsets | Test edge | Production no20 | Test edge |", "|---|---|---:|---|---:|"]
+    selected, restricted = [], []
+    for i in range(WINDOWS):
+        end = start + i*BLOCK
+        m = choose_subset(scores[:, i:i+FOLDS], end)
+        k = choose_subset(scores[:, i:i+FOLDS], end, no20=True)
+        restricted.append(test[k, i])
+        selected.append(test[m, i])
+        lines.append(f"| {end+1}-{end+BLOCK} | {subset_name(m)} | {test[m,i]:+.8f} | {subset_name(k)} | {test[k,i]:+.8f} |")
+    lines += ["", f"Selector mean {np.mean(selected):+.8f} versus uniform over {WINDOWS*BLOCK} draws.",
+              f"Production no20 replay mean {np.mean(restricted):+.8f} versus uniform.",
+              "Retrospective means by active family count, equally weighted across subsets.",
+              "", "| Families | Count | Mean edge |", "|---:|---:|---:|"]
+    for size in range(len(SIGNALS)+1):
+        group = [means[m] for m in MASKS if bin(m).count('1') == size]
+        lines.append(f"| {size} | {len(group)} | {np.mean(group):+.8f} |")
+    lines += ["", "Priority = positive mean edge per estimated construction term, zero for nonpositive results.",
+              "This descriptive ranking does not feed the forward selector. Work is not elapsed time.",
+              "", "| Subset | Mean edge | Last 24 | Positive blocks | Work | Priority |",
+              "|---|---:|---:|---:|---:|---:|"]
+    priority = [max(0., means[m])/work[m] if m else 0. for m in MASKS]
+    for m in sorted(MASKS, key=lambda m: (-priority[m], -means[m], m)):
+        lines.append(f"| {subset_name(m)} | {means[m]:+.8f} | {test[m,-FOLDS:].mean():+.8f} | "
+                     f"{int((test[m] > 1e-12).sum())}/{WINDOWS} | {work[m]:.1f} | {priority[m]:.3e} |")
+    lines += ["", "Pair contrast averages the second difference over eight backgrounds, including weight dilution.",
+              "Rescue requires both singles nonpositive and their pair positive. No significance or promotion claim.",
+              "", "| Pair | Gain vs better single | Mean contrast | Rescue |", "|---|---:|---:|---|"]
+    for pair, gain, contrast, rescue in pair_effects(means):
+        lines.append(f"| {subset_name(pair)} | {gain:+.8f} | {contrast:+.8f} | {'yes' if rescue else 'no'} |")
+    return "\n".join(lines)
+
+
 def publish(root):
     out = root/"loto7_agent_output"
     path = out/rt.REPORT
@@ -306,6 +370,11 @@ def publish(root):
         except (ValueError, ArithmeticError, TypeError) as exc:
             section = HEADING+"\n\nHOLD: incomplete replay. No shortlist."
             print("::warning::Historical replay unavailable",type(exc).__name__)
+        try:
+            section += "\n\n" + subset_report(x)
+        except (ValueError, ArithmeticError, TypeError) as exc:
+            section += "\n\n### All 32 feature subsets\n\nHOLD: incomplete subset audit."
+            print("::warning::Subset audit unavailable", type(exc).__name__)
     rt.atomic(path,body+"\n\n"+section+"\n")
 
 

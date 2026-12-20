@@ -287,6 +287,8 @@ def publish(
             if target_round >= geometry35.MIN_TARGET_ROUND else "champion_original"
         ),
     }
+    if "production_subset32" in state:
+        result["production_subset32"] = state["production_subset32"]
     v4.write_json(out_dir / "weekly_production_prediction_state.json", result)
     return result
 
