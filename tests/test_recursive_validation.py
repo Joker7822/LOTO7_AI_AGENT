@@ -105,8 +105,42 @@ def test_seed_gate_overrides_successful_first_replay(monkeypatch):
     def fake(x, end, budget, trial=0):
         e = dict(train=1, test=1 if not trial else -1, gap=0)
         return dict(train=[end-23, end], test=[end+1, end+8], budget=budget,
-                    evolution=e, random=dict(test=0))
+                    evolution=e, random=dict(test=0), without=dict.fromkeys(v.rt.FAMILIES, 0))
     monkeypatch.setattr(v, "fold", fake)
     report = v.reliability(draws(), [dict(generation=42, expression="uniform")])
     assert "Method: HOLD" in report and "generation IDs): []" in report
     assert "1/12 seeds" in report
+
+
+def test_feature_ablation_keeps_formula_and_neutralizes_both_frequency_inputs(monkeypatch):
+    monkeypatch.setattr(v, "select", lambda *args: dict(
+        expression="hot20", assessment=dict(mean_log_edge_vs_uniform=0)))
+    x = draws()
+    row = v.fold(x, 136)
+    assert abs(row["without"]["frequency20"]) < 1e-12
+    assert row["without"]["frequency80"] == row["evolution"]["test"]
+    assert row["without"]["frequency20"] != row["evolution"]["test"]
+    assert set(row["without"]) == set(v.rt.FAMILIES)
+
+
+def test_feature_panel_ranking_consistency_and_coverage():
+    panel = [[dict(test=[end+1, end+8], evolution=dict(test=0.),
+                   without=dict(frequency20=-1, frequency80=-1, recency=1,
+                                interval=int(i < 6), cooccurrence=0))
+              for end in (136,144,152)] for i in range(12)]
+    rows = v.feature_audit(panel, 160)
+    assert [a["name"] for a in rows[:2]] == ["frequency20", "frequency80"]
+    by_name = {a["name"]: a for a in rows}
+    assert rows[0]["status"] == "RETEST"
+    assert by_name["recency"]["status"] == "CHECK_REMOVAL"
+    assert by_name["interval"]["status"] == "NEGATIVE_MEANS"
+    assert by_name["interval"]["losses"] == "6/6/6"
+    assert by_name["cooccurrence"]["status"] == "NO_CHANGE"
+    assert by_name["recency"]["priority"] == 0
+    with pytest.raises(ValueError):
+        v.feature_audit(panel[:-1], 160)
+    with pytest.raises(ValueError):
+        v.feature_audit(panel, 161)
+    panel[0][0]["without"]["interval"] = np.nan
+    with pytest.raises(ValueError):
+        v.feature_audit(panel, 160)

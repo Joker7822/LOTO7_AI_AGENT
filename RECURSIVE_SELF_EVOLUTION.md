@@ -104,3 +104,11 @@ The existing report repeats the three-fold replay for trials 0 through 11. Trial
 Both lower bounds must exceed zero. In addition to the existing screen, each archived formula must retain positive total edge in each block after removing its strongest draw from the score. Features remain fixed. Only the review list is filtered. No live candidate is removed.
 
 A separate control generates 32 uniform histories of matching length with RNG seed 20261220. Each draw samples seven distinct numbers from 37. On each history, repeat the same cold-start evolutionary search at 16 and 64 valid assessments using an identical prefix, then score its last eight draws. Count positive selection scores that fail to remain positive on test. These descriptive counts do not estimate a p-value for the live adaptive process. Replay adds computation after the live optimization window.
+
+## Feature group audit (2026-12-20)
+
+Reuse the 12 by 3 historical evolution winners. Freeze each expression and replace one input family with ones on the same eight test draws. The 20-draw frequency pair is removed together. Subtract the neutralized score from the full score. This measures dependence of fixed formulas, not retraining without an input. Interactions prevent adding these effects. All 36 comparisons reuse just 24 draws.
+
+RETEST and CHECK_REMOVAL require all three block averages to agree in sign and at least seven of twelve seeds in each block to agree. Consistent averages alone receive POSITIVE_MEANS or NEGATIVE_MEANS. Effects within 1e-12 are zero. No formula, budget or production decision changes.
+
+For exploratory ordering only, prioritize RETEST, then sort by positive mean contribution divided by estimated work, breaking ties by family name. Work counts dominant historical terms per number for feature construction. The two rolling means use 20 and 80 terms, exponential decay uses up to 160, interval scans the prefix and the full pair matrix uses 37 times the prefix length. Average over the 24 prefixes. Shared validation, normalization, caching and hardware are excluded. This approximation does not measure runtime savings.

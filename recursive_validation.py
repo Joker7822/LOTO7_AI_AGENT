@@ -46,6 +46,11 @@ def fold(x, end, budget=BUDGET, trial=0):
         score = float(edges(features,x[end:end+BLOCK],c["expression"]).mean())
         train = c["assessment"]["mean_log_edge_vs_uniform"]
         row[label] = dict(formula=rt.digest(c["expression"]), train=train, test=score, gap=train-score)
+    row["without"] = {
+        family: float(edges(rt._neutral_rows(features, names), x[end:end+BLOCK],
+                            candidates[0]["expression"]).mean())
+        for family, names in rt.FAMILIES.items()
+    }
     return row
 
 
@@ -139,11 +144,69 @@ def robust_blocks(values):
     return bool(np.all(blocks.sum(axis=1) - blocks.max(axis=1) > 0))
 
 
+def feature_audit(panel, length):
+    if len(panel) != TRIALS or any(len(rows) != FOLDS for rows in panel):
+        raise ValueError("incomplete ablation panel")
+    ends = list(range(length - BLOCK*FOLDS, length, BLOCK))
+    if any([row["test"] for row in rows] != [[n+1, n+BLOCK] for n in ends]
+           or any(set(row["without"]) != set(rt.FAMILIES) for row in rows)
+           for rows in panel):
+        raise ValueError("unaligned ablation panel")
+    # Dominant input terms per number, averaged across the 24 prediction prefixes.
+    n = length - (BLOCK*FOLDS+1)/2
+    costs = dict(frequency20=20, frequency80=80, interval=n,
+                 recency=np.mean([min(i, 160) for i in range(ends[0], length)]),
+                 cooccurrence=n*rt.NUMBERS)
+    full = np.array([[r["evolution"]["test"] for r in rows] for rows in panel])
+    results = []
+    for name in rt.FAMILIES:
+        off = np.array([[r["without"][name] for r in rows] for rows in panel])
+        delta = full - off
+        if not np.isfinite(delta).all():
+            raise ValueError("invalid ablation score")
+        delta[np.abs(delta) <= 1e-12] = 0
+        blocks = delta.mean(axis=0)
+        active = int(np.count_nonzero(delta))
+        status = "MIXED" if active else "NO_CHANGE"
+        for sign, label in ((1, "RETEST"), (-1, "CHECK_REMOVAL")):
+            if np.all(sign*blocks > 0):
+                status = "POSITIVE_MEANS" if sign == 1 else "NEGATIVE_MEANS"
+                if np.all((sign*delta > 0).sum(axis=0) > TRIALS//2):
+                    status = label
+        results.append(dict(name=name, off=off.mean(), diff=delta.mean(), blocks=blocks,
+                            losses="/".join(map(str, (delta < 0).sum(axis=0))),
+                            active=active, cost=costs[name], status=status,
+                            priority=max(0., delta.mean()) / costs[name]))
+    return sorted(results, key=lambda a: (a["status"] != "RETEST", -a["priority"], a["name"]))
+
+
+def feature_report(panel, length):
+    rows = feature_audit(panel, length)
+    lines = ["### Feature group audit", "",
+             "Fixed evolution formulas, one family replaced with uniform inputs at a time.",
+             "Delta = full minus neutralized log score. Positive favors keeping the family.",
+             "Block deltas follow the three test periods above, averaged over 12 seeds.",
+             "Changed counts score differences above 1e-12 among 36 paired evaluations.",
+             "RETEST / CHECK_REMOVAL require consistent block means and a strict seed majority in every block.",
+             "Losses counts negative deltas per block out of 12. MEANS labels lack majority support in at least one block.",
+             "Order favors RETEST then positive mean delta per estimated input term per number.",
+             "Work is a feature construction proxy, not elapsed time. Exploratory only. No automatic changes.",
+             "", "| Family | Without | Delta | Block 1 | Block 2 | Block 3 | Changed | Losses | Work | Priority | Status |",
+             "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|"]
+    for a in rows:
+        blocks = " | ".join(f"{b:+.8f}" for b in a["blocks"])
+        lines.append(f"| {a['name']} | {a['off']:+.8f} | {a['diff']:+.8f} | {blocks} | "
+                     f"{a['active']}/36 | {a['losses']} | {a['cost']:.1f} | {a['priority']:.3e} | {a['status']} |")
+    return lines
+
+
 def reliability(x, archive):
     result = diagnose(x, archive)
+    panel = [result["folds"]]
     scores = [(result["test"], result["test"] - result["random"])]
     for trial in range(1, TRIALS):
         rows = [fold(x, row["train"][1], BUDGET, trial) for row in result["folds"]]
+        panel.append(rows)
         edge = np.mean([r["evolution"]["test"] for r in rows])
         control = np.mean([r["random"]["test"] for r in rows])
         scores.append((edge, edge-control))
@@ -177,6 +240,7 @@ def reliability(x, archive):
         positive = train > 0
         lines.append(f"| {budget} | {positive.sum()} | {(positive & (test <= 0)).sum()} | "
                      f"{train.mean():+.8f} | {test.mean():+.8f} |")
+    lines.extend(["", *feature_report(panel, len(x))])
     return "\n".join(lines)
 
 
