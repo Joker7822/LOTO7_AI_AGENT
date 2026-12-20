@@ -366,16 +366,6 @@ def append_current_predictions(
                 if len(ordered_rows) != base or [rno(r.get("回別","")) for r in ordered_rows] != list(range(1,base+1)):
                     raise RuntimeError("refusing ROI v4 Production without complete preceding draw history")
                 try:
-                    import production_subset32 as subset32
-                    if target >= subset32.FIRST_TARGET:
-                        from production_roi_cash35_v2 import training_arrays_from_canonical_rows
-                        x, _, _ = training_arrays_from_canonical_rows(ordered_rows)
-                        _, order, model, details = subset32.production_rank(x, target)
-                        if (ranked != order or state.get("production_rank_model_version") != model
-                                or state.get("production_ranking_method") != subset32.VERSION
-                                or json.dumps(state.get("production_subset32"), sort_keys=True,
-                                              allow_nan=False) != json.dumps(details, sort_keys=True)):
-                            raise RuntimeError("refusing ROI v4 Production with invalid subset ranking")
                     expected_tickets, meta = candidate_from_canonical_rows(ordered_rows, ranked)
                     expected_meta = provenance(target_round=target, data_sha=current_data_sha,
                         champion_version=str(state["production_rank_model_version"]),

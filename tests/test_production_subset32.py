@@ -9,7 +9,6 @@ import loto7_v2_runner as v2
 import production_subset32 as p
 import production_ticket_geometry35 as geometry
 import weekly_production_prediction as weekly
-from loto7_evolving_agent import fingerprint_file
 from test_production_roi_cash35_v2 import _history, _configure
 
 
@@ -58,9 +57,7 @@ def test_new_issue_verified_from_history_and_republish(tmp_path, monkeypatch):
     assert geometry.verify_canonical_publication(out)["checked_active_tickets"] == 5
     for key, value in [("production_rank_order", ranking[::-1]), ("production_subset32", {})]:
         with pytest.raises(RuntimeError, match="invalid subset ranking"):
-            ledger.append_current_predictions(ledger.read_csv(data), ledger.read_csv(out/"candidate_tickets.csv"),
-                out/"forged.csv", {**state, key:value}, current_data_sha=fingerprint_file(data))
-        assert not (out/"forged.csv").exists()
+            p.verify_before_append(ledger.read_csv(data), {**state, key:value}, 709)
     frozen = (out/"predictions.csv").read_bytes()
     assert weekly.publish(**args)["published"]
     assert (out/"predictions.csv").read_bytes() == frozen

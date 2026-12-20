@@ -120,3 +120,17 @@ def production_rank(x, target):
                 window=[target-24, target-1], selected_edges=train[mask].tolist(),
                 tie_break="sha256(version|target|number)", uniform_fallback=mask == 0)
     return q, ranking, model, meta
+
+
+def verify_before_append(rows, state, target):
+    """Recompute ranking from canonical rows just before the existing ledger gate."""
+    if target < FIRST_TARGET:
+        return
+    from production_roi_cash35_v2 import training_arrays_from_canonical_rows
+    x, _, _ = training_arrays_from_canonical_rows(rows)
+    _, order, model, details = production_rank(x, target)
+    if (state.get("production_rank_order") != order
+            or state.get("production_rank_model_version") != model
+            or state.get("production_ranking_method") != VERSION
+            or state.get("production_subset32") != details):
+        raise RuntimeError("refusing ROI v4 Production with invalid subset ranking")

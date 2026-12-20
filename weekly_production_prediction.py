@@ -246,6 +246,8 @@ def publish(
             tuple(int(n) for n in r.get("numbers", "").split())
             for r in ticket_rows
         ])
+    from production_subset32 import verify_before_append
+    verify_before_append(loto_rows, state, target_round)
     # Recheck after expensive training, immediately before the canonical append.
     checked_at = v4.now_jst()
     geometry35.production_window_guard(datetime.fromisoformat(checked_at))
