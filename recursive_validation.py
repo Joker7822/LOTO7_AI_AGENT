@@ -12,7 +12,7 @@ FOLDS = 3
 HEADING = "## Historical walk-forward audit"
 
 
-def select(prefix, random_only, budget=BUDGET):
+def select(prefix, random_only, budget=BUDGET, trial=0):
     if type(budget) is not int or not 1 <= budget <= BUDGET:
         raise ValueError("invalid replay budget")
     # Never seed from the final CSV, the current archive or a validation outcome.
@@ -20,7 +20,7 @@ def select(prefix, random_only, budget=BUDGET):
                   latest_verification="historical_replay", recorded_rounds=len(prefix),
                   independent_source_verified=False)
     state, _ = rt._search(prefix, source, None, 4*budget, 0,
-                          valid_limit=budget, random_only=random_only)
+                          valid_limit=budget, random_only=random_only, replay_trial=trial)
     stats = state["last_run_search"]
     if stats["assessment_attempts"] - stats["new_invalid_assessments"] != budget:
         raise ValueError("unequal search budgets")
@@ -36,10 +36,10 @@ def edges(features, outcomes, expression):
     return values
 
 
-def fold(x, end, budget=BUDGET):
+def fold(x, end, budget=BUDGET, trial=0):
     if end < rt.MIN_TRAIN + rt.EVALUATION_ROUNDS or end+BLOCK > len(x):
         raise ValueError("invalid split")
-    candidates = [select(x[:end], random_only, budget) for random_only in (False, True)]
+    candidates = [select(x[:end], random_only, budget, trial) for random_only in (False, True)]
     features = [rt.feature_vectors(x[:t]) for t in range(end,end+BLOCK)]
     row = dict(train=[end-rt.EVALUATION_ROUNDS+1,end], test=[end+1,end+BLOCK], budget=budget)
     for label,c in zip(("evolution","random"),candidates):
@@ -103,6 +103,83 @@ def render(result):
     return "\n".join(lines)
 
 
+TRIALS = 12
+NULL_RUNS = 32
+
+
+def median_band(values):
+    # P(Binomial(12, 0.5) <= 2) = 79/4096 in each tail.
+    a = np.sort(np.asarray(values, dtype=float))
+    if a.shape != (TRIALS,) or not np.isfinite(a).all():
+        raise ValueError("incomplete seed panel")
+    return float(a[2]), float(np.median(a)), float(a[-3])
+
+
+def null_panel(length):
+    rng = np.random.default_rng(20261220)
+    counts = {}
+    for _ in range(NULL_RUNS):
+        x = np.zeros((length, 37), dtype=np.int8)
+        for row in x:
+            row[rng.choice(37, 7, replace=False)] = 1
+        end = length - BLOCK
+        features = [rt.feature_vectors(x[:t]) for t in range(end, length)]
+        for budget in (16, BUDGET):
+            c = select(x[:end], False, budget)
+            train = c["assessment"]["mean_log_edge_vs_uniform"]
+            test = float(edges(features, x[end:], c["expression"]).mean())
+            if not np.isfinite(train):
+                raise ValueError("invalid null score")
+            counts.setdefault(budget, []).append((train, test))
+    return counts
+
+
+def robust_blocks(values):
+    blocks = np.asarray(values).reshape(FOLDS, BLOCK)
+    return bool(np.all(blocks.sum(axis=1) - blocks.max(axis=1) > 0))
+
+
+def reliability(x, archive):
+    result = diagnose(x, archive)
+    scores = [(result["test"], result["test"] - result["random"])]
+    for trial in range(1, TRIALS):
+        rows = [fold(x, row["train"][1], BUDGET, trial) for row in result["folds"]]
+        edge = np.mean([r["evolution"]["test"] for r in rows])
+        control = np.mean([r["random"]["test"] for r in rows])
+        scores.append((edge, edge-control))
+    bands = [median_band(series) for series in zip(*scores)]
+    counts = null_panel(len(x))
+    features, outcomes = rt.evaluation_cache(x)
+    stable = [c["generation"] for c in archive
+              if robust_blocks(edges(features, outcomes, c["expression"]))]
+    passed = all(b[0] > 0 for b in bands)
+    result["shortlist"] = [g for g in result["shortlist"] if passed and g in stable]
+    if not result["shortlist"]:
+        result["decision"] = "HOLD"
+    lines = [render(result), "", "### Search reliability", "",
+             "12 seeds on the same 24 test draws. Seed 0 is the replay above.",
+             "96.14% median confidence intervals over search seeds conditional on fixed history.",
+             "No interval for future draws. Two marginal intervals, no joint coverage claim.",
+             "", "| Evolution minus | Lower | Median | Upper |", "|---|---:|---:|---:|"]
+    for label, (low, mid, high) in zip(("Uniform", "Random search"), bands):
+        lines.append(f"| {label} | {low:+.8f} | {mid:+.8f} | {high:+.8f} |")
+    wins = sum(min(pair) > 0 for pair in scores)
+    lines += ["", f"Both margins positive in {wins}/{TRIALS} seeds.",
+              f"Archive IDs positive after removing any one draw per block: {stable}",
+              "Review requires both positive lower bounds and deletion stability in addition to the original rules.",
+              "", "### Uniform synthetic histories", "",
+              f"{NULL_RUNS} paired simulations. One final 8-draw test per history. Descriptive only.",
+              "Apparent gain means positive selection score and nonpositive test score.",
+              "", "| Valid assessments | Positive selection | Apparent gain | Mean selection | Mean test |",
+              "|---:|---:|---:|---:|---:|"]
+    for budget, pairs in counts.items():
+        train, test = np.asarray(pairs).T
+        positive = train > 0
+        lines.append(f"| {budget} | {positive.sum()} | {(positive & (test <= 0)).sum()} | "
+                     f"{train.mean():+.8f} | {test.mean():+.8f} |")
+    return "\n".join(lines)
+
+
 def publish(root):
     out = root/"loto7_agent_output"
     path = out/rt.REPORT
@@ -119,7 +196,7 @@ def publish(root):
         section = HEADING+"\n\nHOLD: awaiting verified history."
     else:
         try:
-            section = render(diagnose(x,state["hall_of_fame"]))
+            section = reliability(x,state["hall_of_fame"])
         except (ValueError, ArithmeticError, TypeError) as exc:
             section = HEADING+"\n\nHOLD: incomplete replay. No shortlist."
             print("::warning::Historical replay unavailable",type(exc).__name__)

@@ -96,3 +96,11 @@ After the 25-second search, the same workflow runs a separate historical check i
 The selected formula stays fixed for each block. Its inputs advance one draw at a time. Compare mean per-number marginal log score against uniform and random formula search. Require positive margins over both on average and in at least two blocks. The archive screen separately requires positive historical edge in all three eight-draw slices. Both conditions are exploratory filters. Only the study report changes. No result controls selection, promotion or registered ledgers.
 
 This is a small-budget method replay on already known results. It cannot establish statistical significance, measure the entire adaptive search's false discovery rate, or certify any current candidate. Future evidence still needs a separate prospective protocol.
+
+## Conditional reliability audit (2026-12-20)
+
+The existing report repeats the three-fold replay for trials 0 through 11. Trial 0 retains the original search stream. Each other trial derives a new stream from the prefix seed and trial index. For each trial, average the three test edges and compare with zero and with the paired random search. Only 24 distinct test draws are involved. Assuming independent pseudorandom trials, the third and tenth order statistics bound each conditional median with coverage at least 1 - 2(1 + 12 + 66)/4096, approximately 96.14%. This measures search variation for fixed historical data. It gives no prospective coverage or correction for repeated reporting.
+
+Both lower bounds must exceed zero. In addition to the existing screen, each archived formula must retain positive total edge in each block after removing its strongest draw from the score. Features remain fixed. Only the review list is filtered. No live candidate is removed.
+
+A separate control generates 32 uniform histories of matching length with RNG seed 20261220. Each draw samples seven distinct numbers from 37. On each history, repeat the same cold-start evolutionary search at 16 and 64 valid assessments using an identical prefix, then score its last eight draws. Count positive selection scores that fail to remain positive on test. These descriptive counts do not estimate a p-value for the live adaptive process. Replay adds computation after the live optimization window.
