@@ -1,13 +1,13 @@
 # Recursive self-evolution (research-only)
 
-- Total evolving program generations: **730426** (no global cap)
-- Last-run mutation attempts: **8711**
-- Historical assessment attempts: **6304**
-- Exact duplicate skips: **2407** (known invalid: 0)
-- Newly invalid assessments: **18**
+- Total evolving program generations: **739715** (no global cap)
+- Last-run mutation attempts: **9289**
+- Historical assessment attempts: **6774**
+- Exact duplicate skips: **2515** (known invalid: 0)
+- Newly invalid assessments: **23**
 - Mutation policy learned: **{'restart': 0.198, 'splice': 0.198, 'tune': 0.209, 'wrap': 0.198, 'crossover': 0.198}**
 - Historical archive diversity: {'members': 10, 'pair_count': 45, 'effective_profiles': 5, 'feature_sets': 6, 'min_different_draws': 18, 'min_substitutions': 24}
-- Historical selection fitness: **+0.01225337**
+- Historical selection fitness: **+0.01226217**
 - Independent draw-source verified: **True**
 - Draw history SHA256: 32f6e1595f52a5abc316631f82262cb44b9aaf52c022e71bf708de3f78fe6576
 
@@ -35,16 +35,16 @@ No feedback to evolution, budget, registered evidence or production.
 
 | Archive generation | Worst 8-draw edge | Positive in all three blocks |
 |---:|---:|---|
-| 729629 | +0.00575324 | yes |
-| 729779 | +0.00579360 | yes |
-| 728276 | +0.00230588 | yes |
-| 729731 | +0.00339870 | yes |
+| 739162 | +0.00569395 | yes |
+| 737642 | +0.00567720 | yes |
+| 734056 | +0.00473250 | yes |
+| 735039 | +0.00466202 | yes |
 | 726816 | +0.00473309 | yes |
-| 729721 | +0.00404362 | yes |
-| 727860 | +0.00121811 | yes |
-| 727239 | +0.00405185 | yes |
-| 718783 | +0.00013917 | yes |
-| 728450 | +0.00404177 | yes |
+| 735950 | +0.00411544 | yes |
+| 731311 | +0.00119077 | yes |
+| 739321 | +0.00400710 | yes |
+| 738932 | +0.00438079 | yes |
+| 730571 | +0.00013640 | yes |
 
 ### Search reliability
 
@@ -58,7 +58,7 @@ No interval for future draws. Two marginal intervals, no joint coverage claim.
 | Random search | -0.00116464 | -0.00022996 | +0.00045116 |
 
 Both margins positive in 0/12 seeds.
-Archive IDs positive after removing any one draw per block: [729629, 729779, 729731, 726816, 729721, 727239, 728450]
+Archive IDs positive after removing any one draw per block: [739162, 737642, 734056, 735039, 726816, 735950, 739321, 738932]
 Review requires both positive lower bounds and deletion stability in addition to the original rules.
 
 ### Uniform synthetic histories
