@@ -118,10 +118,6 @@ def publish(
 
     frozen = _frozen_target_rows(out_dir, target_round)
     if frozen:
-        (out_dir / "latest_prediction.txt").write_text(
-            ledger.render_latest(preds, corrections, latest_round),
-            encoding="utf-8",
-        )
         # Republishing is a display operation, not a new issuance. Never
         # overwrite the canonical state or invent a publication timestamp.
         original = v4.load_json(out_dir / "weekly_production_prediction_state.json", {})
@@ -137,6 +133,12 @@ def publish(
             and original.get("ticket_policy") == policy
             and bool(original.get("published_at_jst"))
             and all(row.get("data_sha256") == original.get("data_sha256") for row in frozen)
+        )
+        from production_pair_evidence import verify_frozen
+        verify_frozen(frozen, original if recorded else {}, target_round)
+        (out_dir / "latest_prediction.txt").write_text(
+            ledger.render_latest(preds, corrections, latest_round),
+            encoding="utf-8",
         )
         result = {
             "report_version": REPORT_VERSION,
@@ -246,20 +248,17 @@ def publish(
             tuple(int(n) for n in r.get("numbers", "").split())
             for r in ticket_rows
         ])
-    from production_subset32 import verify_before_append
-    verify_before_append(loto_rows, state, target_round)
-    # Recheck after expensive training, immediately before the canonical append.
-    checked_at = v4.now_jst()
-    geometry35.production_window_guard(datetime.fromisoformat(checked_at))
-    added = ledger.append_current_predictions(
-        loto_rows,
-        ticket_rows,
-        preds,
-        state,
-        current_data_sha=data_sha,
-        corrections=corrections,
-        created_at=checked_at,
-    )
+    from production_pair_fixed35 import FIRST_TARGET, freeze_new
+    if target_round >= FIRST_TARGET:
+        state, checked_at, added = freeze_new(
+            csv_path, out_dir, loto_rows, ticket_rows, state, data_sha)
+    else:
+        # Recheck after training, immediately before the canonical append.
+        checked_at = v4.now_jst()
+        geometry35.production_window_guard(datetime.fromisoformat(checked_at))
+        added = ledger.append_current_predictions(
+            loto_rows, ticket_rows, preds, state, current_data_sha=data_sha,
+            corrections=corrections, created_at=checked_at)
     if added != 5:
         raise RuntimeError(f"expected to freeze 5 new Production tickets, froze {added}")
 
@@ -291,6 +290,10 @@ def publish(
     }
     if "production_subset32" in state:
         result["production_subset32"] = state["production_subset32"]
+    if "production_pair_fixed" in state:
+        from production_pair_evidence import verify_frozen
+        result["production_pair_fixed"] = state["production_pair_fixed"]
+        verify_frozen(frozen, result, target_round)
     v4.write_json(out_dir / "weekly_production_prediction_state.json", result)
     return result
 

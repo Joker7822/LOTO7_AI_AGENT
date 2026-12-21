@@ -4,6 +4,7 @@
 Legacy targets 702-704 use seeded uniform geometry, 705 uses ROI cash v2.
 New 706+ targets use operator-selected v4 cooccurrence refinement.
 New 709+ rankings use a separate versioned no20 subset selector.
+The weekly publisher applies the fixed pair exchange after verifying these seats.
 This layout does not establish a predictive edge over a fair lottery.
 Pre-existing freezes and strict Future-OOS evidence are not modified.
 
@@ -110,13 +111,8 @@ def portfolio_for_target(target_round: int) -> list[tuple[int, ...]]:
 
 def render_ticket_csv(tickets: list[tuple[int, ...]]) -> str:
     validate_portfolio(tickets)
-    stream = io.StringIO(newline="")
-    writer = csv.writer(stream, lineterminator="\n")
-    writer.writerow(["ticket", "numbers", "sum", "odd_count"])
-    for i, ticket in enumerate(tickets, 1):
-        writer.writerow([i, " ".join(f"{n:02d}" for n in ticket),
-                         sum(ticket), sum(n % 2 for n in ticket)])
-    return "\ufeff" + stream.getvalue()
+    from production_pair_evidence import render_layout
+    return render_layout(tickets)
 
 
 def prepare_new_production_outputs(
@@ -151,10 +147,8 @@ def prepare_new_production_outputs(
         if (history is None or champion_config is None
                 or champion_config.version() != champion_version):
             raise RuntimeError("ranked Production requires the exact approved Champion and history")
-        if policy == ROI_COOCCURRENCE_VERSION and target_round >= subset32.FIRST_TARGET:
-            q, ranking, rank_model, details = subset32.production_rank(history, target_round)
-            ranked_extras["production_subset32"] = details
-        else:
+        use_subset = policy == ROI_COOCCURRENCE_VERSION and target_round >= subset32.FIRST_TARGET
+        if not use_subset:
             rank_model = champion_version
             # Learn from draws through latest_round only; the target is unobserved.
             bt = walk_forward_evolve(
@@ -224,6 +218,11 @@ def prepare_new_production_outputs(
             canonical_main, _, _ = training_arrays_from_canonical_rows(canonical_rows)
             if len(history) != latest_round or not np.array_equal(canonical_main, history):
                 raise RuntimeError("ROI v4 source history and approved Champion history differ")
+            if use_subset:
+                q, ranking, rank_model, details = subset32.resolve_layout_rank(
+                    canonical_rows, subset32.production_rank(history, target_round)
+                )
+                ranked_extras["production_subset32"] = details
             tickets, meta = candidate_from_canonical_rows(canonical_rows, ranking)
             ranked_extras.update(provenance(target_round=target_round, data_sha=data_sha,
                 champion_version=rank_model, ranking=ranking, tickets=tickets, meta=meta))
@@ -336,6 +335,8 @@ def verify_canonical_publication(out_dir: Path) -> dict:
         raise ValueError("canonical Production must contain exactly five active tickets")
     if target >= MIN_TARGET_ROUND:
         validate_issued_rows(active, target)
+        from production_pair_evidence import verify_frozen
+        verify_frozen(active, state, target)
         frozen_policy = issued_policy(active, target)
         if state.get("ticket_policy") != frozen_policy:
             raise ValueError("canonical Production ticket policy does not match frozen ledger")

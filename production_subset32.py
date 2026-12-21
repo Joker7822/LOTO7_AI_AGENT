@@ -1,5 +1,7 @@
 """Fixed subset ranking for new issues. No runtime formula execution or checkpoint reads."""
 import hashlib
+import json
+import re
 import numpy as np
 
 FIRST_TARGET = 709
@@ -102,18 +104,22 @@ def block_scores(x, blocks):
     return result
 
 
-def production_rank(x, target):
-    if type(target) is not int or target < FIRST_TARGET or len(x) != target - 1:
-        raise ValueError("invalid subset production boundary")
+def rank_order(q, target):
+    """Break ties identically for the selector, its control and the single retry."""
+    def key(number):
+        salt = f"{VERSION}|{target}|{number}".encode()
+        return -q[number-1], hashlib.sha256(salt).digest()
+    return sorted(range(1, NUMBERS+1), key=key)
+
+
+def rank_prefix(x):
+    """Pure historical selector. Each prefix is evaluated for its next draw only."""
+    target = len(x) + 1
     current = probabilities(x)
     train = block_scores(x, FOLDS)
     mask = choose_subset(train, len(x), no20=True)
     q = current[mask] / PICKS
-    # Target-specific ties avoid always excluding 36 and 37 under uniform fallback.
-    def key(number):
-        salt = f"{VERSION}|{target}|{number}".encode()
-        return -q[number-1], hashlib.sha256(salt).digest()
-    ranking = sorted(range(1, NUMBERS+1), key=key)
+    ranking = rank_order(q, target)
     model = f"{VERSION}-m{mask:02d}"
     meta = dict(version=VERSION, target=target, mask=mask, signals=subset_name(mask),
                 unrestricted_mask=choose_subset(train, len(x)), excluded="frequency20",
@@ -122,15 +128,83 @@ def production_rank(x, target):
     return q, ranking, model, meta
 
 
+def production_rank(x, target):
+    """Initial rank only. The v4 publisher must also check historical payouts."""
+    if type(target) is not int or target < FIRST_TARGET or len(x) != target - 1:
+        raise ValueError("invalid subset production boundary")
+    return rank_prefix(x)
+
+
+# A no-winner draw is explicitly labelled in both source columns. Empty,
+# malformed or inconsistent prize data must never authorize a different model.
+_AMOUNT = re.compile(r"(?:[1-9][0-9]*|[1-9][0-9]{0,2}(?:,[0-9]{3})+)円")
+_COUNT = re.compile(r"(?:[1-9][0-9]*|[1-9][0-9]{0,2}(?:,[0-9]{3})+)口")
+RETRY_POLICY = "unawarded-first-uniform-v1"
+
+
+def _unawarded_draws(rows):
+    from production_roi_cash35_v2 import CashAgentConfig
+
+    for row in rows[-CashAgentConfig().lookback:]:
+        count = row.get("1等口数")
+        amount = row.get("1等当選金額")
+        unawarded = count == amount == "該当なし"
+        if not unawarded and "1等口数" in row and not _COUNT.fullmatch(count or ""):
+            raise ValueError("invalid first-prize count for subset layout")
+        for grade in range(2 if unawarded else 1, 7):
+            raw = row.get(f"{grade}等当選金額") or ""
+            if not _AMOUNT.fullmatch(raw) or int(raw[:-1].replace(",", "")) > 10**15:
+                raise ValueError("missing or invalid public payout for subset layout")
+        if unawarded:
+            yield tuple(sorted(map(int, row["本数字"].split()))), row["回別"]
+
+
+def unawarded_matches(rows, ranking):
+    """Identify collisions before swaps, in chronological order."""
+    groups = {tuple(sorted(ranking[i:i+PICKS])): i//PICKS+1
+              for i in range(0, 35, PICKS)}
+    return [{"draw": draw, "initial_ticket": groups[group]}
+            for group, draw in _unawarded_draws(rows) if group in groups]
+
+
+def resolve_layout_rank(rows, primary):
+    """Preflight v2's five initial groups on validated, canonical prior rows.
+
+    Only a confirmed unawarded first prize may change the initial order.
+    The chosen order must still pass the unmodified v2/v3/v4 cash pipeline.
+    """
+    _, ranking, model, details = primary
+    target = len(rows) + 1
+    if details["target"] != target:
+        raise ValueError("subset payout history and rank target disagree")
+    matches = unawarded_matches(rows, ranking)
+    if not matches:
+        return primary
+    if details["mask"] == 0:
+        raise ValueError("unawarded first prize already in uniform layout")
+    # No random restarts, outcome search or fallback after another failure.
+    q = np.full(NUMBERS, 1.0 / NUMBERS)
+    order = rank_order(q, target)
+    retry = dict(policy=RETRY_POLICY, initial_model=model, initial_mask=details["mask"],
+                 initial_signals=details["signals"], initial_edges=details["selected_edges"],
+                 matches=matches)
+    meta = dict(details, mask=0, signals="uniform", selected_edges=[0.0]*FOLDS,
+                uniform_fallback=True, payout_retry=retry)
+    return q, order, f"{VERSION}-m00-retry-m{details['mask']:02d}", meta
+
+
 def verify_before_append(rows, state, target):
-    """Recompute ranking from canonical rows just before the existing ledger gate."""
+    """Recompute both the initial choice and any documented exception."""
     if target < FIRST_TARGET:
         return
     from production_roi_cash35_v2 import training_arrays_from_canonical_rows
     x, _, _ = training_arrays_from_canonical_rows(rows)
-    _, order, model, details = production_rank(x, target)
+    _, order, model, details = resolve_layout_rank(rows, production_rank(x, target))
     if (state.get("production_rank_order") != order
+            or state.get("production_rank_top35") != order[:35]
+            or state.get("production_rank_excluded_numbers") != order[35:]
             or state.get("production_rank_model_version") != model
             or state.get("production_ranking_method") != VERSION
-            or state.get("production_subset32") != details):
+            or json.dumps(state.get("production_subset32"), sort_keys=True, allow_nan=False)
+            != json.dumps(details, sort_keys=True, allow_nan=False)):
         raise RuntimeError("refusing ROI v4 Production with invalid subset ranking")
