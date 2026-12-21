@@ -1,7 +1,7 @@
 {
   "version": "loto7-ops-snapshot-v1",
-  "generated_at_jst": "2026-12-21T20:23:38+09:00",
-  "source_commit": "3b394e9521677338435bfe7f2fb11efa82a6f1b3",
+  "generated_at_jst": "2026-12-22T02:54:00+09:00",
+  "source_commit": "f6f4228b3d056c08068c1e098ea8ba9c16ea8913",
   "state_hashes_sha256": "782ed5716e3c737ecc425948c9d07e035c81c42823265ada9050596849b5e667",
   "sources": {
     "source": {
@@ -1252,7 +1252,7 @@
   },
   "research_health": {
     "version": "dashboard-research-health-v1",
-    "checked_at": "2026-12-21T20:23:38+09:00",
+    "checked_at": "2026-12-22T02:54:00+09:00",
     "status": "available",
     "forecast_skill_established": false,
     "production_change_authorized": false,
@@ -1287,7 +1287,7 @@
       },
       "always_on": {
         "operation": {
-          "status": "SUCCESS",
+          "status": "SUCCESS_BUT_OVERDUE",
           "run_id": 50787530277,
           "created_at": "2026-12-21T11:10:28Z",
           "tolerance_hours": 4
@@ -1297,7 +1297,7 @@
         },
         "artifact": {
           "heartbeat": {
-            "status": "CURRENT",
+            "status": "STALE_OR_MISMATCHED",
             "round": 708,
             "pending_target": null,
             "last_activity_at": "2026-12-21T20:14:34+09:00"
@@ -1503,9 +1503,9 @@
   "limitations": "Read-only point-in-time repository state; API run statuses sampled separately. Historical charts never constitute prospective proof. No Production promotion.",
   "operations_plan": {
     "version": "agent-operations-command-center-v1",
-    "source_commit": "3b394e9521677338435bfe7f2fb11efa82a6f1b3",
-    "snapshot_generated_at_jst": "2026-12-21T20:23:38+09:00",
-    "computed_at_jst": "2026-12-21T11:23:38+00:00",
+    "source_commit": "f6f4228b3d056c08068c1e098ea8ba9c16ea8913",
+    "snapshot_generated_at_jst": "2026-12-22T02:54:00+09:00",
+    "computed_at_jst": "2026-12-21T17:54:00+00:00",
     "overall": "watch",
     "counts": {
       "block": 0,
@@ -1579,7 +1579,7 @@
   },
   "research_reliability": {
     "advanced_lab": {
-      "evaluated": 101,
+      "evaluated": 100,
       "excluded": 0,
       "failed": 0,
       "incidents": 0,
@@ -1593,7 +1593,7 @@
       "history": []
     },
     "always_on": {
-      "evaluated": 215,
+      "evaluated": 214,
       "excluded": 3,
       "failed": 1,
       "incidents": 1,
@@ -1615,16 +1615,16 @@
       ]
     },
     "accuracy_extension": {
-      "evaluated": 267,
+      "evaluated": 266,
       "excluded": 10,
-      "failed": 7,
+      "failed": 6,
       "incidents": 2,
       "unresolved": false,
       "recent": 1,
       "previous": 0,
       "automatic": 0,
       "succeeded": 0,
-      "mttr": 925370,
+      "mttr": 780316,
       "mtbf": 475778,
       "history": [
         {
@@ -1635,11 +1635,11 @@
           "seconds": 4675
         },
         {
-          "run": 44914573443,
-          "at": "2026-11-21T14:35:05+00:00",
+          "run": 45507367594,
+          "at": "2026-11-24T23:10:11+00:00",
           "cause": "failure",
           "restored": 49039440623,
-          "seconds": 1846064
+          "seconds": 1555958
         }
       ]
     },
@@ -1658,16 +1658,16 @@
       "history": []
     },
     "data_quality": {
-      "evaluated": 73,
+      "evaluated": 72,
       "excluded": 0,
-      "failed": 13,
+      "failed": 12,
       "incidents": 3,
       "unresolved": false,
       "recent": 0,
       "previous": 0,
       "automatic": 0,
       "succeeded": 0,
-      "mttr": 135229,
+      "mttr": 124575,
       "mtbf": 425211,
       "history": [
         {
@@ -1685,11 +1685,11 @@
           "seconds": 105607
         },
         {
-          "run": 44906455789,
-          "at": "2026-11-21T12:59:27+00:00",
+          "run": 44953640721,
+          "at": "2026-11-21T21:52:07+00:00",
           "cause": "failure",
           "restored": 45274540942,
-          "seconds": 205061
+          "seconds": 173101
         }
       ]
     }
