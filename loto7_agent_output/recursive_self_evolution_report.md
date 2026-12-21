@@ -1,13 +1,13 @@
 # Recursive self-evolution (research-only)
 
-- Total evolving program generations: **739715** (no global cap)
-- Last-run mutation attempts: **9289**
-- Historical assessment attempts: **6774**
-- Exact duplicate skips: **2515** (known invalid: 0)
-- Newly invalid assessments: **23**
+- Total evolving program generations: **753037** (no global cap)
+- Last-run mutation attempts: **13322**
+- Historical assessment attempts: **9603**
+- Exact duplicate skips: **3719** (known invalid: 0)
+- Newly invalid assessments: **32**
 - Mutation policy learned: **{'restart': 0.198, 'splice': 0.198, 'tune': 0.209, 'wrap': 0.198, 'crossover': 0.198}**
-- Historical archive diversity: {'members': 10, 'pair_count': 45, 'effective_profiles': 5, 'feature_sets': 6, 'min_different_draws': 18, 'min_substitutions': 24}
-- Historical selection fitness: **+0.01226217**
+- Historical archive diversity: {'members': 10, 'pair_count': 45, 'effective_profiles': 5, 'feature_sets': 5, 'min_different_draws': 18, 'min_substitutions': 24}
+- Historical selection fitness: **+0.01226297**
 - Independent draw-source verified: **True**
 - Draw history SHA256: 32f6e1595f52a5abc316631f82262cb44b9aaf52c022e71bf708de3f78fe6576
 
@@ -35,16 +35,16 @@ No feedback to evolution, budget, registered evidence or production.
 
 | Archive generation | Worst 8-draw edge | Positive in all three blocks |
 |---:|---:|---|
-| 739162 | +0.00569395 | yes |
-| 737642 | +0.00567720 | yes |
+| 751874 | +0.00568617 | yes |
+| 748390 | +0.00557602 | yes |
 | 734056 | +0.00473250 | yes |
-| 735039 | +0.00466202 | yes |
+| 749778 | +0.00518420 | yes |
 | 726816 | +0.00473309 | yes |
-| 735950 | +0.00411544 | yes |
-| 731311 | +0.00119077 | yes |
-| 739321 | +0.00400710 | yes |
-| 738932 | +0.00438079 | yes |
-| 730571 | +0.00013640 | yes |
+| 740128 | +0.00412001 | yes |
+| 741135 | +0.00119426 | yes |
+| 749776 | +0.00421256 | yes |
+| 751618 | +0.00497851 | yes |
+| 750783 | +0.00458826 | yes |
 
 ### Search reliability
 
@@ -58,7 +58,7 @@ No interval for future draws. Two marginal intervals, no joint coverage claim.
 | Random search | -0.00116464 | -0.00022996 | +0.00045116 |
 
 Both margins positive in 0/12 seeds.
-Archive IDs positive after removing any one draw per block: [739162, 737642, 734056, 735039, 726816, 735950, 739321, 738932]
+Archive IDs positive after removing any one draw per block: [751874, 748390, 734056, 749778, 726816, 740128, 749776, 751618, 750783]
 Review requires both positive lower bounds and deletion stability in addition to the original rules.
 
 ### Uniform synthetic histories
