@@ -3,19 +3,21 @@
 施行対象：**第702回（2026-11-06）以降に新規発行するProduction予測**。
 反映日：2026-10-31 JST。
 
-## 結論
-* 1口7数字を5口発行する。**合計35枠はすべて異なる数字**（使用35/37、未使用2）。
-* 正規発行元は `weekly_production_prediction.py`、生成・検証元は `production_ticket_geometry35.py` (`production-disjoint35-layout-v1`)。
-* 乱数は回番号から固定する。一様シャッフルの券割当であり、既存Championの学習順位で特定の数字を選ぶ運用ではない。数学上の一等確率は改善しない。
-* すでに発行・凍結された第701回以前の予測・結果・将来OOSは**変更しない**。過去データの遡及改ざんは禁止する。
+## 第709回からの本番方式（2026年12月21日決定）
 
-## Fail-closed 実装箇所
-1. **正規凍結台帳への書込前**：`audit_ledger.append_current_predictions` は第702回以降に `ticket_policy`、モデル方式、5口35数字を検証し、どれか崩れたら5口とも追加しない。
-2. **初回の本番発行**：`weekly_production_prediction.publish` は候補CSVの数字配置と凍結後の台帳を検証する。
-3. **既存本番の再発行**：正規台帳が第702回以降で重複／不足／古いモデル方式なら拒否し、凍結値を置き換えない。
-4. **GitHub Pages表示**：`public_issued_prediction.forecast_group` は第702回以降に不正な5口を公開せず、発行状態の `ticket_policy` も照合する。
-5. **さくらDB同期**：`prediction_db_sync.build_payload` は第702回以降の有効予測を対象回ごとにまとめ、5口35数字でない場合はAPIに送らない。
-6. **GitHub Actions**：通常発行・fallback・手動再発行のいずれも、commit／DB同期前に `python production_ticket_geometry35.py --verify-canonical` で正規台帳を監査する。
+未発行の対象回に `pair-ridge-fixed-v1` を適用する。第709回の抽せん予定日は2026年12月25日。発行済みの5口には手を加えない。
+
+1. `production_subset32` で従来の順位を作る。過去104回のうち、1等の口数と金額が両方「該当なし」の回と初期配置が完全一致した場合に限り、一様順位で1回だけ再計算する。入力不備や再度の衝突では停止する。
+2. 既存のv4で5口の配置を作り、`audit_ledger.append_current_predictions` の検証を一時領域で行う。入力履歴、順位、配置、金額と購入に関する制約を確認する。この時点の候補は正式台帳に追加しない。
+3. `production_pair_ridge` が直前回までの本数字・ボーナス数字から除外候補666組を比較する。残す35数字のうち共通する数字は口を動かさず、必要な0〜2数字だけを入れ替える。交換後にv4を再実行しない。
+4. `production_pair_fixed35` が履歴を再読込し、選択、交換後の配置、発行可能時間、対象回の未発行状態を確認する。`weekly_production_prediction` から最終5口だけを新しい予測IDで台帳に追記する。1口7数字、全5口で35数字の重複なし。
+5. `production_pair_evidence` は交換を逆にたどり、元の5口と発行した5口の両方をハッシュで照合する。通常発行、再表示、監視、リモート台帳照合で同じ証拠を使う。
+
+既存の `production_rank_*` と `prediction_ranking.csv` は交換前の点数と順位。最終的な使用数字は `production_final_selected_numbers`、除外数字は `production_final_excluded_numbers` と `production_pair_fixed.excluded` を参照する。発行モデルの識別子は「順位モデル+pair-ridge-fixed-v1+従来のv4配置方式」。正式発行の判定には `weekly_production_prediction_state.json` と `predictions.csv` の一致が必要。
+
+第125〜708回（2015年9月4日〜2026年12月18日）の再計算では、5口中1口以上の当せんが従来の復旧版111回、今回の配置維持版115回、交換後の再配置版94回。直近104回は順に19回、16回、13回だった。今回は運用者の指定による切り替えで、将来の優位性は未確認。Champion、事前登録済みの研究、既存の発行記録、購入設定は変えない。
+
+第702〜704回に使用した方式は回号ごとの一様シャッフル。第705回は賞金学習v2、第706回以降はv4が配置の基準である。過去の台帳は保存されたモデルで検証する。
 
 ## 発行の前提
 * 新規発行は金曜日13:00以上17:00未満 JSTのみ許可（13:00–15:00が標準の目標枠）。安全なpushのため16:59以降は新規pushを開始しない。13:00〜16:45の15分間隔で未発行を監視し、17:01の最終監査で未発行を検出する。17:00以降の新規発行は禁止。既存の正式発行予測の再表示は新規発行ではない。
@@ -23,9 +25,11 @@
 * 既発行の同一対象回は上書き・二重発行しない。
 * モデルChampionの更新は別の将来OOS昇格ルールのみ。過去再予測の成績は昇格根拠とならない。
 
-## 自動監査
+## 確認方法
+
 ```bash
-python -m pytest -q tests/test_production_ticket_geometry35.py tests/test_public_issued_prediction.py tests/test_prediction_db_sync.py tests/test_weekly_production_schedule.py
+python -m pytest -q tests/test_production_pair_fixed35.py tests/test_production_ticket_geometry35.py tests/test_weekly_production_schedule.py tests/test_production_publication_status.py
 python production_ticket_geometry35.py --verify-canonical --out-dir loto7_agent_output
 ```
-第701回が最新発行である間は監査結果 `historical_immutable`。第702回以降は新規本番発行後に `disjoint35_pass` を要求する。次回の本番結果をまだ発行していない段階で「第702回の5口発行済み」とは主張しない。
+
+新しい発行回の確認には監視処理の `VERIFIED_PUBLISHED` と対象回を照合する。時間外のスキップや過去回の検証成功を次回の発行成功として扱わない。

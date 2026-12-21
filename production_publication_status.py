@@ -79,6 +79,8 @@ def inspect(root,now,*,skip_after_cutoff=False):
             if not time(13)<=published.time()<time(17) or published>local:
                 raise ValueError("publication timestamp outside regular window")
             validate_issued_rows(current,target)
+            from production_pair_evidence import verify_frozen
+            verify_frozen(current, state, target)
             if len({r["prediction_id"] for r in current})!=5 or any(not r["prediction_id"] for r in current):
                 raise ValueError("invalid ledger identity")
             if issued_policy(current,target)!=state.get("ticket_policy"):

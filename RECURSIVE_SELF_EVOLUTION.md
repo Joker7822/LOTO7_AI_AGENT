@@ -126,3 +126,45 @@ All 32 subsets use equal averages of the active normalized hot20, hot80, decay, 
 For every test block use only the preceding three 8-draw scores. Require all three above 1e-12 and maximize the minimum divided by the estimated work at selection. Ties prefer the lower mask. Fall back to uniform if none qualify. Full and no20 policies are replayed independently. A historical ranking cannot update the production selector.
 
 For new Production issues from 709, explicit operator adoption switches number ranking to subset32-no20-v1. Compute all masks from canonical history but exclude the 16 using hot20 from ranking selection. Never read the research report or execute evolved expressions. Resolve ties by ascending SHA-256 of version|target|number. Keep the existing approved Champion file check, source and time gates, ROI cooccurrence v4 layout and five disjoint tickets. The registered Champion remains unchanged. The new ranking model ID includes the mask, and the publisher recomputes it independently before the unchanged ledger append. Frozen targets always take precedence. No purchase automation or evidence of a future advantage. This release supersedes earlier descriptions of Champion ranking for new 709+ targets.
+
+## Unawarded first-prize handling for new subset issues (2026-12-21)
+
+For a new 709+ issue, check the five initial rank groups against the same
+104 past draws used by the cash model. If a full group matches a past first
+prize with both winner count and prize explicitly marked 該当なし, use the
+existing target-specific uniform tie order once. Never invent a cash value.
+The uniform order may change the two excluded numbers. A blocked uniform
+layout, malformed prize data or a further failure stops publication.
+Normal selection and the existing v2/v3/v4 layout remain unchanged.
+
+The publisher records the initial selection, triggering draw and ticket slot in
+`production_subset32.payout_retry`, and identifies the effective model with
+`-m00-retry-mNN`. It recomputes the choice from the canonical history before
+the existing layout and ledger checks. The time window, two-source checks,
+frozen predictions, registered R25 dependencies and Champion are unchanged.
+
+Run `python -m research.subset32_draw_replay --out-dir research_output/subset32`
+from the repository with a new output directory. It checks the source snapshot,
+selects on every prior prefix from draw 125 onward and compares four arms.
+The original selector skips unavailable layouts. The protected arm applies
+the above rule. The uniform_v4 control removes the ranking signal and the
+same35 control splits the protected labels by the deterministic tie order.
+Reports include grade counts, exclusions and paired results across all draws
+and the trailing 26, 52 and 104 draws. Held rows have no score. Only matched
+draws enter paired comparisons. Historical results cannot authorize promotion.
+
+## Fixed pair substitution for new 709+ issues (2026-12-21)
+
+An explicit operator decision adds `pair-ridge-fixed-v1` after the verified
+subset32 and v4 steps. Fit a six-feature, expanding ridge predictor over all
+666 pairs, with total weight one per draw and penalty 10. Start learning at
+draw 105. For each target, use only the 26/52/104-draw avoidance counts,
+104-draw joint hits, total capped gaps and 26-draw bonus frequency derived
+from earlier draws. Keep all common labels in the same final v4 tickets.
+The weekly publication state records both the exclusions and the exchanges.
+
+Run `python -m research.exclusion_pair_replay --out-dir research_output/pairs
+--check-replay research_output/subset32/draws.csv` after the subset32 replay.
+The adopted arm is ridge/fixed. The ridge/v4 refit is a diagnostic only.
+No research outputs are loaded by the weekly publisher. Frozen tickets,
+the registered Champion and research protocols are unchanged.
