@@ -1,6 +1,6 @@
 {
   "version": "open-ended-evolution-v1",
-  "generations_total": 319923,
+  "generations_total": 321869,
   "evaluated_history_sha256": "32f6e1595f52a5abc316631f82262cb44b9aaf52c022e71bf708de3f78fe6576",
   "recorded_rounds": 708,
   "evaluation_rounds": 708,
@@ -95,6 +95,52 @@
           0.0003779759146197108
         ],
         "fitness": 0.0005969661968439621,
+        "historical_selection_only": true,
+        "prospective_edge_confirmed": false
+      },
+      "research_data_sha256": "32f6e1595f52a5abc316631f82262cb44b9aaf52c022e71bf708de3f78fe6576"
+    },
+    {
+      "generation": 321794,
+      "genome": {
+        "op": "blend",
+        "alpha": 0.94746,
+        "left": {
+          "op": "blend",
+          "alpha": 0.78511,
+          "left": {
+            "op": "power",
+            "exponent": 0.47627,
+            "child": {
+              "op": "blend",
+              "alpha": 0.10189,
+              "left": {
+                "op": "gap",
+                "scale": 48.9008
+              },
+              "right": {
+                "op": "uniform"
+              }
+            }
+          },
+          "right": {
+            "op": "gap",
+            "scale": 2.37083
+          }
+        },
+        "right": {
+          "op": "uniform"
+        }
+      },
+      "assessment": {
+        "mean_log_edge": 0.0006437822705634124,
+        "mean_top7_hits": 1.4791666666666667,
+        "block_edges": [
+          0.0010820460161759644,
+          0.0004706828030203549,
+          0.00037861799249391803
+        ],
+        "fitness": 0.0005969567462140137,
         "historical_selection_only": true,
         "prospective_edge_confirmed": false
       },
@@ -339,56 +385,10 @@
       "research_data_sha256": "32f6e1595f52a5abc316631f82262cb44b9aaf52c022e71bf708de3f78fe6576"
     },
     {
-      "generation": 296211,
+      "generation": 321424,
       "genome": {
         "op": "blend",
-        "alpha": 0.94158,
-        "left": {
-          "op": "blend",
-          "alpha": 0.78511,
-          "left": {
-            "op": "power",
-            "exponent": 0.47627,
-            "child": {
-              "op": "blend",
-              "alpha": 0.10189,
-              "left": {
-                "op": "gap",
-                "scale": 48.9008
-              },
-              "right": {
-                "op": "uniform"
-              }
-            }
-          },
-          "right": {
-            "op": "gap",
-            "scale": 2.37083
-          }
-        },
-        "right": {
-          "op": "uniform"
-        }
-      },
-      "assessment": {
-        "mean_log_edge": 0.0006434575232973127,
-        "mean_top7_hits": 1.4791666666666667,
-        "block_edges": [
-          0.0010791462719644852,
-          0.0004715346118902018,
-          0.000379691686037251
-        ],
-        "fitness": 0.0005969047637050474,
-        "historical_selection_only": true,
-        "prospective_edge_confirmed": false
-      },
-      "research_data_sha256": "32f6e1595f52a5abc316631f82262cb44b9aaf52c022e71bf708de3f78fe6576"
-    },
-    {
-      "generation": 306967,
-      "genome": {
-        "op": "blend",
-        "alpha": 0.93991,
+        "alpha": 0.96027,
         "left": {
           "op": "blend",
           "alpha": 0.78511,
@@ -414,21 +414,21 @@
         },
         "right": {
           "op": "power",
-          "exponent": 2.23476,
+          "exponent": 1.93839,
           "child": {
             "op": "uniform"
           }
         }
       },
       "assessment": {
-        "mean_log_edge": 0.0006433570165564792,
+        "mean_log_edge": 0.0006443326632871931,
         "mean_top7_hits": 1.4791666666666667,
         "block_edges": [
-          0.0010783141266144805,
-          0.0004717680187742993,
-          0.00037998890428065756
+          0.0010882004524994063,
+          0.00046866533926169735,
+          0.00037613219810047607
         ],
-        "fitness": 0.0005968817623091678,
+        "fitness": 0.0005969135917634285,
         "historical_selection_only": true,
         "prospective_edge_confirmed": false
       },
@@ -442,5 +442,5 @@
   },
   "scope": "indefinite_historical_model_program_evolution_not_production",
   "claim": "Selection on reused historical data cannot establish predictive advantage.",
-  "last_record_sha256": "1d873088fba5a1c4fdb7ecf530a31fc55f6b0e2bfc562e0224f2072a0b493af4"
+  "last_record_sha256": "c5fdf1a55f868839c9c31d81b87dac90fb88cc0f5839a7a3ff5970f1d9bb7a03"
 }
