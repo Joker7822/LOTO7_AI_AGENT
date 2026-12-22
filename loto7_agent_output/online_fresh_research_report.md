@@ -1,19 +1,16 @@
 # Frequent independent online research — audit
 
-- UTC: 2026-12-22T16:01:21+00:00
+- UTC: 2026-12-22T21:36:11+00:00
 - Search topic: online probabilistic forecasting calibration
 - Source catalog: 31 SHA-anchored works
-- Search results before dedup: 8
-- New leads identified: 3
-- DOI detail checks this cycle: 3
-- API failures: 0
+- Search results before dedup: 4
+- New leads identified: 0
+- DOI detail checks this cycle: 0
+- API failures: 1
 
 ## Current research sidecar verification
-- single_provider_only: 2
-- two_provider_bibliography_matched: 1
 
 ## Fixed, human-review-only applications
-- calibration: Audit fixed historical Top7 versus fair 49/37 baseline
 
 Two-provider DOI/title/year matching is NOT peer review,
 full-text methodological replication or proof of lottery skill.
