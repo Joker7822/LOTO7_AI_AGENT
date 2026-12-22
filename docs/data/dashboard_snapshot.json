@@ -1,8 +1,8 @@
 {
   "version": "loto7-ops-snapshot-v1",
-  "generated_at_jst": "2026-12-22T21:09:33+09:00",
-  "source_commit": "d6481bb7032c7cb708c5fdd85c089bb5540c8e63",
-  "state_hashes_sha256": "4fbe83a3204248e8541044d991339f4d542e98e3fb23043f464ce2dcb0b940f2",
+  "generated_at_jst": "2026-12-22T23:58:58+09:00",
+  "source_commit": "1652be22eb51757ef30cb862722e7a260507d380",
+  "state_hashes_sha256": "850a55c1e6576d93ceadfa9171271f6872ffeb60002654101b550163bd977998",
   "sources": {
     "source": {
       "status": "ok",
@@ -225,12 +225,12 @@
     {
       "file": "always_on_accuracy_research.yml",
       "label": "自律研究監査",
-      "health": "running",
-      "status": "queued",
-      "conclusion": null,
+      "health": "ok",
+      "status": "completed",
+      "conclusion": "success",
       "run_id": 51053326873,
       "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/51053326873",
-      "updated_at": "2026-12-22T12:09:25Z",
+      "updated_at": "2026-12-22T12:11:50Z",
       "recent_failure_count": 0
     },
     {
@@ -258,12 +258,12 @@
     {
       "file": "agent_role_council.yml",
       "label": "役割監査",
-      "health": "running",
-      "status": "in_progress",
-      "conclusion": null,
+      "health": "ok",
+      "status": "completed",
+      "conclusion": "success",
       "run_id": 51053016726,
       "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/51053016726",
-      "updated_at": "2026-12-22T12:08:08Z",
+      "updated_at": "2026-12-22T12:10:42Z",
       "recent_failure_count": 0
     },
     {
@@ -933,11 +933,11 @@
     "activity_stale_vs_verified_round": false,
     "activity_latest_round": 708,
     "verified_latest_round": 708,
-    "sequence": 276,
-    "last_activity_jst": "2026-12-22T19:49:14+09:00",
-    "current_phase": "budget_and_plan",
-    "current_activity": "科学的事前凍結欠損のため監査のみ：試行予算を守り次の検証を計画",
-    "online_search_status": "not_scheduled",
+    "sequence": 277,
+    "last_activity_jst": "2026-12-22T21:11:39+09:00",
+    "current_phase": "literature_search",
+    "current_activity": "科学的事前凍結欠損のため監査のみ：インターネットから最新の研究論文を検索",
+    "online_search_status": "searched",
     "research_mode": "WAIT_FOR_NEW_DATA",
     "two_source_verified": true,
     "new_papers_count": 0,
@@ -996,7 +996,8 @@
       "第701回の初回事前凍結欠損。登録済み将来検証・e値・モデル選定は停止。文献と入力資料の監査のみ。",
       "探索予算ガードがWAIT_FOR_NEW_DATA。既存データの無制限再探索は禁止。",
       "真正Future-OOSの実測がまだ不足。改善を断定しない。",
-      "同一履歴の新規試行予算 600/800"
+      "オンライン論文の検索結果は未査読・未検証の研究候補であり、コードを自動採用しない。",
+      "オンライン検索: searched / 新規候補 0件"
     ]
   },
   "research_application": {
@@ -1245,7 +1246,7 @@
       "historical_only": true,
       "effective_profiles": 2,
       "unknown_effects": 0,
-      "fitness_spread": 0.00011490351590252162,
+      "fitness_spread": 0.00011490351590251642,
       "common_total": 384,
       "identical_pairs": 8,
       "pairs": 72,
@@ -1288,7 +1289,7 @@
   },
   "research_health": {
     "version": "dashboard-research-health-v1",
-    "checked_at": "2026-12-22T21:09:33+09:00",
+    "checked_at": "2026-12-22T23:58:58+09:00",
     "status": "available",
     "forecast_skill_established": false,
     "production_change_authorized": false,
@@ -1323,7 +1324,7 @@
       },
       "always_on": {
         "operation": {
-          "status": "PENDING",
+          "status": "SUCCESS",
           "run_id": 51053326873,
           "created_at": "2026-12-22T12:07:15Z",
           "tolerance_hours": 4
@@ -1336,7 +1337,7 @@
             "status": "CURRENT",
             "round": 708,
             "pending_target": null,
-            "last_activity_at": "2026-12-22T19:49:14+09:00"
+            "last_activity_at": "2026-12-22T21:11:39+09:00"
           },
           "readiness": {
             "status": "STALE_SAFETY_HELD",
@@ -1539,9 +1540,9 @@
   "limitations": "Read-only point-in-time repository state; API run statuses sampled separately. Historical charts never constitute prospective proof. No Production promotion.",
   "operations_plan": {
     "version": "agent-operations-command-center-v1",
-    "source_commit": "d6481bb7032c7cb708c5fdd85c089bb5540c8e63",
-    "snapshot_generated_at_jst": "2026-12-22T21:09:33+09:00",
-    "computed_at_jst": "2026-12-22T12:09:33+00:00",
+    "source_commit": "1652be22eb51757ef30cb862722e7a260507d380",
+    "snapshot_generated_at_jst": "2026-12-22T23:58:58+09:00",
+    "computed_at_jst": "2026-12-22T14:58:58+00:00",
     "overall": "watch",
     "counts": {
       "block": 0,
@@ -1629,7 +1630,7 @@
       "history": []
     },
     "always_on": {
-      "evaluated": 225,
+      "evaluated": 226,
       "excluded": 3,
       "failed": 1,
       "incidents": 1,
