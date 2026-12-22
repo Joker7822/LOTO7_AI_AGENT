@@ -1,7 +1,7 @@
 {
   "version": "loto7-ops-snapshot-v1",
-  "generated_at_jst": "2026-12-23T06:59:44+09:00",
-  "source_commit": "13150a28dcd6c0d0f8ab7b97a761fbe6f9a092db",
+  "generated_at_jst": "2026-12-23T07:02:39+09:00",
+  "source_commit": "10157088468b9e8a384057d076157f1a6a864179",
   "state_hashes_sha256": "ba8131b4bc43a45913a328d9f461b2908d8547e33f7de692bd212ac76238ec5a",
   "sources": {
     "source": {
@@ -206,9 +206,9 @@
       "health": "ok",
       "status": "completed",
       "conclusion": "success",
-      "run_id": 51178002424,
-      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/51178002424",
-      "updated_at": "2026-12-22T21:48:58Z",
+      "run_id": 51180784267,
+      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/51180784267",
+      "updated_at": "2026-12-22T22:00:00Z",
       "recent_failure_count": 0
     },
     {
@@ -225,12 +225,12 @@
     {
       "file": "always_on_accuracy_research.yml",
       "label": "自律研究監査",
-      "health": "ok",
-      "status": "completed",
-      "conclusion": "success",
-      "run_id": 51167405494,
-      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/51167405494",
-      "updated_at": "2026-12-22T20:58:37Z",
+      "health": "running",
+      "status": "in_progress",
+      "conclusion": null,
+      "run_id": 51180791021,
+      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/51180791021",
+      "updated_at": "2026-12-22T22:02:03Z",
       "recent_failure_count": 0
     },
     {
@@ -250,9 +250,9 @@
       "health": "ok",
       "status": "completed",
       "conclusion": "success",
-      "run_id": 51179461113,
-      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/51179461113",
-      "updated_at": "2026-12-22T21:57:19Z",
+      "run_id": 51180784374,
+      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/51180784374",
+      "updated_at": "2026-12-22T22:01:45Z",
       "recent_failure_count": 0
     },
     {
@@ -291,12 +291,12 @@
     {
       "file": "friday_result_check_watchdog.yml",
       "label": "抽せん結果確認",
-      "health": "running",
-      "status": "in_progress",
-      "conclusion": null,
+      "health": "ok",
+      "status": "completed",
+      "conclusion": "success",
       "run_id": 51180480565,
       "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/51180480565",
-      "updated_at": "2026-12-22T21:58:24Z",
+      "updated_at": "2026-12-22T21:59:45Z",
       "recent_failure_count": 0
     },
     {
@@ -1251,7 +1251,7 @@
   },
   "research_health": {
     "version": "dashboard-research-health-v1",
-    "checked_at": "2026-12-23T06:59:44+09:00",
+    "checked_at": "2026-12-23T07:02:39+09:00",
     "status": "available",
     "forecast_skill_established": false,
     "production_change_authorized": false,
@@ -1286,9 +1286,9 @@
       },
       "always_on": {
         "operation": {
-          "status": "SUCCESS",
-          "run_id": 51167405494,
-          "created_at": "2026-12-22T20:54:41Z",
+          "status": "RUNNING",
+          "run_id": 51180791021,
+          "created_at": "2026-12-22T21:59:50Z",
           "tolerance_hours": 4
         },
         "safety": {
@@ -1324,8 +1324,8 @@
       "accuracy_extension": {
         "operation": {
           "status": "SUCCESS",
-          "run_id": 51167091252,
-          "created_at": "2026-12-22T20:53:09Z",
+          "run_id": 51180784298,
+          "created_at": "2026-12-22T21:59:48Z",
           "tolerance_hours": 192
         },
         "safety": {
@@ -1350,8 +1350,8 @@
       "pair_context": {
         "operation": {
           "status": "SUCCESS",
-          "run_id": 51167094391,
-          "created_at": "2026-12-22T20:53:10Z",
+          "run_id": 51180784676,
+          "created_at": "2026-12-22T21:59:48Z",
           "tolerance_hours": 36
         },
         "safety": {
@@ -1502,9 +1502,9 @@
   "limitations": "Read-only point-in-time repository state; API run statuses sampled separately. Historical charts never constitute prospective proof. No Production promotion.",
   "operations_plan": {
     "version": "agent-operations-command-center-v1",
-    "source_commit": "13150a28dcd6c0d0f8ab7b97a761fbe6f9a092db",
-    "snapshot_generated_at_jst": "2026-12-23T06:59:44+09:00",
-    "computed_at_jst": "2026-12-22T21:59:44+00:00",
+    "source_commit": "10157088468b9e8a384057d076157f1a6a864179",
+    "snapshot_generated_at_jst": "2026-12-23T07:02:39+09:00",
+    "computed_at_jst": "2026-12-22T22:02:39+00:00",
     "overall": "watch",
     "counts": {
       "block": 0,
@@ -1613,9 +1613,37 @@
         }
       ]
     },
-    "accuracy_extension": null,
+    "accuracy_extension": {
+      "evaluated": 303,
+      "excluded": 10,
+      "failed": 6,
+      "incidents": 2,
+      "unresolved": false,
+      "recent": 1,
+      "previous": 0,
+      "automatic": 0,
+      "succeeded": 0,
+      "mttr": 780316,
+      "mtbf": 475778,
+      "history": [
+        {
+          "run": 50286143071,
+          "at": "2026-12-18T11:32:27+00:00",
+          "cause": "failure",
+          "restored": 50298399068,
+          "seconds": 4675
+        },
+        {
+          "run": 45507367594,
+          "at": "2026-11-24T23:10:11+00:00",
+          "cause": "failure",
+          "restored": 49039440623,
+          "seconds": 1555958
+        }
+      ]
+    },
     "pair_context": {
-      "evaluated": 349,
+      "evaluated": 350,
       "excluded": 9,
       "failed": 0,
       "incidents": 0,
