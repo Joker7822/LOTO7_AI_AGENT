@@ -1,8 +1,8 @@
 {
   "version": "loto7-ops-snapshot-v1",
-  "generated_at_jst": "2026-12-23T03:07:57+09:00",
-  "source_commit": "fd4c5b7278228a4e32a572c75a1c8fee28d89194",
-  "state_hashes_sha256": "3395159672bb9785f98a74ba36838c64ab8196509a61dad78f9b6fd3f5de27f3",
+  "generated_at_jst": "2026-12-23T03:10:46+09:00",
+  "source_commit": "a6db455d82b0905810a7681cffdc5ad1fc842a9c",
+  "state_hashes_sha256": "b1cc965184ef3ed0765160f7f4a546e4e46f3e11f868d89e597c8e7069832775",
   "sources": {
     "source": {
       "status": "ok",
@@ -225,12 +225,12 @@
     {
       "file": "always_on_accuracy_research.yml",
       "label": "自律研究監査",
-      "health": "running",
-      "status": "in_progress",
-      "conclusion": null,
+      "health": "ok",
+      "status": "completed",
+      "conclusion": "success",
       "run_id": 51131650906,
       "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/51131650906",
-      "updated_at": "2026-12-22T18:07:12Z",
+      "updated_at": "2026-12-22T18:10:35Z",
       "recent_failure_count": 0
     },
     {
@@ -258,12 +258,12 @@
     {
       "file": "agent_role_council.yml",
       "label": "役割監査",
-      "health": "running",
-      "status": "queued",
-      "conclusion": null,
+      "health": "ok",
+      "status": "completed",
+      "conclusion": "success",
       "run_id": 51131396907,
       "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/51131396907",
-      "updated_at": "2026-12-22T18:07:43Z",
+      "updated_at": "2026-12-22T18:10:33Z",
       "recent_failure_count": 0
     },
     {
@@ -291,12 +291,12 @@
     {
       "file": "friday_result_check_watchdog.yml",
       "label": "抽せん結果確認",
-      "health": "running",
-      "status": "in_progress",
-      "conclusion": null,
+      "health": "ok",
+      "status": "completed",
+      "conclusion": "success",
       "run_id": 51131709309,
       "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/51131709309",
-      "updated_at": "2026-12-22T18:07:27Z",
+      "updated_at": "2026-12-22T18:08:57Z",
       "recent_failure_count": 0
     },
     {
@@ -933,10 +933,10 @@
     "activity_stale_vs_verified_round": false,
     "activity_latest_round": 708,
     "verified_latest_round": 708,
-    "sequence": 279,
-    "last_activity_jst": "2026-12-23T02:00:47+09:00",
-    "current_phase": "future_protocol",
-    "current_activity": "科学的事前凍結欠損のため監査のみ：事前凍結と真正将来採点の連続性を監査",
+    "sequence": 280,
+    "last_activity_jst": "2026-12-23T03:10:31+09:00",
+    "current_phase": "generalization",
+    "current_activity": "科学的事前凍結欠損のため監査のみ：過去モデル比較・多重比較を点検",
     "online_search_status": "not_scheduled",
     "research_mode": "WAIT_FOR_NEW_DATA",
     "two_source_verified": true,
@@ -996,7 +996,7 @@
       "第701回の初回事前凍結欠損。登録済み将来検証・e値・モデル選定は停止。文献と入力資料の監査のみ。",
       "探索予算ガードがWAIT_FOR_NEW_DATA。既存データの無制限再探索は禁止。",
       "真正Future-OOSの実測がまだ不足。改善を断定しない。",
-      "26回固定holdout 15/26、新規v2 8回"
+      "過去の4/5モデル比較は探索済み。独立した未来結果なしに選別・昇格しない。"
     ]
   },
   "research_application": {
@@ -1288,7 +1288,7 @@
   },
   "research_health": {
     "version": "dashboard-research-health-v1",
-    "checked_at": "2026-12-23T03:07:57+09:00",
+    "checked_at": "2026-12-23T03:10:46+09:00",
     "status": "available",
     "forecast_skill_established": false,
     "production_change_authorized": false,
@@ -1323,7 +1323,7 @@
       },
       "always_on": {
         "operation": {
-          "status": "RUNNING",
+          "status": "SUCCESS",
           "run_id": 51131650906,
           "created_at": "2026-12-22T18:07:04Z",
           "tolerance_hours": 4
@@ -1336,7 +1336,7 @@
             "status": "CURRENT",
             "round": 708,
             "pending_target": null,
-            "last_activity_at": "2026-12-23T02:00:47+09:00"
+            "last_activity_at": "2026-12-23T03:10:31+09:00"
           },
           "readiness": {
             "status": "STALE_SAFETY_HELD",
@@ -1539,9 +1539,9 @@
   "limitations": "Read-only point-in-time repository state; API run statuses sampled separately. Historical charts never constitute prospective proof. No Production promotion.",
   "operations_plan": {
     "version": "agent-operations-command-center-v1",
-    "source_commit": "fd4c5b7278228a4e32a572c75a1c8fee28d89194",
-    "snapshot_generated_at_jst": "2026-12-23T03:07:57+09:00",
-    "computed_at_jst": "2026-12-22T18:07:57+00:00",
+    "source_commit": "a6db455d82b0905810a7681cffdc5ad1fc842a9c",
+    "snapshot_generated_at_jst": "2026-12-23T03:10:46+09:00",
+    "computed_at_jst": "2026-12-22T18:10:46+00:00",
     "overall": "watch",
     "counts": {
       "block": 0,
@@ -1629,7 +1629,7 @@
       "history": []
     },
     "always_on": {
-      "evaluated": 227,
+      "evaluated": 228,
       "excluded": 3,
       "failed": 1,
       "incidents": 1,
