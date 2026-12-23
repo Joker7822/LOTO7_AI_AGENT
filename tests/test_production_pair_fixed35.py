@@ -33,13 +33,13 @@ def test_next_draw_uses_no_dummy_or_target_row():
 def test_weekly_issues_exact_fixed_seats_and_rechecks_every_ticket(tmp_path, monkeypatch):
     rows, main, args = fixture(tmp_path, monkeypatch)
     _, bonus, _ = training_arrays_from_canonical_rows(rows)
-    _, neutral, pair, weights = ridge.next_pair(main, bonus)
+    _, neutral, pair, weights = ridge.next_bonus_pair(main, bonus)
     expected = portfolios(rows, main, neutral, pair)[0]["ridge"][1]
     result = weekly.publish(**args)
     out = args["out_dir"]
     state = json.loads((out/"agent_state.json").read_text())
     info = result["production_pair_fixed"]
-    assert result["model_version"].endswith("+pair-ridge-fixed-v1+"+geometry.ROI_COOCCURRENCE_VERSION)
+    assert result["model_version"].endswith("+pair-ridge-bonus-v2+"+geometry.ROI_COOCCURRENCE_VERSION)
     assert info == state["production_pair_fixed"]
     assert info["trained_through"] == 708 and info["target"] == 709
     assert info["weights"] == weights and info["excluded"] == list(pair)
@@ -73,9 +73,10 @@ def test_weekly_issues_exact_fixed_seats_and_rechecks_every_ticket(tmp_path, mon
         weekly.publish(**args)
 
 
-def test_failed_recomputation_cannot_reach_ledger(tmp_path, monkeypatch):
+@pytest.mark.parametrize("method", ["next_bonus_pair", "next_pair"])
+def test_failed_recomputation_cannot_reach_ledger(tmp_path, monkeypatch, method):
     _, _, args = fixture(tmp_path, monkeypatch)
-    old = ridge.next_pair
+    old = getattr(ridge, method)
     calls = []
     def disagree(*params):
         i, n, pair, w = old(*params)
@@ -83,7 +84,7 @@ def test_failed_recomputation_cannot_reach_ledger(tmp_path, monkeypatch):
             w[0] += 1
         calls.append(pair)
         return i, n, pair, w
-    monkeypatch.setattr(ridge, "next_pair", disagree)
+    monkeypatch.setattr(ridge, method, disagree)
     with pytest.raises(RuntimeError, match="recomputation"):
         weekly.publish(**args)
     assert len(calls) == 2
@@ -119,6 +120,7 @@ def test_old_issued_records_do_not_require_new_metadata():
 def test_unedited_watchdog_can_verify_without_retraining(tmp_path, monkeypatch):
     _, _, args = fixture(tmp_path, monkeypatch)
     out = tmp_path/"loto7_agent_output"
+    args["out_dir"].rename(out)
     args.update(out_dir=out)
     when = "2026-12-25T13:01:00+09:00"
     monkeypatch.setattr(weekly.v4, "now_jst", lambda: when)
@@ -134,6 +136,7 @@ def test_unedited_watchdog_can_verify_without_retraining(tmp_path, monkeypatch):
         "sources":{"official_schedule":{"round":709,"date":"2026-12-25"}}}))
     (out/"prediction_corrections.csv").touch()
     monkeypatch.setattr(ridge, "next_pair", lambda *args: pytest.fail("refit"))
+    monkeypatch.setattr(ridge, "next_bonus_pair", lambda *args: pytest.fail("refit"))
     assert status.inspect(tmp_path, datetime.fromisoformat(when))["status"] == "VERIFIED_PUBLISHED"
     report = out/"weekly_production_prediction_state.json"
     data = json.loads(report.read_text())

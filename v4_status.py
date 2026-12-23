@@ -251,7 +251,9 @@ def main() -> int:
         "## Research Signal / Portfolio Separation",
         "",
     ]
+    from bonus_pair_comparison import status_lines
     lines += signal_lines(feedback)
+    lines += status_lines(args.state.parent)
     lines += ["", "## Historical Replay Accuracy", ""]
     lines += historical_lines(historical)
     lines += ["", "## Historical Reconciliation", ""]
