@@ -1,10 +1,10 @@
 # Recursive self-evolution (research-only)
 
-- Total evolving program generations: **766264** (no global cap)
-- Last-run mutation attempts: **13227**
-- Historical assessment attempts: **9490**
-- Exact duplicate skips: **3737** (known invalid: 0)
-- Newly invalid assessments: **35**
+- Total evolving program generations: **774028** (no global cap)
+- Last-run mutation attempts: **7764**
+- Historical assessment attempts: **5577**
+- Exact duplicate skips: **2187** (known invalid: 0)
+- Newly invalid assessments: **10**
 - Mutation policy learned: **{'restart': 0.198, 'splice': 0.198, 'tune': 0.208, 'wrap': 0.198, 'crossover': 0.198}**
 - Historical archive diversity: {'members': 10, 'pair_count': 45, 'effective_profiles': 5, 'feature_sets': 5, 'min_different_draws': 18, 'min_substitutions': 24}
 - Historical selection fitness: **+0.01226308**
@@ -36,15 +36,15 @@ No feedback to evolution, budget, registered evidence or production.
 | Archive generation | Worst 8-draw edge | Positive in all three blocks |
 |---:|---:|---|
 | 755080 | +0.00568594 | yes |
-| 760306 | +0.00557575 | yes |
+| 771981 | +0.00559352 | yes |
 | 765179 | +0.00479667 | yes |
 | 762728 | +0.00517923 | yes |
 | 757876 | +0.00472030 | yes |
 | 758222 | +0.00357307 | yes |
 | 754238 | +0.00119424 | yes |
-| 749776 | +0.00421256 | yes |
+| 767466 | +0.00414652 | yes |
 | 760423 | +0.00499955 | yes |
-| 750783 | +0.00458826 | yes |
+| 768410 | +0.00475575 | yes |
 
 ### Search reliability
 
@@ -58,7 +58,7 @@ No interval for future draws. Two marginal intervals, no joint coverage claim.
 | Random search | -0.00116464 | -0.00022996 | +0.00045116 |
 
 Both margins positive in 0/12 seeds.
-Archive IDs positive after removing any one draw per block: [755080, 760306, 765179, 762728, 757876, 758222, 749776, 760423, 750783]
+Archive IDs positive after removing any one draw per block: [755080, 771981, 765179, 762728, 757876, 758222, 767466, 760423, 768410]
 Review requires both positive lower bounds and deletion stability in addition to the original rules.
 
 ### Uniform synthetic histories
