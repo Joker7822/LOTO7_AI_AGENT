@@ -1,0 +1,23 @@
+{
+  "version": "pair-hold-v1",
+  "base_commit": "247473c6e114d647671c6d864062ae720c5259a8",
+  "research_only": true,
+  "production_promotion": false,
+  "history": [229,708],
+  "forward": [709,734],
+  "primary": "stable_gain_base_c3s2",
+  "reference": "gain_c3s2",
+  "primary_metric": "main_ge5",
+  "groups": ["c3s2","c2s3","current"],
+  "proposals": ["gain","rank","p12","p13","p14","p15","p23","p24","p25","p34","p35","p45"],
+  "metrics": ["any_prize","main_ge4","main_ge5","main_ge6"],
+  "blocks": [52,52],
+  "controls": "Replicate all 42 stage 17 layouts and their grades. Never change the 35 numbers. Use the same 104-draw proposal and canonical ordering. Every gate may choose only that proposal or the stated fallback for that draw. Outcomes are not selection inputs.",
+  "fallbacks": "Primary base means the stage 14 alternating five for each mix, or the original current five for current. Separate sensitivity: if a mix skips, instead retain its stage 16 w104 layout. All gate scores are still measured against the original base, so only the fallback changes.",
+  "scores": "Divide the preceding 104 completed main-number draws into older and recent 52. Optimize all 1716 partitions of every position pair separately on each half, using stage 17 ties. Use gain from that half's unmodified pair. Select one winning pair independently in each half by largest gain, then fewer moved numbers, then smaller pair ID.",
+  "positive": "For each of the 12 proposals, accept its 104-draw split only if its historical gain is strictly positive on BOTH halves.",
+  "stable": "Primary. Apply to the gain selector only. Require positive plus the same pair winning the two independent 52-draw optimizations and the full 104-draw optimization.",
+  "cross": "For each of the 12 proposals, require positive plus strictly positive gain on recent 52 for the split optimized on older 52 and strictly positive gain on older 52 for the split optimized on recent 52, at the proposed pair. This is a stability diagnostic, not a holdout.",
+  "audit": "Report acceptance, actual changes and skips separately. For skips count outcomes preserved and missed against always applying the proposal. For acceptances count gained and lost against always retaining the fallback. Include draw IDs, prior halves, four 120-draw blocks, trailing 104/52/26, a 307/583 scoring omission separately and jointly, and eligibility from stage 16 for each mix.",
+  "statistics": "Two-sided exact paired discordance tests on full 480 draws only. Bonferroni over five group/fallback contexts, 25 policies each, two contrasts (always propose and always hold) and four endpoints = 1000 tests. Identical outcomes count once per five-ticket draw. Historical inputs were previously inspected. No parameter tuning, promotion or automatic issuance."
+}
