@@ -1,0 +1,28 @@
+{
+  "version": "block-choice-v1",
+  "base_commit": "e4c6eeb43cec27a54cdbc7a7cff18f428b30456a",
+  "research_only": true,
+  "production_promotion": false,
+  "history": [229, 708],
+  "history_digest": "cea39e2b8862ccc5ffb23d0eee19f3468287388d67595ff553ed1a8298097115",
+  "input_sha256": {
+    "layouts.csv": "89716417821bd2e10c4e841d1cdadcfc00817f2e2a9e7bdcc2f14f7241faad35",
+    "direct.csv": "49cbed669529e5d75c84eea2790b6c8a6b96ae72803bc86acaead43f9a4dbc22"
+  },
+  "block": 120,
+  "selection_starts": [229, 349, 469, 589],
+  "evaluation": [349, 708],
+  "next_lock": [709, 828],
+  "forward": [709, 734],
+  "primary": "auto_c3s2",
+  "reference": "w104_c3s2",
+  "primary_metric": "main_ge5",
+  "ratios": ["c3s2", "c2s3"],
+  "candidates": ["w104", "direct_gain", "direct_rank", "direct_p12", "direct_p13", "direct_p14", "direct_p15", "direct_p23", "direct_p24", "direct_p25", "direct_p34", "direct_p35", "direct_p45", "aligned_gain"],
+  "metrics": ["any_prize", "main_ge4", "main_ge5", "main_ge6"],
+  "auto": "Within each ratio, rank the stage 16 incumbent and the 13 stage 19 policies on exactly the preceding 120 draws. Maximize draw counts in lexicographic order: five or more main numbers on a single ticket, four or more, then any prize. Next minimize the number of actual layout changes from w104. Break any remaining tie by the listed order, incumbent first. Money and future data are excluded.",
+  "robust": "Secondary rule. Omit each of the 120 training draws from the tally in turn, with no replacement and no refitting of any candidate. If any of the 120 winners differs from the full training winner, hold w104 for the next block. Otherwise use the full training winner. Report influential draw IDs and replacement winners.",
+  "evaluation_rule": "Freeze the method, not ticket numbers, on the next non-overlapping 120 draws. Reuse the dated stage 19 choices including their per-draw updates. Use the first 120 draws for selection only. Concatenate the three test blocks without duplication. Show all 14 candidates in each block, ranking on training only. Any test-block ranking is descriptive hindsight only.",
+  "statistics": "For auto and robust in each ratio, contrast against w104 of that ratio, direct_gain of that ratio and the original current five. On the pooled 360 test draws use exact two-sided paired discordance tests with Bonferroni over 2 x 2 x 3 x 4 = 48 comparisons. Report paired changes, draw IDs, cash deltas, omitting the largest single gain, and fold-specific results without tests. Historical data already inspected. No promotion or tuning.",
+  "registration": "Derive only the next block choices from rounds 589-708. Bind the choices to the historical inputs and stage 19 pre-draw hashes. Only rounds 709-734 are eligible for forward registration with the existing verified chain. No result, ticket or official issue is inferred for a future draw."
+}
