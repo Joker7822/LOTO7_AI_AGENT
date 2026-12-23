@@ -1,0 +1,21 @@
+{
+  "version": "direct-pair-v1",
+  "base_commit": "e314eb89bf0e1c9a4c91fd062a0c9a13f8a53cf0",
+  "history": [229, 708],
+  "forward": [709, 734],
+  "research_only": true,
+  "production_promotion": false,
+  "primary": "direct_gain_c3s2",
+  "reference": "w104_c3s2",
+  "primary_metric": "main_ge5",
+  "ratios": ["c3s2", "c2s3"],
+  "proposals": ["gain", "rank", "p12", "p13", "p14", "p15", "p23", "p24", "p25", "p34", "p35", "p45"],
+  "metrics": ["any_prize", "main_ge4", "main_ge5", "main_ge6"],
+  "blocks": [52, 52],
+  "controls": "Replay all 167 stage 18 arms without changing any tickets or scores. For each mix compare the stage 17 proposal against the actual stage 16 w104 layout. They must cover exactly the same 35 distinct numbers. No reselection or training on the target.",
+  "direct": "For each of the 12 proposals per ratio, score all five tickets separately in each disjoint half of the preceding 104 draws. Sum, over the 105 within-ticket number pairs, the count of earlier main sets containing that pair. Use the proposal only if its score strictly exceeds w104 on BOTH halves. Hold on equality in either half or on identical layouts. Primary uses the stage 17 gain proposal, without any position gate.",
+  "aligned": "For gain only, additionally require that the two winning ticket positions selected separately on the older 52, newer 52 and complete 104 coincide exactly as in stage 18. This isolates the effect of comparing against w104 while retaining the prior position rule.",
+  "contrasts": "For each rule compare against w104, always using its stage 17 proposal, and the corresponding stage 18 incumbent-fallback policy (positive for direct, stable for aligned). Report paired gains/losses and draw IDs, yen, identical layouts and both directions of changed decisions. Separate incumbent identical to stage 14 from incumbent changed. Include the full period, halves, four consecutive 120-draw blocks, trailing 104/52/26 and scoring only omissions of 307 and 583 individually and jointly.",
+  "statistics": "On all 480 previously inspected draws, use two-sided exact McNemar contrasts and Bonferroni adjustment over 26 policies x 3 references x 4 outcomes = 312. Count one outcome per five-ticket draw. Retrospective diagnostics only. Never promote from this replay.",
+  "timing_check": "For the primary only, conditional on historical outcomes and unequal layouts, describe the exact distribution of net gains vs holding for a uniform choice of the same number of switch draws within each of the two stage 16 changed/unchanged strata. Convolve the two without-replacement distributions. Show mean and fractions below, equal to and above observed for each endpoint. This benchmark is descriptive, not a further significance test or a forecast."
+}
