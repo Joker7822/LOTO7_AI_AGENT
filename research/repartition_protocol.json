@@ -1,0 +1,32 @@
+{
+  "version": "full-fourteen-v1",
+  "base_commit": "c5e21bb0be9b31b2d60d3e963e72460fee384b4e",
+  "history": [229, 708],
+  "forward": [709, 734],
+  "research_only": true,
+  "production_promotion": false,
+  "primary": "stable_c3s2",
+  "reference": "alternate_c3s2",
+  "primary_metric": "main_ge5",
+  "metrics": ["any_prize", "main_ge4", "main_ge5"],
+  "ratios": ["c3s2", "c2s3"],
+  "controls": ["current", "spread", "third", "alternate", "balance"],
+  "eligibility": "Use exactly the eligible stage 14 layouts. Keep the three original unedited tickets in place. Repartition all 14 numbers of the two edited tickets. Otherwise return the same ratio's stage 14 alternate portfolio.",
+  "enumeration": "Each unordered split occurs once. Sort the 14 values numerically. Assign ID 1..1716 in lexicographic order of the seven-number subset containing the smallest number. Orient the two halves to minimize movement from the stage 14 alternate tickets.",
+  "rules": {
+    "stable": "For each of the past two 52-draw blocks, sum co-occurrences for pairs of main numbers in the same half. Maximize the smaller block score, then the total.",
+    "joint": "Maximize total same-half pair co-occurrences over all 104 preceding draws.",
+    "top": "Keep the seven highest ranked of the 14 together, using stage 14's pre-draw rank.",
+    "weave": "Deal the 14 in rank order to alternating halves.",
+    "even": "Minimize the absolute difference between sums of the seven pre-draw ranks per half."
+  },
+  "ties": "Fewest moved numbers from the alternate portfolio, then smallest split ID.",
+  "window": 104,
+  "scoring": "Choose before accessing the target. Score any prize, at least four main numbers and at least five main numbers once per draw over all five tickets, with unchanged draws included. Sum historical payouts over winning tickets, propagating unknown amounts.",
+  "inference": "Compare each rule to the alternate portfolio of the same ratio. Two-sided exact matched discordance tests, Bonferroni over 30 tests (two ratios, five rules and three metrics). Report halves descriptively. Known historical data, including feasibility from stage 14, are exploratory. No promotion.",
+  "diagnostics_only": "For each eligible draw score every split after choosing. Report per-draw frequencies, conditional uniform means, attainable bounds, and probability of at least one gain in the five-match endpoint under independent uniform split choices for these fixed results. Never choose using outcomes.",
+  "expected": {
+    "c3s2": {"eligible": 106, "splits": 181896},
+    "c2s3": {"eligible": 115, "splits": 197340}
+  }
+}
