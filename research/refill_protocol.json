@@ -1,0 +1,32 @@
+{
+  "version": "two-ticket-refill-v1",
+  "research_only": true,
+  "production_promotion": false,
+  "base_commit": "76fb158003359c8c26b454c2e04a4db2916fe511",
+  "history": [229, 708],
+  "forward": [709, 734],
+  "primary": "alternate_c3s2",
+  "reference": "third_c3s2",
+  "ratios": ["c3s2", "c2s3"],
+  "primary_metric": "any_prize",
+  "metrics": ["any_prize", "main_ge4", "main_ge5"],
+  "selection": "Use stage 13 third layouts. Only reassign numbers absent from all five original tickets when exactly three original tickets survive, including both parents. Keep all other numbers, all five edit counts and coverage fixed. Otherwise use the stage 13 layout.",
+  "order": "Number the two edited tickets A, B in source row order. Sort refill numbers by the current pre-draw ranking, smaller rank first.",
+  "rules": {
+    "third": "Stage 13. Fill A to capacity, then B.",
+    "alternate": "Deal to A then B in turns, skipping a full ticket.",
+    "reverse": "Fill B to capacity, then A.",
+    "balance": "Minimize the absolute difference of the full seven-number rank sums of A and B.",
+    "focus": "Maximize the absolute difference of the full seven-number rank sums of A and B.",
+    "pairs": "Maximize the sum of historical co-occurrence counts for all unordered pairs within A and within B, using only main numbers of the preceding 104 draws."
+  },
+  "pair_window": 104,
+  "ties": "Minimize the number of reassigned refill numbers, then choose the lexicographically smallest list of refill ranks assigned to A.",
+  "scoring": "Count a draw once if any of the five tickets meets the endpoint. Sum all payouts separately, propagating missing values. Keep unchanged draws in denominators. Report first and second halves.",
+  "inference": "Two-sided exact paired discordance tests vs the same ratio's third control. Bonferroni over 2 ratios x 5 variants x 3 metrics. All historical results are exploratory. Do not select a winner after scoring.",
+  "diagnostic": "Evaluate every legal refill layout separately. Report attainable min, max and uniform mean per draw for each endpoint. These bounds use outcomes and cannot select a plan.",
+  "expected_history": {
+    "c3s2": {"eligible": 106, "options": 644, "other": 538},
+    "c2s3": {"eligible": 115, "options": 703, "other": 588}
+  }
+}
