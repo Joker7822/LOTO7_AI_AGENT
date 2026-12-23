@@ -1,0 +1,22 @@
+{
+  "version": "pair-window-stability-v1",
+  "base_commit": "658a4c5001846ee8df880b14c1ce087e39542d5a",
+  "research_only": true,
+  "production_promotion": false,
+  "history": [229, 708],
+  "forward": [709, 734],
+  "primary": "w104_c3s2",
+  "reference": "alternate_c3s2",
+  "primary_metric": "main_ge5",
+  "ratios": ["c3s2", "c2s3"],
+  "metrics": ["any_prize", "main_ge4", "main_ge5", "main_ge6"],
+  "windows": [52, 78, 104, 130, 156],
+  "control": "Use the stage 14 alternate portfolio for each ratio. Keep all stage 15 eligibility, the three retained tickets, the pool of 14, the 1716 unordered candidate IDs and minimum-movement orientation. Keep ineligible rounds unchanged.",
+  "selection": "For each lookback, use only the previous W completed draws. Maximize the sum of main-number pair co-occurrences within the two halves. Break ties by fewest moves from alternate then smallest candidate ID. Reproduce stage 15 joint exactly at W=104. No fitting to the target.",
+  "scoring": "Count each 5-ticket draw once per endpoint. Sum all historical prizes, propagating missing amounts. Report each 120-draw block, halves and trailing 104, 52, 26. Track five- and six-match event draws.",
+  "omitted_draw": 307,
+  "sensitivity": "First omit round 307 from scoring only, n=479. Separately omit it also from pair training, filling the W-th slot with one preceding draw. Hold upstream ranks and pools fixed. Do not claim full deletion from upstream training. Report largest single-draw effects, plus common-window event overlaps.",
+  "selection_audit": "Four consecutive 120-draw blocks. Choose one W on each preceding block, lock for the next block. Maximize counts in order main_ge5, main_ge4, any_prize, then prefer W closest to 104 and shorter W. No payouts or later draws select W. Compare the three next blocks combined to fixed 104, alternate and the retrospective in-block best. Repeat using the same block boundaries with round 307 left out of scoring and selection.",
+  "dependence_flags": "Report positive five-match gain erased by removing 307, positive five-match gain erased by dropping a single gain draw, gain absent in the later half, and any failure of prior-block selection to beat fixed 104 on five-match count. These are descriptive instability indicators, not proof of overfitting.",
+  "statistics": "Two-sided exact paired discordance tests vs alternate on the 480 full-history draws. Bonferroni over two ratios, five windows and four endpoints. Other slices are descriptive only. Previous history is reused and not a prospective holdout."
+}
