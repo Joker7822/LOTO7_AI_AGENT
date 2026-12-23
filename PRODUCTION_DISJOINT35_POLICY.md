@@ -3,19 +3,36 @@
 施行対象：**第702回（2026-11-06）以降に新規発行するProduction予測**。
 反映日：2026-10-31 JST。
 
-## 第709回からの本番方式（2026年12月21日決定）
+## 第709回からの本番方式（2026年12月24日決定）
 
-未発行の対象回に `pair-ridge-fixed-v1` を適用する。第709回の抽せん予定日は2026年12月25日。発行済みの5口には手を加えない。
+未発行の第709回以降には案A `pair-ridge-bonus-v2` を適用する。2026年12月21日に選定した `pair-ridge-fixed-v1` は比較用に残す。対象は末尾の除外2数字を選ぶ処理。発行済みの5口、登録済みのChampion、研究の昇格基準、購入設定は変えない。
 
-1. `production_subset32` で従来の順位を作る。過去104回のうち、1等の口数と金額が両方「該当なし」の回と初期配置が完全一致した場合に限り、一様順位で1回だけ再計算する。入力不備や再度の衝突では停止する。
-2. 既存のv4で5口の配置を作り、`audit_ledger.append_current_predictions` の検証を一時領域で行う。入力履歴、順位、配置、金額と購入に関する制約を確認する。この時点の候補は正式台帳に追加しない。
-3. `production_pair_ridge` が直前回までの本数字・ボーナス数字から除外候補666組を比較する。残す35数字のうち共通する数字は口を動かさず、必要な0〜2数字だけを入れ替える。交換後にv4を再実行しない。
-4. `production_pair_fixed35` が履歴を再読込し、選択、交換後の配置、発行可能時間、対象回の未発行状態を確認する。`weekly_production_prediction` から最終5口だけを新しい予測IDで台帳に追記する。1口7数字、全5口で35数字の重複なし。
-5. `production_pair_evidence` は交換を逆にたどり、元の5口と発行した5口の両方をハッシュで照合する。通常発行、再表示、監視、リモート台帳照合で同じ証拠を使う。
+1. `production_subset32` で順位を作る。過去104回のうち、1等の口数と金額が両方「該当なし」の回と初期配置が完全一致した場合に限り、一様順位で1回だけ再計算する。入力不備や再度の衝突では停止する。
+2. 既存のv4で5口を作り、`audit_ledger.append_current_predictions` の検証を一時領域で行う。ここで作った5口は交換前の比較用に残す。
+3. `production_pair_ridge` で除外候補666組を比較する。従来方式は本数字を1つも除外しなければ正解として学習した。案Aでは、過去の各抽せんで35数字に残った本数字とボーナス数字の個数を調べる。それらを5口に無作為に割り振った場合に1口以上が当せんする確率を `pair_layout_probability` で計算し、学習の目標に用いる。[6等の条件](https://www.takarakuji-official.jp/ec/loto7/)も含める。実際の5口の次回当せん確率を表す値ではない。
+4. 各回の予測に使う履歴は直前回まで。特徴量6個、正則化の強さ10、同点の処理は従来どおり。残す数字は同じ口に置き、必要な0〜2数字だけを交換する。交換後にv4を再実行しない。
+5. `production_pair_fixed35` で学習から交換までを再計算し、照合する。発行直前に公式日程の回号と日付、時刻、入力データ、未発行状態を確認する。前回の7日後と仮定せず公式日付を記録する。正式台帳には案Aの5口だけを追加する。
+6. `production_pair_evidence` で交換を逆にたどり、発行した5口、交換前、従来方式の配置と記録の整合性を確認する。モデルの識別子は「順位モデル+pair-ridge-bonus-v2+従来のv4配置方式」。再表示では再学習や再発行をしない。
 
-既存の `production_rank_*` と `prediction_ranking.csv` は交換前の点数と順位。最終的な使用数字は `production_final_selected_numbers`、除外数字は `production_final_excluded_numbers` と `production_pair_fixed.excluded` を参照する。発行モデルの識別子は「順位モデル+pair-ridge-fixed-v1+従来のv4配置方式」。正式発行の判定には `weekly_production_prediction_state.json` と `predictions.csv` の一致が必要。
+`production_rank_*` と `prediction_ranking.csv` は交換前の順位。最終使用数字は `production_final_selected_numbers`、除外数字は `production_final_excluded_numbers`。発行成功は `weekly_production_prediction_state.json` と `predictions.csv` の一致に基づき監視処理が判定する。
 
-第125〜708回（2015年9月4日〜2026年12月18日）の再計算では、5口中1口以上の当せんが従来の復旧版111回、今回の配置維持版115回、交換後の再配置版94回。直近104回は順に19回、16回、13回だった。今回は運用者の指定による切り替えで、将来の優位性は未確認。Champion、事前登録済みの研究、既存の発行記録、購入設定は変えない。
+### 過去の再計算
+
+第125〜708回（2015年9月4日〜2026年12月18日）を各回の直前までのデータで再計算した。1回につき5口のうち、1口でも該当すれば1回と数える。過去の正式発行実績とは別集計。
+
+| 方式 | 1〜6等の当せん回数 | 本数字4個以上 | 本数字5個以上 | 直近104回の当せん回数 |
+|---|---:|---:|---:|---:|
+| 案A | 115 / 584 | 48 | 4 | 18 |
+| 従来方式 | 115 / 584 | 46 | 4 | 16 |
+| 交換前 | 111 / 584 | 45 | 3 | 19 |
+
+案Aのみ当せんした回と従来方式のみ当せんした回は各10回。過去データを見て選んだ方式で、将来の優位性は確認できていない。独立かつ一様な抽せんを仮定した場合、全35数字が重複しない5口の当せん確率はどの方式も約18.974%となる。運用者の指定による方式変更であり、統計的な昇格判定には用いない。
+
+### 第709〜734回の事前記録と照合
+
+- 第709回の抽せん予定日は2026年12月25日。26回の比較期間中、正式台帳への新規発行時に限り、3方式を復元できる交換記録とハッシュを `loto7_agent_output/bonus_pair_oos/freeze_NNNN.json` に保存する。既存記録は上書きしない。保存に失敗した場合は警告し、後日の補完や二重発行をしない。
+- `actual_results.csv` の最新の訂正を採用し、独立2ソースの確認、抽せん日と記録日時、結果ID、有効な5口、事前記録を照合する。結果確認待ち、事前記録なし、照合不一致をそれぞれ表示し、当せん率の分母から除外する。
+- [STATUS.md](STATUS.md) に方式別の当せん回数、本数字4個以上・5個以上の回数、参考回収率、片方だけが当せんした回数を表示する。配当が確認できない方式の参考回収率は未確定。各方式の分母は比較可能な回数×1,500円。実際の購入は確認しない。比較終了時も自動で方式を切り替えない。
 
 第702〜704回に使用した方式は回号ごとの一様シャッフル。第705回は賞金学習v2、第706回以降はv4が配置の基準である。過去の台帳は保存されたモデルで検証する。
 
@@ -28,7 +45,9 @@
 ## 確認方法
 
 ```bash
-python -m pytest -q tests/test_production_pair_fixed35.py tests/test_production_ticket_geometry35.py tests/test_weekly_production_schedule.py tests/test_production_publication_status.py
+python -m research.bonus_pair_replay
+python bonus_pair_comparison.py
+python -m pytest -q tests/test_production_bonus_pair.py tests/test_production_pair_fixed35.py tests/test_production_ticket_geometry35.py tests/test_weekly_production_schedule.py tests/test_production_publication_status.py
 python production_ticket_geometry35.py --verify-canonical --out-dir loto7_agent_output
 ```
 

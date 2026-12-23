@@ -12,11 +12,15 @@ from tempfile import TemporaryDirectory
 import audit_ledger as ledger
 import loto7_v4_runner as v4
 import production_pair_ridge as ridge
+from production_publication_deadline import check as check_deadline
 import production_subset32 as subset
 import production_ticket_geometry35 as geometry
 from production_roi_cash35_v2 import training_arrays_from_canonical_rows
 
-from production_pair_evidence import FIRST_TARGET, VERSION, SELECTION_AUTHORITY, verify_frozen
+from production_pair_evidence import (
+    FIRST_TARGET, VERSION, LEGACY_VERSION, SELECTION_AUTHORITY, OBJECTIVE,
+    verify_frozen, evidence_digest,
+)
 
 
 def final_layout(rows, base, tickets):
@@ -30,22 +34,32 @@ def final_layout(rows, base, tickets):
             or base.get("ticket_layout_sha256") != ledger.sha_text(geometry.render_ticket_csv(tickets))):
         raise RuntimeError("unexpected base for pair-fixed publication")
     main, bonus, _ = training_arrays_from_canonical_rows(rows)
-    i, _, pair, weights = ridge.next_pair(main, bonus)
-    if i != len(rows):
+    i, _, pair, weights = ridge.next_bonus_pair(main, bonus)
+    previous_i, _, previous_pair, previous_weights = ridge.next_pair(main, bonus)
+    if i != len(rows) or previous_i != i:
         raise RuntimeError("pair forecast does not match next target")
     final, swaps = ridge.fixed_tickets(base["production_rank_order"], pair, tickets)
+    previous, previous_swaps = ridge.fixed_tickets(base["production_rank_order"], previous_pair, tickets)
     text = geometry.render_ticket_csv(final)
     details = {
         "version": VERSION, "selection_authority": SELECTION_AUTHORITY,
         "target": target, "trained_through": i, "target_outcome_used": False,
         "features": list(ridge.FEATURES), "weights": weights, "penalty": ridge.PENALTY,
+        "objective": OBJECTIVE, "lookback": ridge.LOOKBACK,
+        "control": {
+            "version": LEGACY_VERSION, "weights": previous_weights,
+            "excluded": list(previous_pair),
+            "replacements": [[leave, enter] for leave, enter in previous_swaps.items()],
+            "layout_sha256": ledger.sha_text(geometry.render_ticket_csv(previous)),
+        },
         "pair_count": len(ridge.LEFT), "base_layout_sha256": base["ticket_layout_sha256"],
         "base_excluded": sorted(base["production_rank_excluded_numbers"]),
         "replacements": [[leave, enter] for leave, enter in swaps.items()],
         "excluded": list(pair), "final_layout_sha256": ledger.sha_text(text),
     }
+    details["evidence_sha256"] = evidence_digest(details)
     state = dict(base, model_version=f"{rank_model}+{VERSION}+{policy}",
-                 production_ticket_policy_role="v4_seats_then_fixed_pair_substitution",
+                 production_ticket_policy_role="v4_seats_then_bonus_aware_fixed_pair_substitution",
                  production_rank_scope="pre_substitution_subset32",
                  production_pair_fixed=details,
                  production_final_excluded_numbers=list(pair),
@@ -96,6 +110,11 @@ def freeze_new(csv_path, out_dir, rows, base_rows, base, digest):
            for r in ledger.active_prediction_rows(preds, corrections)):
         raise RuntimeError("target already frozen before pair-fixed append")
     created = v4.now_jst()
+    # The verified publication day can differ from last_draw + 7 over holidays.
+    source = json.loads((out_dir/"source_validation.json").read_text(encoding="utf-8"))
+    if check_deadline(source, datetime.fromisoformat(created)) != target:
+        raise RuntimeError("unexpected draw on publication day")
+    issue_day = source["sources"]["official_schedule"]["date"]
     pending = []
     for row, ticket in zip(validated, final, strict=True):
         number, values = ticket["ticket"], ticket["numbers"]
@@ -103,7 +122,8 @@ def freeze_new(csv_path, out_dir, rows, base_rows, base, digest):
             raise RuntimeError("pair-fixed ticket index changed")
         pid = ledger.sha_text(f"{target}|{number}|{values}|{created}")[:20]
         pending.append(dict(row, prediction_id=pid, prediction_created_at_jst=created,
-                            predicted_numbers=values, model_version=expected["model_version"]))
+                            target_draw_date_estimate=issue_day, predicted_numbers=values,
+                            model_version=expected["model_version"]))
     verify_frozen(pending, expected, target)
     geometry.production_window_guard(datetime.fromisoformat(created))
     ledger.append_csv(preds, pending, ledger.PRED_FIELDS)

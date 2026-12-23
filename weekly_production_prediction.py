@@ -295,6 +295,13 @@ def publish(
         result["production_pair_fixed"] = state["production_pair_fixed"]
         verify_frozen(frozen, result, target_round)
     v4.write_json(out_dir / "weekly_production_prediction_state.json", result)
+    if "production_pair_fixed" in state:
+        # Sidecar failures must never trigger a second publication or overwrite evidence.
+        try:
+            from bonus_pair_comparison import record_new_issue
+            record_new_issue(out_dir, target_round, frozen, result)
+        except (ImportError, OSError, ValueError, KeyError, TypeError) as exc:
+            print(f"::warning::Paired monitoring unavailable for {target_round}: {exc}")
     return result
 
 

@@ -1,10 +1,11 @@
-"""Pair ridge v1. Shared pure arithmetic for prefix replay and weekly publication."""
+"""Pair ridge v1 and bonus-aware v2. Shared pure arithmetic for prefix replay and weekly publication."""
 import math
 
 import numpy as np
 
 from balanced_uniform_portfolio import validate_portfolio
 import production_subset32 as subset
+from pair_layout_probability import fair_win_rate, random_layout_rate
 
 VERSION = "pair-ridge-v1"
 WARMUP = subset.MIN_TRAIN + subset.FOLDS * subset.BLOCK
@@ -40,17 +41,28 @@ def features(main, bonus):
     return matrix / np.where(std > 0, std, 1.0)
 
 
-def pair_plans(main, bonus, *, next_only=False):
+def _bonus_table():
+    table = np.full((3, 3), np.nan)
+    for m in range(3):
+        for b in range(3-m):
+            table[m, b] = random_layout_rate(7-m, 2-b)
+    return table
+
+
+def pair_plans(main, bonus, *, next_only=False, bonus_aware=False):
     """Expanding ridge with equal total weight per draw. Fit before observing y[t]."""
     gram = PENALTY * np.eye(len(FEATURES))
     rhs = np.zeros(len(FEATURES))
     if main.shape != bonus.shape or main.shape[1:] != (37,) or len(main) < WARMUP:
         raise ValueError("incomplete main/bonus history for pair ranking")
-    if next_only and (not np.all((main == 0) | (main == 1))
+    if (next_only or bonus_aware) and (not np.all((main == 0) | (main == 1))
                       or not np.all((bonus == 0) | (bonus == 1))
                       or not np.all(main.sum(axis=1) == 7) or not np.all(bonus.sum(axis=1) == 2)
                       or np.any(main * bonus)):
         raise ValueError("invalid draw in pair history")
+    if bonus_aware:
+        table = _bonus_table()
+        center = fair_win_rate()
     for i in range(LOOKBACK, len(main) + int(next_only)):
         design = features(main[:i], bonus[:i])
         if i == len(main) or (not next_only and i >= WARMUP):
@@ -69,7 +81,15 @@ def pair_plans(main, bonus, *, next_only=False):
         if i == len(main):
             return
         gram += design.T @ design / len(LEFT)
-        rhs += design.T @ (safe_pairs(main[i]) - BASE) / len(LEFT)
+        if bonus_aware:
+            # Estimate the value of the 35 retained numbers, including grade 6.
+            # The row being learned enters only AFTER this draw's prediction.
+            hits = main[i].astype(np.int64)
+            extras = bonus[i].astype(np.int64)
+            label = table[hits[LEFT]+hits[RIGHT], extras[LEFT]+extras[RIGHT]] - center
+        else:
+            label = safe_pairs(main[i]) - BASE
+        rhs += design.T @ label / len(LEFT)
 
 
 def replace_pair(order, pair):
@@ -87,6 +107,11 @@ def replace_pair(order, pair):
 def next_pair(main, bonus):
     """One next-draw prediction from a strictly preceding, complete prefix."""
     return next(pair_plans(main, bonus, next_only=True))
+
+
+def next_bonus_pair(main, bonus):
+    """Plan A, with exactly the same features, weight per draw and tie-break as v1."""
+    return next(pair_plans(main, bonus, next_only=True, bonus_aware=True))
 
 
 def fixed_tickets(order, pair, tickets):

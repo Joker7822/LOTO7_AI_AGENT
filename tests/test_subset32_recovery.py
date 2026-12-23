@@ -16,6 +16,7 @@ import weekly_production_prediction as weekly
 from balanced_uniform_portfolio import validate_portfolio
 from production_roi_cash35_v2 import training_arrays_from_canonical_rows
 from test_production_roi_cash35_v2 import _configure, _history
+from test_production_subset32 import set_709_schedule
 
 
 @pytest.mark.parametrize("target,prior,slot", [
@@ -53,6 +54,7 @@ def fixture(tmp_path, monkeypatch):
     edges[8] = 0.01
     monkeypatch.setattr(subset, "block_scores", lambda *_: edges)
     _configure(monkeypatch)
+    set_709_schedule(tmp_path/"out", monkeypatch)
     cfg = v2.DEFAULT_CHAMPION
     champion = tmp_path / "champion.json"
     champion.write_text(json.dumps({"model_version": cfg.version(), "config": asdict(cfg)}))

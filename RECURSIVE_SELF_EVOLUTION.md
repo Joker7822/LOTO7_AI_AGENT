@@ -168,3 +168,15 @@ Run `python -m research.exclusion_pair_replay --out-dir research_output/pairs
 The adopted arm is ridge/fixed. The ridge/v4 refit is a diagnostic only.
 No research outputs are loaded by the weekly publisher. Frozen tickets,
 the registered Champion and research protocols are unchanged.
+
+## Bonus-aware substitution for new 709+ issues (2026-12-24)
+
+The operator selected `pair-ridge-bonus-v2` for the final substitution.
+The training label is the exact conditional probability of any prize under
+uniform allocation of the retained main and bonus numbers to the five tickets.
+Only completed prior draws enter a forecast. The v1 fixed layout and unswapped
+v4 tickets remain controls. Run `python -m research.bonus_pair_replay` for the
+historical comparison and `python bonus_pair_comparison.py` for the separate
+prospective comparison of draws 709–734. No future advantage has been shown.
+See [the production policy](PRODUCTION_DISJOINT35_POLICY.md) for the ledger,
+schedule, and monitoring rules.

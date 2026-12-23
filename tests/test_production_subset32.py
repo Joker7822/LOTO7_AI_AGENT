@@ -39,11 +39,22 @@ def test_fallback_and_boundary(tmp_path, monkeypatch):
             p.production_rank(x[:-1], target)
 
 
+def set_709_schedule(out, monkeypatch):
+    out.mkdir(exist_ok=True)
+    monkeypatch.setattr(weekly.v4, "now_jst", lambda: "2026-12-25T13:17:00+09:00")
+    (out/"source_validation.json").write_text(json.dumps({
+        "status": "ok", "verification": "verified_two_result_sources",
+        "latest": {"round": 708, "date": "2026-12-18"},
+        "sources": {"official_schedule": {"round": 709, "date": "2026-12-25"}},
+    }))
+
+
 def test_new_issue_verified_from_history_and_republish(tmp_path, monkeypatch):
     data = tmp_path/"data.csv"
     x = _history(data, n=708)
     _configure(monkeypatch)
     out = tmp_path/"out"
+    set_709_schedule(out, monkeypatch)
     cfg = v2.DEFAULT_CHAMPION
     champion = tmp_path/"model.json"
     champion.write_text(json.dumps({"model_version":cfg.version(), "config":asdict(cfg)}))
