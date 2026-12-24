@@ -1,13 +1,13 @@
 # Recursive self-evolution (research-only)
 
-- Total evolving program generations: **774028** (no global cap)
-- Last-run mutation attempts: **7764**
-- Historical assessment attempts: **5577**
-- Exact duplicate skips: **2187** (known invalid: 0)
-- Newly invalid assessments: **10**
+- Total evolving program generations: **785291** (no global cap)
+- Last-run mutation attempts: **11263**
+- Historical assessment attempts: **8097**
+- Exact duplicate skips: **3166** (known invalid: 0)
+- Newly invalid assessments: **30**
 - Mutation policy learned: **{'restart': 0.198, 'splice': 0.198, 'tune': 0.208, 'wrap': 0.198, 'crossover': 0.198}**
 - Historical archive diversity: {'members': 10, 'pair_count': 45, 'effective_profiles': 5, 'feature_sets': 5, 'min_different_draws': 18, 'min_substitutions': 24}
-- Historical selection fitness: **+0.01226308**
+- Historical selection fitness: **+0.01226310**
 - Independent draw-source verified: **True**
 - Draw history SHA256: 32f6e1595f52a5abc316631f82262cb44b9aaf52c022e71bf708de3f78fe6576
 
@@ -35,16 +35,16 @@ No feedback to evolution, budget, registered evidence or production.
 
 | Archive generation | Worst 8-draw edge | Positive in all three blocks |
 |---:|---:|---|
-| 755080 | +0.00568594 | yes |
+| 777231 | +0.00568584 | yes |
 | 771981 | +0.00559352 | yes |
-| 765179 | +0.00479667 | yes |
-| 762728 | +0.00517923 | yes |
+| 775269 | +0.00479623 | yes |
+| 781151 | +0.00516126 | yes |
 | 757876 | +0.00472030 | yes |
-| 758222 | +0.00357307 | yes |
+| 781742 | +0.00338042 | yes |
 | 754238 | +0.00119424 | yes |
 | 767466 | +0.00414652 | yes |
-| 760423 | +0.00499955 | yes |
-| 768410 | +0.00475575 | yes |
+| 783714 | +0.00534051 | yes |
+| 783139 | +0.00496998 | yes |
 
 ### Search reliability
 
@@ -58,7 +58,7 @@ No interval for future draws. Two marginal intervals, no joint coverage claim.
 | Random search | -0.00116464 | -0.00022996 | +0.00045116 |
 
 Both margins positive in 0/12 seeds.
-Archive IDs positive after removing any one draw per block: [755080, 771981, 765179, 762728, 757876, 758222, 767466, 760423, 768410]
+Archive IDs positive after removing any one draw per block: [777231, 771981, 775269, 781151, 757876, 781742, 767466, 783714, 783139]
 Review requires both positive lower bounds and deletion stability in addition to the original rules.
 
 ### Uniform synthetic histories
