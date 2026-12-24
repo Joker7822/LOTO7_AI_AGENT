@@ -1,6 +1,6 @@
 # LOTO7 AI Agent Status
 
-- 更新日時 (JST): **2026-12-24T07:11:48+09:00**
+- 更新日時 (JST): **2026-12-25T06:48:34+09:00**
 - 最新取得回: **第708回 / 2026-12-18**
 - 最新Production対象: **第709回（未発行）**
 - 未照合予測: **0口**
@@ -169,3 +169,13 @@
 - 累積実測回数: **10014回**
 - 実行方式: **終了後、待ち時間なしで次の研究世代へ**
 - Git checkpoint: **10世代ごと、または重要イベント発生時**
+
+## Fixed Future OOS Evidence Claim
+
+- Claim status: **not_confirmed_holdout_incomplete**
+- 進捗: **15/26 trusted** / Matched **15/26**
+- Protocol lock verified: **True**
+- Confirmation policy preregistered before first outcome: **False**
+- vs Random: mean delta **-0.0720** / win **46.7%** / e **0.9082**
+- vs Matched Ensemble(32): mean delta **-0.1806** / win **33.3%** / e **0.8732**
+- 26/26完了前は confirmed を出さない。
