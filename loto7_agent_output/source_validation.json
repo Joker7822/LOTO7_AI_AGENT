@@ -1,29 +1,32 @@
 {
-  "checked_at_jst": "2026-12-25T14:46:39+09:00",
+  "checked_at_jst": "2026-12-25T22:59:03+09:00",
   "attempt": 1,
   "status": "ok",
   "verification": "verified_two_result_sources",
   "primary_source": "Rakuten backnumber via scrapingloto7.py",
   "secondary_policy": "Mizuho preferred; Rakuten Bank direct result, or an explicitly non-official, independently operated LOTO7通信 result page with live fetched response SHA as fallback",
   "latest": {
-    "round": 708,
-    "date": "2026-12-18",
+    "round": 709,
+    "date": "2026-12-25",
     "main": [
       2,
-      9,
+      6,
       12,
-      23,
-      26,
+      14,
+      28,
       29,
-      36
+      33
     ],
     "bonus": [
-      1,
-      10
+      20,
+      34
     ]
   },
-  "freshness_expected": null,
-  "freshness_policy": "production_snapshot_latest_completed_draw",
+  "freshness_expected": {
+    "round": 709,
+    "date": "2026-12-25"
+  },
+  "freshness_policy": "require_current_draw_after_friday_20_jst",
   "sources": {
     "mizuho": {
       "status": "unavailable",
@@ -34,37 +37,37 @@
       "error": "HTTP Error 403: Forbidden"
     },
     "loto7_tsushin": {
-      "round": 708,
-      "date": "2026-12-18",
+      "round": 709,
+      "date": "2026-12-25",
       "main": [
         2,
-        9,
+        6,
         12,
-        23,
-        26,
+        14,
+        28,
         29,
-        36
+        33
       ],
       "bonus": [
-        1,
-        10
+        20,
+        34
       ],
-      "url": "https://loto7.money-plan.net/round/708/",
+      "url": "https://loto7.money-plan.net/round/709/",
       "transport": "direct_independent_publisher_page",
       "publisher": "LOTO7通信 (non-official, independent web publisher)",
-      "fetched_at_jst": "2026-12-25T14:46:38+09:00",
-      "response_sha256": "4344bfb1ced5761db4229ee79232fc4a8fc1f2fa7333179f14b5f88e8ffa5804",
+      "fetched_at_jst": "2026-12-25T22:59:02+09:00",
+      "response_sha256": "32541d7a3f33ee1d46e20683457cc08272f30068a13a86a4f4006ad02a249f76",
       "source_tier": "independent_non_official"
     },
     "official_schedule": {
-      "round": 709,
-      "date": "2026-12-25"
+      "round": 710,
+      "date": "2027-01-08"
     }
   },
   "schedule_continuity": {
     "status": "continuous",
-    "expected_next_round": 709,
-    "observed_schedule_round": 709,
+    "expected_next_round": 710,
+    "observed_schedule_round": 710,
     "missing_round_count": 0
   },
   "result_freshness": "verified_latest_result",
@@ -76,11 +79,11 @@
     "source_tier": "independent_non_official",
     "independent_domains": true,
     "secondary_fetch": "live_https_response",
-    "draw_csv_sha256": "32f6e1595f52a5abc316631f82262cb44b9aaf52c022e71bf708de3f78fe6576"
+    "draw_csv_sha256": "e0bfa1d441d4cdb9b167469ace9688cdd5f93cce434af38e7abe2f704b84152a"
   },
   "notes": [
     "LOTO7通信 independent non-official result matches Rakuten primary round/date/main/bonus",
-    "next schedule listing tier=organizer_site: round=709 date=2026-12-25; this does not independently corroborate the draw result",
+    "next schedule listing tier=organizer_site: round=710 date=2027-01-08; this does not independently corroborate the draw result",
     "result verification succeeded using at least two published result endpoints"
   ]
 }

@@ -1,9 +1,9 @@
 # LOTO7 AI Agent Status
 
-- 更新日時 (JST): **2026-12-25T14:46:40+09:00**
-- 最新取得回: **第708回 / 2026-12-18**
-- 最新Production対象: **第709回（発行済み）**
-- 未照合予測: **5口**
+- 更新日時 (JST): **2026-12-25T22:59:03+09:00**
+- 最新取得回: **第709回 / 2026-12-25**
+- 最新Production対象: **第710回（未発行）**
+- 未照合予測: **0口**
 - モデル: **subset32-no20-v1-m00+pair-ridge-bonus-v2+production-ai-ranked35-roi-cooccurrence-v4**
 - データSHA256: `32f6e1595f52a5abc316631f82262cb44b9aaf52c022e71bf708de3f78fe6576`
 - ソース検証: **verified_two_result_sources**
