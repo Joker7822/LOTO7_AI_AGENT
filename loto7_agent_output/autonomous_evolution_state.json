@@ -1,12 +1,12 @@
 {
   "version": "autonomous-evolution-lab-v1",
-  "sequence": 37,
-  "last_record_sha256": "846b269d4535764d236ecda1a5c6a8214ae8f6b8021e9e6cc806aaca014b03a2",
+  "sequence": 38,
+  "last_record_sha256": "14ba9e48678285826faad3b1c672269f0676fd839a1d7bdd119977d63f397685",
   "data_sha256": "e0bfa1d441d4cdb9b167469ace9688cdd5f93cce434af38e7abe2f704b84152a",
   "latest_round": 709,
   "trusted_source": true,
   "research_mode": "SEARCH",
-  "last_action": "EVALUATE_SANDBOX_MUTATION",
+  "last_action": "WAIT_FOR_NEW_VERIFIED_HISTORY",
   "next_action": "WAIT_FOR_NEW_VERIFIED_HISTORY",
   "diagnostic_leader": "7d86d74c2c92f05c4471",
   "trials": [
@@ -101,34 +101,34 @@
       "trial": 3
     },
     {
-      "trial": 4,
       "candidate_id": "7d86d74c2c92f05c4471",
       "config": {
-        "window": 105,
+        "blend": 0.6,
         "prior": 360,
-        "blend": 0.6
+        "window": 105
       },
       "diagnostic": {
-        "evaluated_historical_draws": 48,
-        "mean_log_edge": -0.0003831863235115092,
-        "mean_top7_hits": 1.125,
-        "mean_top35_hits": 6.5,
-        "top35_all_main_rate": 0.5625,
-        "mean_brier_edge_vs_uniform": -0.00011776354918917872,
-        "worst_block_log_edge": -0.0007818228457388574,
-        "positive_log_edge_blocks": 0,
-        "smoothing_changes_calibration_not_frequency_order": true,
-        "uniform_expected_top7_hits": 1.3243243243243243,
         "chronological_block_log_edges": [
           -0.0007818228457388574,
           -0.00018190496203867156,
           -0.0001858311627569985
         ],
+        "evaluated_historical_draws": 48,
         "historical_only": true,
         "independent_future_evidence": false,
-        "production_eligible": false
+        "mean_brier_edge_vs_uniform": -0.00011776354918917872,
+        "mean_log_edge": -0.0003831863235115092,
+        "mean_top35_hits": 6.5,
+        "mean_top7_hits": 1.125,
+        "positive_log_edge_blocks": 0,
+        "production_eligible": false,
+        "smoothing_changes_calibration_not_frequency_order": true,
+        "top35_all_main_rate": 0.5625,
+        "uniform_expected_top7_hits": 1.3243243243243243,
+        "worst_block_log_edge": -0.0007818228457388574
       },
-      "proposal_policy": "worst_block_then_mean_v1"
+      "proposal_policy": "worst_block_then_mean_v1",
+      "trial": 4
     }
   ],
   "authority": {
