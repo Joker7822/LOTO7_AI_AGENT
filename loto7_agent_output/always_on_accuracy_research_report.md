@@ -1,19 +1,19 @@
 # Always-on Accuracy Research — bounded hourly activities
 
-- Last executed: **2026-12-26T04:08:33+09:00**
-- Completed audit cycles: **347**
-- This cycle: **calibration** / 科学的事前凍結欠損のため監査のみ：未来の校正と逐次e値を点検
+- Last executed: **2026-12-26T04:55:01+09:00**
+- Completed audit cycles: **348**
+- This cycle: **budget_and_plan** / 科学的事前凍結欠損のため監査のみ：試行予算を守り次の検証を計画
 - Network discovery: **not_scheduled**
 - Trusted draw latest: **709**, two-source: **True**
 - Registered science: **BLOCKED_MISSING_PREFROZEN_701**
 - Observation only: **True**; no future e-value calculation or model selection
-- Research guard: **SEARCH**, same-data trials: **418/800**
+- Research guard: **SEARCH**, same-data trials: **478/800**
 - Future actuals: portfolio 16/26, v2 9, fifth-expert 0
 
 ## Completed evidence review
 - 第701回の初回事前凍結欠損。登録済み将来検証・e値・モデル選定は停止。文献と入力資料の監査のみ。
 - 真正Future-OOSの実測がまだ不足。改善を断定しない。
-- 第701回事前凍結欠損：登録済みe値は更新せず、情報監査のみ継続。
+- 同一履歴の新規試行予算 478/800
 
 ## Online research leads (unreviewed; do NOT deploy as algorithms)
 - [Controlled evaluation of quantum and classical residual calibration for probabilistic traffic forecasting](https://doi.org/10.1038/s41598-026-79066-0) (2026) — UNREVIEWED
