@@ -1,13 +1,13 @@
 # Recursive self-evolution (research-only)
 
-- Total evolving program generations: **901554** (no global cap)
-- Last-run mutation attempts: **13152**
-- Historical assessment attempts: **9359**
-- Exact duplicate skips: **3793** (known invalid: 0)
-- Newly invalid assessments: **35**
+- Total evolving program generations: **912322** (no global cap)
+- Last-run mutation attempts: **10768**
+- Historical assessment attempts: **7686**
+- Exact duplicate skips: **3082** (known invalid: 0)
+- Newly invalid assessments: **32**
 - Mutation policy learned: **{'restart': 0.199, 'splice': 0.199, 'tune': 0.203, 'wrap': 0.199, 'crossover': 0.199}**
 - Historical archive diversity: {'members': 10, 'pair_count': 45, 'effective_profiles': 5, 'feature_sets': 6, 'min_different_draws': 18, 'min_substitutions': 28}
-- Historical selection fitness: **+0.01138108**
+- Historical selection fitness: **+0.01138109**
 - Independent draw-source verified: **True**
 - Draw history SHA256: e0bfa1d441d4cdb9b167469ace9688cdd5f93cce434af38e7abe2f704b84152a
 
@@ -35,15 +35,15 @@ No feedback to evolution, budget, registered evidence or production.
 
 | Archive generation | Worst 8-draw edge | Positive in all three blocks |
 |---:|---:|---|
-| 861498 | +0.00478081 | yes |
-| 797698 | +0.00289090 | yes |
-| 848019 | +0.00062598 | yes |
+| 911086 | +0.00477910 | yes |
+| 907773 | +0.00291167 | yes |
+| 908048 | +0.00062576 | yes |
 | 890772 | +0.00192125 | yes |
 | 897475 | +0.00102203 | yes |
 | 857369 | +0.00208859 | yes |
 | 892882 | +0.00064609 | yes |
 | 888080 | -0.00066114 | no |
-| 884154 | -0.00053396 | no |
+| 907611 | -0.00053816 | no |
 | 851874 | +0.00008553 | yes |
 
 ### Search reliability
@@ -58,7 +58,7 @@ No interval for future draws. Two marginal intervals, no joint coverage claim.
 | Random search | -0.00158548 | +0.00146586 | +0.00222408 |
 
 Both margins positive in 3/12 seeds.
-Archive IDs positive after removing any one draw per block: [861498, 857369]
+Archive IDs positive after removing any one draw per block: [911086, 857369]
 Review requires both positive lower bounds and deletion stability in addition to the original rules.
 
 ### Uniform synthetic histories
