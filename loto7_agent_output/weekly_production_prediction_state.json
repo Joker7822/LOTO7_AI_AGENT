@@ -1,13 +1,106 @@
 {
   "report_version": "weekly-production-publisher-v3-ledger-canonical",
-  "checked_at_jst": "2026-12-18T14:06:04+09:00",
-  "published_at_jst": "2026-12-18T14:06:04+09:00",
+  "checked_at_jst": "2026-12-25T14:46:40+09:00",
+  "published_at_jst": "2026-12-25T14:46:40+09:00",
   "published": true,
   "reason": "frozen_to_canonical_prediction_ledger",
-  "data_sha256": "8c9cbd09b7602d51321b28265addcf082154d7277deeb4e5f80d1df219ec1b81",
-  "model_version": "baseline-5fdb8dc2ad+production-ai-ranked35-roi-cooccurrence-v4",
-  "target_round": "第708回",
+  "data_sha256": "32f6e1595f52a5abc316631f82262cb44b9aaf52c022e71bf708de3f78fe6576",
+  "model_version": "subset32-no20-v1-m00+pair-ridge-bonus-v2+production-ai-ranked35-roi-cooccurrence-v4",
+  "target_round": "第709回",
   "schedule_policy": "Friday 13:00-17:00 JST (exclusive cutoff)",
   "production_promotion_method": "explicit_operator_policy_switch_without_proven_future_roi",
-  "ticket_policy": "production-ai-ranked35-roi-cooccurrence-v4"
+  "ticket_policy": "production-ai-ranked35-roi-cooccurrence-v4",
+  "production_subset32": {
+    "version": "subset32-no20-v1",
+    "target": 709,
+    "mask": 0,
+    "signals": "uniform",
+    "unrestricted_mask": 0,
+    "excluded": "frequency20",
+    "window": [
+      685,
+      708
+    ],
+    "selected_edges": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "tie_break": "sha256(version|target|number)",
+    "uniform_fallback": true
+  },
+  "production_pair_fixed": {
+    "version": "pair-ridge-bonus-v2",
+    "selection_authority": "explicit_operator_instruction_2026-12-24_no_proven_future_advantage",
+    "target": 709,
+    "trained_through": 708,
+    "target_outcome_used": false,
+    "features": [
+      "avoid26",
+      "avoid52",
+      "avoid104",
+      "both104",
+      "gap_sum",
+      "bonus26"
+    ],
+    "weights": [
+      -2.485154347659241e-05,
+      -0.0002579330152282163,
+      0.0004823166398131,
+      -9.043748041222355e-05,
+      -0.000115227190157178,
+      0.0002486938511656121
+    ],
+    "penalty": 10.0,
+    "objective": "conditional_any_prize_given_retained_main_and_bonus_v1",
+    "lookback": 104,
+    "control": {
+      "version": "pair-ridge-fixed-v1",
+      "weights": [
+        0.001056877638139468,
+        0.0013953709502959194,
+        0.002034481673200858,
+        -0.0011636806388819348,
+        -0.0032201685669414806,
+        0.003202836076542324
+      ],
+      "excluded": [
+        2,
+        34
+      ],
+      "replacements": [
+        [
+          2,
+          33
+        ],
+        [
+          34,
+          37
+        ]
+      ],
+      "layout_sha256": "e4f98057cfe3863355fd5fceddab31a800db1ce165b3b158cedc58fdbb288892"
+    },
+    "pair_count": 666,
+    "base_layout_sha256": "8ff58fd565135d5df20693030b347323d8ce8a5cd28fc736cbdd15ef4726236f",
+    "base_excluded": [
+      33,
+      37
+    ],
+    "replacements": [
+      [
+        25,
+        33
+      ],
+      [
+        16,
+        37
+      ]
+    ],
+    "excluded": [
+      16,
+      25
+    ],
+    "final_layout_sha256": "31f1643344e6c63fcc874fb2fc194fcca7c3c6fb0d051f07a1cfd1c0d7da9eb6",
+    "evidence_sha256": "61cc82ef2f4d4c0626797e25f09161e202428e4535e748005868c4fd50a6d4f8"
+  }
 }
