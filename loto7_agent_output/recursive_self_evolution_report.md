@@ -1,13 +1,13 @@
 # Recursive self-evolution (research-only)
 
-- Total evolving program generations: **941820** (no global cap)
-- Last-run mutation attempts: **12822**
-- Historical assessment attempts: **9186**
-- Exact duplicate skips: **3636** (known invalid: 0)
-- Newly invalid assessments: **40**
+- Total evolving program generations: **950726** (no global cap)
+- Last-run mutation attempts: **8906**
+- Historical assessment attempts: **6336**
+- Exact duplicate skips: **2570** (known invalid: 0)
+- Newly invalid assessments: **17**
 - Mutation policy learned: **{'restart': 0.199, 'splice': 0.199, 'tune': 0.202, 'wrap': 0.199, 'crossover': 0.199}**
 - Historical archive diversity: {'members': 10, 'pair_count': 45, 'effective_profiles': 5, 'feature_sets': 6, 'min_different_draws': 18, 'min_substitutions': 28}
-- Historical selection fitness: **+0.01138110**
+- Historical selection fitness: **+0.01138124**
 - Independent draw-source verified: **True**
 - Draw history SHA256: e0bfa1d441d4cdb9b167469ace9688cdd5f93cce434af38e7abe2f704b84152a
 
@@ -35,13 +35,13 @@ No feedback to evolution, budget, registered evidence or production.
 
 | Archive generation | Worst 8-draw edge | Positive in all three blocks |
 |---:|---:|---|
-| 925883 | +0.00479098 | yes |
+| 948754 | +0.00478464 | yes |
 | 935464 | +0.00289646 | yes |
-| 940434 | +0.00126458 | yes |
+| 949068 | +0.00118468 | yes |
 | 908048 | +0.00062576 | yes |
 | 938557 | +0.00102235 | yes |
-| 857369 | +0.00208859 | yes |
-| 892882 | +0.00064609 | yes |
+| 942078 | +0.00208935 | yes |
+| 946933 | +0.00063062 | yes |
 | 888080 | -0.00066114 | no |
 | 907611 | -0.00053816 | no |
 | 920806 | +0.00013279 | yes |
@@ -58,7 +58,7 @@ No interval for future draws. Two marginal intervals, no joint coverage claim.
 | Random search | -0.00158548 | +0.00146586 | +0.00222408 |
 
 Both margins positive in 3/12 seeds.
-Archive IDs positive after removing any one draw per block: [925883, 857369]
+Archive IDs positive after removing any one draw per block: [948754, 942078]
 Review requires both positive lower bounds and deletion stability in addition to the original rules.
 
 ### Uniform synthetic histories
