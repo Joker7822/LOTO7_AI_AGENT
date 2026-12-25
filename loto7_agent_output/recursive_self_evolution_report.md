@@ -1,10 +1,10 @@
 # Recursive self-evolution (research-only)
 
-- Total evolving program generations: **912322** (no global cap)
-- Last-run mutation attempts: **10768**
-- Historical assessment attempts: **7686**
-- Exact duplicate skips: **3082** (known invalid: 0)
-- Newly invalid assessments: **32**
+- Total evolving program generations: **920312** (no global cap)
+- Last-run mutation attempts: **7990**
+- Historical assessment attempts: **5742**
+- Exact duplicate skips: **2248** (known invalid: 0)
+- Newly invalid assessments: **29**
 - Mutation policy learned: **{'restart': 0.199, 'splice': 0.199, 'tune': 0.203, 'wrap': 0.199, 'crossover': 0.199}**
 - Historical archive diversity: {'members': 10, 'pair_count': 45, 'effective_profiles': 5, 'feature_sets': 6, 'min_different_draws': 18, 'min_substitutions': 28}
 - Historical selection fitness: **+0.01138109**
@@ -36,7 +36,7 @@ No feedback to evolution, budget, registered evidence or production.
 | Archive generation | Worst 8-draw edge | Positive in all three blocks |
 |---:|---:|---|
 | 911086 | +0.00477910 | yes |
-| 907773 | +0.00291167 | yes |
+| 914251 | +0.00290928 | yes |
 | 908048 | +0.00062576 | yes |
 | 890772 | +0.00192125 | yes |
 | 897475 | +0.00102203 | yes |
