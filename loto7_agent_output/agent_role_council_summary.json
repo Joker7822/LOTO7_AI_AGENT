@@ -1,9 +1,9 @@
 {
   "version": "loto7-agent-role-council-v1",
-  "checked_at_jst": "2026-12-25T16:41:52+09:00",
-  "latest_resolved_round": 708,
+  "checked_at_jst": "2026-12-25T23:05:01+09:00",
+  "latest_resolved_round": 709,
   "overall": "watch",
-  "input_snapshot_sha256": "aa68688e918253d973f4b8a778d32f4d03ffa080f86e16f49bbd3441513e300e",
+  "input_snapshot_sha256": "a3d4f476ebb5d2870e1131c3d8790302dfa9a809139b71b7d70b83d54198fd1b",
   "governance": {
     "authority": "read_only_advisory",
     "permissions": {
@@ -25,13 +25,13 @@
         {
           "level": "ok",
           "code": "TRUSTED_RESULT_EXACT_MATCH",
-          "evidence": "round=708; secondary=loto7_tsushin",
+          "evidence": "round=709; secondary=loto7_tsushin",
           "next_action": "Continue predeclared workflow."
         },
         {
           "level": "watch",
           "code": "PAIR_CONTEXT_INT8_OVERFLOW",
-          "evidence": "legacy_int8_corrupted_cooccurrence_cells=27; corrected_int64_corrupted_cooccurrence_cells=0; history_draws=708; corrected_candidate_version=pair-context-v2-int64-prospective-candidate; candidate_report=current_independently_verified",
+          "evidence": "legacy_int8_corrupted_cooccurrence_cells=27; corrected_int64_corrupted_cooccurrence_cells=0; history_draws=709; corrected_candidate_version=pair-context-v2-int64-prospective-candidate; candidate_report=current_independently_verified",
           "next_action": "The separate v2 int64 candidate is independently numerically verified for this exact code/data snapshot. Legacy frozen v1 remains unchanged; new pre-registered Future-OOS and explicit approval are required before any Production migration."
         }
       ]
@@ -53,13 +53,13 @@
         {
           "level": "ok",
           "code": "OOS_REFERENCE_CONSISTENCY",
-          "evidence": "champion=baseline-5fdb8dc2ad; frozen=709; trusted=15/26",
+          "evidence": "champion=baseline-5fdb8dc2ad; frozen=710; trusted=16/26",
           "next_action": "Continue predeclared workflow."
         },
         {
           "level": "watch",
           "code": "NO_EARLY_PORTFOLIO_CLAIM",
-          "evidence": "holdout=15/26",
+          "evidence": "holdout=16/26",
           "next_action": "Keep all comparator evidence and wait until 26/26 for independent confirmation."
         }
       ]
@@ -70,7 +70,7 @@
         {
           "level": "ok",
           "code": "DIAGNOSTIC_RESEARCH_ISOLATION",
-          "evidence": "history reused; mode=WAIT_FOR_NEW_DATA; trials=600/800",
+          "evidence": "history reused; mode=SEARCH; trials=0/800",
           "next_action": "Continue predeclared workflow."
         }
       ]
@@ -81,7 +81,7 @@
         {
           "level": "ok",
           "code": "RELEASE_SCHEDULE_GUARD",
-          "evidence": "next=709 on 2026-12-25; already_published=True",
+          "evidence": "next=710 on 2027-01-08; already_published=False",
           "next_action": "Continue predeclared workflow."
         }
       ]
@@ -92,7 +92,7 @@
       "priority": "watch",
       "owner": "data_steward",
       "issue_code": "PAIR_CONTEXT_INT8_OVERFLOW",
-      "evidence": "legacy_int8_corrupted_cooccurrence_cells=27; corrected_int64_corrupted_cooccurrence_cells=0; history_draws=708; corrected_candidate_version=pair-context-v2-int64-prospective-candidate; candidate_report=current_independently_verified",
+      "evidence": "legacy_int8_corrupted_cooccurrence_cells=27; corrected_int64_corrupted_cooccurrence_cells=0; history_draws=709; corrected_candidate_version=pair-context-v2-int64-prospective-candidate; candidate_report=current_independently_verified",
       "next_action": "The separate v2 int64 candidate is independently numerically verified for this exact code/data snapshot. Legacy frozen v1 remains unchanged; new pre-registered Future-OOS and explicit approval are required before any Production migration.",
       "existing_workflow_or_human_required": true,
       "autonomous_production_write_allowed": false
@@ -101,7 +101,7 @@
       "priority": "watch",
       "owner": "oos_risk_officer",
       "issue_code": "NO_EARLY_PORTFOLIO_CLAIM",
-      "evidence": "holdout=15/26",
+      "evidence": "holdout=16/26",
       "next_action": "Keep all comparator evidence and wait until 26/26 for independent confirmation.",
       "existing_workflow_or_human_required": true,
       "autonomous_production_write_allowed": false
