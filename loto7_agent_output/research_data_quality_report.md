@@ -1,9 +1,9 @@
 # Research Data Quality
 
-- Checked: 2026-12-25T15:58:28+09:00
+- Checked: 2026-12-26T00:58:07+09:00
 - Status: **pass**
-- CSV rows: 708
-- Exact CSV SHA256: 32f6e1595f52a5abc316631f82262cb44b9aaf52c022e71bf708de3f78fe6576
+- CSV rows: 709
+- Exact CSV SHA256: e0bfa1d441d4cdb9b167469ace9688cdd5f93cce434af38e7abe2f704b84152a
 
 - All configured data-integrity checks passed.
 
