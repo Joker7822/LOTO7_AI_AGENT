@@ -1,7 +1,7 @@
 {
   "version": "autonomous-evolution-lab-v1",
-  "sequence": 34,
-  "last_record_sha256": "dd2de1a227cdbbe75ac48a618fdb7944134706280ffd7a2d4740dd634f97c5de",
+  "sequence": 35,
+  "last_record_sha256": "6cea461af1c8054f6a57ba4515456c1883fe028a5ad5bef0023afe05fcb00f1c",
   "data_sha256": "e0bfa1d441d4cdb9b167469ace9688cdd5f93cce434af38e7abe2f704b84152a",
   "latest_round": 709,
   "trusted_source": true,
@@ -11,28 +11,58 @@
   "diagnostic_leader": "bbed2591301fe1c435d2",
   "trials": [
     {
-      "trial": 1,
       "candidate_id": "bbed2591301fe1c435d2",
       "config": {
-        "window": 30,
+        "blend": 0.25,
         "prior": 100,
-        "blend": 0.25
+        "window": 30
       },
       "diagnostic": {
-        "evaluated_historical_draws": 48,
-        "mean_log_edge": -0.0009632763246788509,
-        "mean_top7_hits": 1.2083333333333333,
-        "mean_top35_hits": 6.583333333333333,
-        "top35_all_main_rate": 0.625,
-        "mean_brier_edge_vs_uniform": -0.0002881846443437249,
-        "worst_block_log_edge": -0.0019075705684859063,
-        "positive_log_edge_blocks": 0,
-        "smoothing_changes_calibration_not_frequency_order": true,
-        "uniform_expected_top7_hits": 1.3243243243243243,
         "chronological_block_log_edges": [
           -0.0007408909262730012,
           -0.00024136747927764484,
           -0.0019075705684859063
+        ],
+        "evaluated_historical_draws": 48,
+        "historical_only": true,
+        "independent_future_evidence": false,
+        "mean_brier_edge_vs_uniform": -0.0002881846443437249,
+        "mean_log_edge": -0.0009632763246788509,
+        "mean_top35_hits": 6.583333333333333,
+        "mean_top7_hits": 1.2083333333333333,
+        "positive_log_edge_blocks": 0,
+        "production_eligible": false,
+        "smoothing_changes_calibration_not_frequency_order": true,
+        "top35_all_main_rate": 0.625,
+        "uniform_expected_top7_hits": 1.3243243243243243,
+        "worst_block_log_edge": -0.0019075705684859063
+      },
+      "proposal_policy": "fixed_predeclared_plan",
+      "trial": 1
+    },
+    {
+      "trial": 2,
+      "candidate_id": "50d70c1669be824f21cb",
+      "config": {
+        "window": 70,
+        "prior": 180,
+        "blend": 0.35
+      },
+      "diagnostic": {
+        "evaluated_historical_draws": 48,
+        "mean_log_edge": -0.0015428840063903568,
+        "mean_top7_hits": 1.125,
+        "mean_top35_hits": 6.645833333333333,
+        "top35_all_main_rate": 0.6458333333333334,
+        "mean_brier_edge_vs_uniform": -0.0004783511748234978,
+        "worst_block_log_edge": -0.0026747010918778545,
+        "positive_log_edge_blocks": 0,
+        "smoothing_changes_calibration_not_frequency_order": true,
+        "uniform_expected_top7_hits": 1.3243243243243243,
+        "chronological_block_log_edges": [
+          -0.0026747010918778545,
+          -0.0006853353210798407,
+          -0.0012686156062133756
         ],
         "historical_only": true,
         "independent_future_evidence": false,
