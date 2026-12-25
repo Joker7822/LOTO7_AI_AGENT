@@ -1,16 +1,15 @@
 # Autonomous Evolution — Research Sandbox
 
-- Last recorded round: **708**
+- Last recorded round: **709**
 - Independently verified source: **True**
-- Registered research mode: **WAIT_FOR_NEW_DATA**
-- Action: **WAIT_FOR_NEW_DATA_OR_VALIDATION**
-- Bounded diagnostic mutations this history: **2/4**
-- Diagnostic leader (not Production): **678fd4e8e34e0e977c38**
+- Registered research mode: **SEARCH**
+- Action: **EVALUATE_SANDBOX_MUTATION**
+- Bounded diagnostic mutations this history: **1/4**
+- Diagnostic leader (not Production): **bbed2591301fe1c435d2**
 
 | Trial | Prior window | Smoothing | Uniform blend | Historical log edge |
 |---:|---:|---:|---:|---:|
-| 1 | 30 | 100 | 0.25 | -0.0006341 |
-| 2 | 70 | 180 | 0.35 | -0.0014453 |
+| 1 | 30 | 100 | 0.25 | -0.0009633 |
 
 Fourth mutation parent: worst 16-draw log edge, then mean edge (research only).
 Smoothing and uniform blending change calibration, not frequency rank for a fixed window.
