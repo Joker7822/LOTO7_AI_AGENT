@@ -2,21 +2,21 @@
 
 - Claim status: **not_confirmed_holdout_incomplete**
 - Candidate: **global-g00001-c01-2ac3662ad1**
-- Holdout progress: **15/26 trusted** (Matched Ensemble 15/26)
+- Holdout progress: **16/26 trusted** (Matched Ensemble 16/26)
 - Protocol lock verified: **True**
 - Round sequence validated: **True**
 - Confirmation policy registered before first trusted draw: **False** (at trusted draw count 4)
 
 ## Uniform Random
-- Mean score delta: **-0.072000**
-- Win rate: **46.67%**
+- Mean score delta: **-0.067500**
+- Win rate: **43.75%**
 - e-value telemetry: **0.908184**
 - Passes all locked thresholds: **False**
 
 ## Matched Ensemble (32)
-- Mean score delta: **-0.180625**
-- Win rate: **33.33%**
-- e-value telemetry: **0.873189**
+- Mean score delta: **-0.212109**
+- Win rate: **31.25%**
+- e-value telemetry: **0.847553**
 - Passes all locked thresholds: **False**
 
 ## Claim rule
