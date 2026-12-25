@@ -2,8 +2,8 @@
 
 - Last recorded round: **709**
 - Independently verified source: **True**
-- Registered research mode: **SEARCH**
-- Action: **WAIT_FOR_NEW_VERIFIED_HISTORY**
+- Registered research mode: **VALIDATION_ONLY**
+- Action: **WAIT_FOR_NEW_DATA_OR_VALIDATION**
 - Bounded diagnostic mutations this history: **4/4**
 - Diagnostic leader (not Production): **7d86d74c2c92f05c4471**
 
