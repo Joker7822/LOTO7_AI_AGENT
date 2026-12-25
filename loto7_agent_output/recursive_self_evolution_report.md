@@ -1,12 +1,12 @@
 # Recursive self-evolution (research-only)
 
-- Total evolving program generations: **869969** (no global cap)
-- Last-run mutation attempts: **11617**
-- Historical assessment attempts: **8371**
-- Exact duplicate skips: **3246** (known invalid: 0)
-- Newly invalid assessments: **37**
+- Total evolving program generations: **879152** (no global cap)
+- Last-run mutation attempts: **9183**
+- Historical assessment attempts: **6562**
+- Exact duplicate skips: **2621** (known invalid: 0)
+- Newly invalid assessments: **22**
 - Mutation policy learned: **{'restart': 0.199, 'splice': 0.199, 'tune': 0.204, 'wrap': 0.199, 'crossover': 0.199}**
-- Historical archive diversity: {'members': 10, 'pair_count': 45, 'effective_profiles': 5, 'feature_sets': 6, 'min_different_draws': 18, 'min_substitutions': 27}
+- Historical archive diversity: {'members': 10, 'pair_count': 45, 'effective_profiles': 5, 'feature_sets': 6, 'min_different_draws': 17, 'min_substitutions': 27}
 - Historical selection fitness: **+0.01138108**
 - Independent draw-source verified: **True**
 - Draw history SHA256: e0bfa1d441d4cdb9b167469ace9688cdd5f93cce434af38e7abe2f704b84152a
@@ -38,12 +38,12 @@ No feedback to evolution, budget, registered evidence or production.
 | 861498 | +0.00478081 | yes |
 | 797698 | +0.00289090 | yes |
 | 848019 | +0.00062598 | yes |
-| 866402 | +0.00192234 | yes |
+| 874056 | +0.00191181 | yes |
 | 852862 | +0.00100569 | yes |
 | 857369 | +0.00208859 | yes |
-| 842059 | +0.00084388 | yes |
+| 874791 | +0.00055480 | yes |
 | 858408 | -0.00065201 | no |
-| 855938 | -0.00065278 | no |
+| 877911 | -0.00055044 | no |
 | 851874 | +0.00008553 | yes |
 
 ### Search reliability
