@@ -1,13 +1,13 @@
 {
   "version": "loto7-ops-snapshot-v1",
-  "generated_at_jst": "2026-12-25T12:09:51+09:00",
-  "source_commit": "33bd4fab31651a74253be3aea54635f55a3ec0ea",
-  "state_hashes_sha256": "d8933d61fcceef20a9eb91dc9588e9898773f8e9c8a19986f241a87480f82169",
+  "generated_at_jst": "2026-12-25T14:50:33+09:00",
+  "source_commit": "efa5c853a1e2021949112cbd6ba4117c4ae46925",
+  "state_hashes_sha256": "7c418d37de8c699f2730beb044cfc16d977271a8f104e0593ad15bb3e4b90a7f",
   "sources": {
     "source": {
       "status": "ok",
       "verification": "verified_two_result_sources",
-      "checked_at_jst": "2026-12-25T06:48:31+09:00",
+      "checked_at_jst": "2026-12-25T14:46:39+09:00",
       "latest": {
         "round": 708,
         "date": "2026-12-18",
@@ -34,7 +34,7 @@
     },
     "council": {
       "overall": "watch",
-      "checked_at_jst": "2026-12-25T06:50:31+09:00",
+      "checked_at_jst": "2026-12-25T14:47:03+09:00",
       "roles": {
         "data_steward": {
           "status": "watch",
@@ -92,7 +92,7 @@
             {
               "code": "RELEASE_SCHEDULE_GUARD",
               "level": "ok",
-              "evidence": "next=709 on 2026-12-25; already_published=False"
+              "evidence": "next=709 on 2026-12-25; already_published=True"
             }
           ]
         }
@@ -178,10 +178,10 @@
     },
     "production": {
       "published": true,
-      "target_round": "第708回",
-      "published_at_jst": "2026-12-18T14:06:04+09:00",
+      "target_round": "第709回",
+      "published_at_jst": "2026-12-25T14:46:40+09:00",
       "ticket_policy": "production-ai-ranked35-roi-cooccurrence-v4",
-      "model_version": "baseline-5fdb8dc2ad+production-ai-ranked35-roi-cooccurrence-v4"
+      "model_version": "subset32-no20-v1-m00+pair-ridge-bonus-v2+production-ai-ranked35-roi-cooccurrence-v4"
     },
     "scout": {
       "evaluated_rounds": 60,
@@ -261,9 +261,9 @@
       "health": "ok",
       "status": "completed",
       "conclusion": "success",
-      "run_id": 51700800560,
-      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/51700800560",
-      "updated_at": "2026-12-25T01:24:53Z",
+      "run_id": 51734115956,
+      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/51734115956",
+      "updated_at": "2026-12-25T05:47:08Z",
       "recent_failure_count": 0
     },
     {
@@ -283,9 +283,9 @@
       "health": "ok",
       "status": "completed",
       "conclusion": "success",
-      "run_id": 51714115614,
-      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/51714115614",
-      "updated_at": "2026-12-25T03:04:55Z",
+      "run_id": 51734115958,
+      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/51734115958",
+      "updated_at": "2026-12-25T05:48:27Z",
       "recent_failure_count": 0
     },
     {
@@ -557,123 +557,75 @@
   "latest_prediction": {
     "version": "issued-production-forecast-public-v1",
     "status": "published",
-    "target_round": 708,
-    "draw_date": "2026-12-18",
-    "published_at_jst": "2026-12-18T14:06:04+09:00",
-    "model": "baseline-5fdb8dc2ad+production-ai-ranked35-roi-cooccurrence-v4",
-    "source_base_round": 707,
+    "target_round": 709,
+    "draw_date": "2026-12-25",
+    "published_at_jst": "2026-12-25T14:46:40+09:00",
+    "model": "subset32-no20-v1-m00+pair-ridge-bonus-v2+production-ai-ranked35-roi-cooccurrence-v4",
+    "source_base_round": 708,
     "tickets": [
       {
         "ticket": 1,
         "numbers": [
-          3,
+          5,
+          7,
           8,
-          12,
-          21,
-          25,
-          31,
-          35
+          11,
+          15,
+          17,
+          37
         ]
       },
       {
         "ticket": 2,
         "numbers": [
-          5,
-          15,
-          16,
-          22,
-          23,
-          24,
-          34
+          10,
+          12,
+          18,
+          19,
+          30,
+          32,
+          33
         ]
       },
       {
         "ticket": 3,
         "numbers": [
-          1,
-          4,
-          6,
-          11,
-          30,
-          36,
-          37
+          2,
+          9,
+          20,
+          22,
+          26,
+          27,
+          36
         ]
       },
       {
         "ticket": 4,
         "numbers": [
-          2,
-          7,
-          9,
           13,
-          26,
+          23,
+          24,
           28,
-          29
+          29,
+          34,
+          35
         ]
       },
       {
         "ticket": 5,
         "numbers": [
-          10,
+          1,
+          3,
+          4,
+          6,
           14,
-          17,
-          18,
-          19,
-          20,
-          32
+          21,
+          31
         ]
       }
     ],
-    "result_status": "independently_verified",
-    "current_result": {
-      "round": 708,
-      "date": "2026-12-18",
-      "main": [
-        2,
-        9,
-        12,
-        23,
-        26,
-        29,
-        36
-      ],
-      "bonus": [
-        1,
-        10
-      ],
-      "tickets": [
-        {
-          "ticket": 1,
-          "main_hits": 1,
-          "bonus_hits": 0,
-          "grade": "はずれ"
-        },
-        {
-          "ticket": 2,
-          "main_hits": 1,
-          "bonus_hits": 0,
-          "grade": "はずれ"
-        },
-        {
-          "ticket": 3,
-          "main_hits": 1,
-          "bonus_hits": 1,
-          "grade": "はずれ"
-        },
-        {
-          "ticket": 4,
-          "main_hits": 4,
-          "bonus_hits": 0,
-          "grade": "5等"
-        },
-        {
-          "ticket": 5,
-          "main_hits": 0,
-          "bonus_hits": 1,
-          "grade": "はずれ"
-        }
-      ]
-    },
+    "result_status": "awaiting_independently_verified_draw",
+    "current_result": null,
     "latest_verified": {
       "round": 708,
       "date": "2026-12-18",
@@ -892,8 +844,8 @@
     "new_issuance_from_round": 705,
     "next_selected_policy": "production-ai-ranked35-roi-cooccurrence-v4",
     "next_target_round": 709,
-    "latest_issued_target_round": 708,
-    "latest_issued_policy": "production-ai-ranked35-roi-cooccurrence-v4",
+    "latest_issued_target_round": 709,
+    "latest_issued_policy": "pair-ridge-bonus-v2+production-ai-ranked35-roi-cooccurrence-v4",
     "latest_issued_v2": false,
     "issuance_status": "outside_current_policy",
     "source_verified": true,
@@ -1003,45 +955,8 @@
     "status": "stale_or_unsafe"
   },
   "research_priorities": {
-    "status": "audited_research_plan",
-    "research_mode": "WAIT_FOR_NEW_DATA",
-    "source_two_verified": true,
-    "total_tasks": 3,
-    "counts": {
-      "block": 1,
-      "watch": 0,
-      "info": 2
-    },
-    "tasks": [
-      {
-        "priority": "block",
-        "lane": "prospective_integrity",
-        "owner": "oos_custodian",
-        "title": "旧検証の安全停止を維持",
-        "reason": "第701回の事前凍結記録がありません。",
-        "next_step": "過去の採点・再凍結は禁止。独立検証と分けて管理します。",
-        "safe_autonomous_action": "report_only"
-      },
-      {
-        "priority": "info",
-        "lane": "prospective_integrity",
-        "owner": "oos_custodian",
-        "title": "独立検証・第709回",
-        "reason": "事前凍結済み・結果待ち",
-        "next_step": "専用処理の結果を確認します。予測優位性は未確立です。",
-        "safe_autonomous_action": "report_only"
-      },
-      {
-        "priority": "info",
-        "lane": "bibliography",
-        "owner": "literature_verifier",
-        "title": "文献の書誌情報を巡回照合",
-        "reason": "監査記録の更新後は以前の一致判定を継承しません。",
-        "next_step": "CrossrefとOpenAlexで書誌情報を照合します。手法の採用は保留します。",
-        "safe_autonomous_action": "report_only"
-      }
-    ],
-    "promotion_authorized": false
+    "status": "stale_or_unsafe",
+    "tasks": []
   },
   "prediction_metrics": {
     "version": "prediction-metrics-scorecard-v1",
@@ -1245,7 +1160,7 @@
       "historical_only": true,
       "effective_profiles": 2,
       "unknown_effects": 0,
-      "fitness_spread": 9.90974456253832e-05,
+      "fitness_spread": 9.909744562538667e-05,
       "common_total": 384,
       "identical_pairs": 8,
       "pairs": 72,
@@ -1288,7 +1203,7 @@
   },
   "research_health": {
     "version": "dashboard-research-health-v1",
-    "checked_at": "2026-12-25T12:09:51+09:00",
+    "checked_at": "2026-12-25T14:50:33+09:00",
     "status": "available",
     "forecast_skill_established": false,
     "production_change_authorized": false,
@@ -1323,7 +1238,7 @@
       },
       "always_on": {
         "operation": {
-          "status": "SUCCESS",
+          "status": "SUCCESS_BUT_OVERDUE",
           "run_id": 51704072592,
           "created_at": "2026-12-25T01:45:34Z",
           "tolerance_hours": 4
@@ -1333,7 +1248,7 @@
         },
         "artifact": {
           "heartbeat": {
-            "status": "CURRENT",
+            "status": "STALE_OR_MISMATCHED",
             "round": 708,
             "pending_target": null,
             "last_activity_at": "2026-12-25T10:49:15+09:00"
@@ -1345,7 +1260,7 @@
             "last_activity_at": null
           },
           "priority_queue": {
-            "status": "CURRENT",
+            "status": "STALE_SAFETY_HELD",
             "round": 708,
             "pending_target": null,
             "last_activity_at": null
@@ -1387,8 +1302,8 @@
       "pair_context": {
         "operation": {
           "status": "SUCCESS",
-          "run_id": 51714400231,
-          "created_at": "2026-12-25T03:06:53Z",
+          "run_id": 51734067717,
+          "created_at": "2026-12-25T05:44:24Z",
           "tolerance_hours": 36
         },
         "safety": {
@@ -1417,11 +1332,11 @@
           "tolerance_hours": 12
         },
         "safety": {
-          "main": "attention"
+          "main": "UNCONFIRMED"
         },
         "artifact": {
           "main": {
-            "status": "CURRENT",
+            "status": "STALE_OR_MISMATCHED",
             "round": 708,
             "pending_target": null,
             "last_activity_at": "2026-12-25T09:42:07+09:00"
@@ -1487,7 +1402,7 @@
       "reference_payout_yen": 6400,
       "reference_roi": 0.28444444444444444,
       "excluded_rounds": 2,
-      "pending_rounds": 0,
+      "pending_rounds": 1,
       "actual_purchase_verified": false,
       "first_settled": {
         "round": 692,
@@ -1539,9 +1454,9 @@
   "limitations": "Read-only point-in-time repository state; API run statuses sampled separately. Historical charts never constitute prospective proof. No Production promotion.",
   "operations_plan": {
     "version": "agent-operations-command-center-v1",
-    "source_commit": "33bd4fab31651a74253be3aea54635f55a3ec0ea",
-    "snapshot_generated_at_jst": "2026-12-25T12:09:51+09:00",
-    "computed_at_jst": "2026-12-25T03:09:51+00:00",
+    "source_commit": "efa5c853a1e2021949112cbd6ba4117c4ae46925",
+    "snapshot_generated_at_jst": "2026-12-25T14:50:33+09:00",
+    "computed_at_jst": "2026-12-25T05:50:33+00:00",
     "overall": "watch",
     "counts": {
       "block": 0,
@@ -1629,7 +1544,7 @@
       "history": []
     },
     "always_on": {
-      "evaluated": 265,
+      "evaluated": 263,
       "excluded": 3,
       "failed": 1,
       "incidents": 1,
@@ -1680,7 +1595,7 @@
       ]
     },
     "pair_context": {
-      "evaluated": 421,
+      "evaluated": 422,
       "excluded": 9,
       "failed": 0,
       "incidents": 0,
@@ -1694,7 +1609,7 @@
       "history": []
     },
     "data_quality": {
-      "evaluated": 73,
+      "evaluated": 72,
       "excluded": 0,
       "failed": 6,
       "incidents": 2,
