@@ -57,6 +57,7 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.12"
+          cache: pip
       - name: Install dependencies
         run: python -m pip install -r requirements.txt pytest
       - name: Test algorithm correctness, bounded retrospective and strict permissions
@@ -64,6 +65,30 @@ jobs:
           python -m compileall -q watch_auto_improvement.py
           python -m pytest -q tests/test_watch_auto_improvement.py
           bash scripts/ci_verify_frozen_regressions.sh tests/test_agent_role_council.py
+      - name: Measure pair-only replay speed and exact numerical parity (PR only)
+        if: github.event_name == 'pull_request'
+        run: |
+          python - <<'PY'
+          import time
+          import statistics
+          import numpy as np
+          from loto7_evolving_agent import expert_probabilities, make_history, read_csv_flexible
+          from watch_auto_improvement import legacy_pair_context_only
+          x, _ = make_history(read_csv_flexible("loto7.csv"))
+          prefixes = [x[:t] for t in range(max(100,len(x)-120),len(x))]
+          old = lambda h: expert_probabilities(h)["pair_context"]
+          for h in prefixes:
+              np.testing.assert_array_equal(old(h), legacy_pair_context_only(h))
+          timings = {"full_experts":[],"pair_only":[]}
+          for _ in range(5):
+              for label, fn in (("full_experts",old),("pair_only",legacy_pair_context_only)):
+                  start=time.perf_counter()
+                  for h in prefixes:
+                      fn(h)
+                  timings[label].append(time.perf_counter()-start)
+          med={k:statistics.median(v) for k,v in timings.items()}
+          print("WATCH_PAIR_BENCHMARK",len(prefixes),med,"speedup",med["full_experts"]/med["pair_only"])
+          PY
       - name: Check current research generation
         id: generation
         run: python research_generation_sync.py --github-output
