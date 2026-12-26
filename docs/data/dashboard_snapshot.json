@@ -1,8 +1,8 @@
 {
   "version": "loto7-ops-snapshot-v1",
-  "generated_at_jst": "2026-12-27T01:59:37+09:00",
-  "source_commit": "97d04a476c3b5f2d0c991d6805786fb361169d47",
-  "state_hashes_sha256": "48eaa972632a795d4c518b16a67b473e3590b20ad5010c7c3d9424e963a2d4ef",
+  "generated_at_jst": "2026-12-27T02:02:43+09:00",
+  "source_commit": "1ab13f0e4d77085dfaec81b1e2738246e21a2ba0",
+  "state_hashes_sha256": "d57e612b6327a755146630dd5b32cbd8d16b217cfdc81a54a2b8182c48d6504f",
   "sources": {
     "source": {
       "status": "ok",
@@ -226,12 +226,12 @@
     {
       "file": "always_on_accuracy_research.yml",
       "label": "自律研究監査",
-      "health": "running",
-      "status": "in_progress",
-      "conclusion": null,
+      "health": "ok",
+      "status": "completed",
+      "conclusion": "success",
       "run_id": 51978934256,
       "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/51978934256",
-      "updated_at": "2026-12-26T16:58:03Z",
+      "updated_at": "2026-12-26T17:02:31Z",
       "recent_failure_count": 0
     },
     {
@@ -259,12 +259,12 @@
     {
       "file": "agent_role_council.yml",
       "label": "役割監査",
-      "health": "running",
-      "status": "in_progress",
-      "conclusion": null,
+      "health": "ok",
+      "status": "completed",
+      "conclusion": "success",
       "run_id": 51978770854,
       "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/51978770854",
-      "updated_at": "2026-12-26T16:58:51Z",
+      "updated_at": "2026-12-26T17:00:54Z",
       "recent_failure_count": 0
     },
     {
@@ -293,11 +293,11 @@
       "file": "friday_result_check_watchdog.yml",
       "label": "抽せん結果確認",
       "health": "running",
-      "status": "in_progress",
+      "status": "queued",
       "conclusion": null,
-      "run_id": 51978989014,
-      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/51978989014",
-      "updated_at": "2026-12-26T16:58:31Z",
+      "run_id": 51979499066,
+      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/51979499066",
+      "updated_at": "2026-12-26T17:02:32Z",
       "recent_failure_count": 0
     },
     {
@@ -955,10 +955,10 @@
     "activity_stale_vs_verified_round": false,
     "activity_latest_round": 709,
     "verified_latest_round": 709,
-    "sequence": 369,
-    "last_activity_jst": "2026-12-27T00:24:23+09:00",
-    "current_phase": "future_protocol",
-    "current_activity": "科学的事前凍結欠損のため監査のみ：事前凍結と真正将来採点の連続性を監査",
+    "sequence": 370,
+    "last_activity_jst": "2026-12-27T02:02:24+09:00",
+    "current_phase": "generalization",
+    "current_activity": "科学的事前凍結欠損のため監査のみ：過去モデル比較・多重比較を点検",
     "online_search_status": "not_scheduled",
     "research_mode": "WAIT_FOR_NEW_DATA",
     "two_source_verified": true,
@@ -1018,7 +1018,7 @@
       "第701回の初回事前凍結欠損。登録済み将来検証・e値・モデル選定は停止。文献と入力資料の監査のみ。",
       "探索予算ガードがWAIT_FOR_NEW_DATA。既存データの無制限再探索は禁止。",
       "真正Future-OOSの実測がまだ不足。改善を断定しない。",
-      "26回固定holdout 16/26、新規v2 9回"
+      "過去の4/5モデル比較は探索済み。独立した未来結果なしに選別・昇格しない。"
     ]
   },
   "research_application": {
@@ -1317,7 +1317,7 @@
   },
   "research_health": {
     "version": "dashboard-research-health-v1",
-    "checked_at": "2026-12-27T01:59:37+09:00",
+    "checked_at": "2026-12-27T02:02:43+09:00",
     "status": "available",
     "forecast_skill_established": false,
     "production_change_authorized": false,
@@ -1352,7 +1352,7 @@
       },
       "always_on": {
         "operation": {
-          "status": "RUNNING",
+          "status": "SUCCESS",
           "run_id": 51978934256,
           "created_at": "2026-12-26T16:57:56Z",
           "tolerance_hours": 4
@@ -1365,7 +1365,7 @@
             "status": "CURRENT",
             "round": 709,
             "pending_target": null,
-            "last_activity_at": "2026-12-27T00:24:23+09:00"
+            "last_activity_at": "2026-12-27T02:02:24+09:00"
           },
           "readiness": {
             "status": "STALE_SAFETY_HELD",
@@ -1568,9 +1568,9 @@
   "limitations": "Read-only point-in-time repository state; API run statuses sampled separately. Historical charts never constitute prospective proof. No Production promotion.",
   "operations_plan": {
     "version": "agent-operations-command-center-v1",
-    "source_commit": "97d04a476c3b5f2d0c991d6805786fb361169d47",
-    "snapshot_generated_at_jst": "2026-12-27T01:59:37+09:00",
-    "computed_at_jst": "2026-12-26T16:59:37+00:00",
+    "source_commit": "1ab13f0e4d77085dfaec81b1e2738246e21a2ba0",
+    "snapshot_generated_at_jst": "2026-12-27T02:02:43+09:00",
+    "computed_at_jst": "2026-12-26T17:02:43+00:00",
     "overall": "watch",
     "counts": {
       "block": 0,
@@ -1658,7 +1658,7 @@
       "history": []
     },
     "always_on": {
-      "evaluated": 291,
+      "evaluated": 292,
       "excluded": 3,
       "failed": 2,
       "incidents": 2,
