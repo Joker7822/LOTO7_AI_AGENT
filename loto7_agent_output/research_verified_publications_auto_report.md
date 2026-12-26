@@ -3,23 +3,23 @@
 - Research source draw (NOT current lottery result): #709
 - DOI candidates: 31
 - Attempted this cycle: 3 / 3 max
-- Next rotation index: 29
-- Source SHA256: `ad7b6eb79e154bdf7b52b2f2030f83c1b8dff56c73977bd34672516fce59d36e`
-- SHA chain tip: `8dc4912ca21244a7350fbb1198c801027142ee0c59f9df4c4d8fd8a1128a226b`
-- Run (UTC): 2026-12-26T18:03:04+00:00
+- Next rotation index: 1
+- Source SHA256: `74a68d1fcdd14fbe7ca79a84f922138a6a88fdc5d2c096fc77ab3de751c0ff02`
+- SHA chain tip: `5e929a10dec9b034c6301362880a4de3f67827af03726ffc6a6e32618afdad16`
+- Run (UTC): 2026-12-26T22:47:30+00:00
 
 ## Bibliographic status
-- conflict_do_not_use: 0
+- conflict_do_not_use: 1
 - not_yet_checked: 28
 - previously_verified_not_refreshed: 0
-- single_provider_only: 1
+- single_provider_only: 0
 - two_provider_bibliography_matched: 2
 - unavailable: 0
 
 ## DOI records checked this cycle
-- `10.71781/36115`: **single_provider_only**
-- `10.1016/j.ijforecast.2026.04.009`: **two_provider_bibliography_matched**
-- `10.2139/ssrn.6617378`: **two_provider_bibliography_matched**
+- `10.1145/3765611.3815392`: **two_provider_bibliography_matched**
+- `10.2139/ssrn.4896166`: **conflict_do_not_use**
+- `10.1038/s41598-026-79066-0`: **two_provider_bibliography_matched**
 
 **Independent Crossref/OpenAlex matching checks DOI, title and year,
 not peer-review status, full-text accuracy, reproducibility or real
