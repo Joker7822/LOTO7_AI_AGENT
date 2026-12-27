@@ -3,23 +3,23 @@
 - Research source draw (NOT current lottery result): #709
 - DOI candidates: 31
 - Attempted this cycle: 3 / 3 max
-- Next rotation index: 7
-- Source SHA256: `309d006a41e2c4942945207bd1fbb64519894ad6b6effbd1a69579559e465ee0`
-- SHA chain tip: `7f524def110263e8403a5e753958a7b2c38bfd88cc14037b5679269f1e1b6238`
-- Run (UTC): 2026-12-27T07:06:31+00:00
+- Next rotation index: 10
+- Source SHA256: `86a25ae8b1545e250955128727990a80cea1f1fa52b3a8ba5a1fc15dc844482c`
+- SHA chain tip: `761c1ad3ca7a9828065b2ea1461a803edfaa32ea2bb5084b953de863b20089e3`
+- Run (UTC): 2026-12-27T14:30:29+00:00
 
 ## Bibliographic status
-- conflict_do_not_use: 0
+- conflict_do_not_use: 1
 - not_yet_checked: 28
 - previously_verified_not_refreshed: 0
 - single_provider_only: 0
-- two_provider_bibliography_matched: 3
+- two_provider_bibliography_matched: 2
 - unavailable: 0
 
 ## DOI records checked this cycle
-- `10.5220/0013481700003928`: **two_provider_bibliography_matched**
-- `10.1016/j.ijar.2024.109213`: **two_provider_bibliography_matched**
-- `10.1115/jrc2024-124114`: **two_provider_bibliography_matched**
+- `10.1201/9781003203971-10`: **two_provider_bibliography_matched**
+- `10.5194/egusphere-egu24-7913`: **two_provider_bibliography_matched**
+- `10.22541/au.169169008.89657659/v2`: **conflict_do_not_use**
 
 **Independent Crossref/OpenAlex matching checks DOI, title and year,
 not peer-review status, full-text accuracy, reproducibility or real
