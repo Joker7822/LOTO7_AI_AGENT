@@ -107,6 +107,38 @@ test("an old v1/pairwise or ranked frozen #705 remains a valid issued forecast",
   assert.throws(()=>normalizeIssuedPrediction(tampered),/重複/);
 });
 
+test("composite bonus scorer uses v4 layout, including verified pre-fix snapshots",()=>{
+  const layout="production-ai-ranked35-roi-cooccurrence-v4";
+  const composite="pair-ridge-bonus-v2+"+layout;
+  const issue=normalizeIssuedPrediction({
+    ...published(layout,709),model:"subset32-no20-v1-m00+"+composite,
+    draw_date:"2026-12-25",published_at_jst:"2026-12-25T14:46:40+09:00"
+  });
+  const production={published:true,target_round:"第709回",published_at_jst:issue.publishedAt,
+    model_version:issue.model,ticket_policy:layout};
+  const record={...cash(),operator_selected:false,issuance_status:"outside_current_policy",
+    next_target_round:710,latest_issued_target_round:709,latest_issued_policy:layout};
+  record.reference.same_dataset_as_latest=false;
+  const expected=normalizeRoiCashV2(record,709,issue,production);
+  assert.equal(expected.latestIssuedPolicy,layout);
+  assert.equal(expected.latestIssuedV2,false);
+  assert.equal(expected.targetRound,710);
+  const legacy={...record,latest_issued_policy:composite};
+  assert.deepEqual(normalizeRoiCashV2(legacy,709,issue,production),expected);
+  assert.equal(legacy.latest_issued_policy,composite);
+  for(const change of [{published:false},{target_round:"第708回"},{published_at_jst:null},
+    {model_version:"other+"+composite},{ticket_policy:V2}]){
+    for(const data of [record,legacy]){
+      assert.throws(()=>normalizeRoiCashV2(data,709,issue,{...production,...change}),/台帳のモデル識別子/);
+    }
+  }
+  assert.throws(()=>normalizeRoiCashV2(legacy,709,issue),/台帳のモデル識別子/);
+  for(const change of [{latest_issued_target_round:708},{latest_issued_v2:true},
+    {latest_issued_policy:"other+"+layout},{latest_issued_policy:V2}]){
+    assert.throws(()=>normalizeRoiCashV2({...legacy,...change},709,issue,production),/台帳のモデル識別子/);
+  }
+});
+
 test("cash data and provenance cannot be forged into a user ROI claim",()=>{
   const cases=[
     o=>{o.reference.public_data_sha256="f".repeat(64);},

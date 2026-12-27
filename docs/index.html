@@ -8,8 +8,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://raw.githubusercontent.com; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>LOTO7 AI AGENT | LIVE DASHBOARD</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=20261218-history">
-  <script type="module" src="app.js?v=20261220-inputs"></script>
+  <link rel="stylesheet" href="style.css?v=20261227-dashboard">
+  <script type="module" src="app.js?v=20261227-dashboard"></script>
 </head>
 <body>
   <a class="skip" href="#main">本文に移動</a>
@@ -22,7 +22,7 @@
         <span><strong>LOTO7 <em>AI AGENT</em></strong><small>INTELLIGENCE CONSOLE</small></span>
       </a>
       <div class="header-actions">
-        <span class="live-indicator"><span class="pulse-dot" aria-hidden="true"></span> 公開データを確認中</span>
+        <span class="live-indicator"><span class="pulse-dot" aria-hidden="true"></span><span id="load-status">公開データを確認中</span></span>
         <button type="button" id="refresh" class="refresh-button" aria-label="最新データを読み込み直す">
           <span aria-hidden="true">↻</span> <span id="refresh-label">更新</span>
         </button>
@@ -31,8 +31,8 @@
 
     <nav class="quick-nav" aria-label="主な情報へ移動">
       <a href="#overview">抽せん結果</a>
-      <a href="#roi-v2" data-prediction-tab="history">過去の予測検証</a>
-      <a href="#issued-predictions" data-prediction-tab="live">LIVE予測</a>
+      <a href="#prediction-panel-history" data-prediction-tab="history">過去の予測検証</a>
+      <a href="#prediction-panel-live" data-prediction-tab="live">LIVE予測</a>
       <a href="#validation">将来の検証</a>
       <a href="#operations">運用状況</a>
       <a href="#research-health">研究監視</a>
@@ -64,13 +64,13 @@
       <section class="section" id="overview" aria-labelledby="section-overview">
         <div class="section-heading"><div><span class="section-index">01 / 概要</span><h2 id="section-overview">まず、これだけ確認</h2></div><p>抽せん・次回予定・予測・照合状況</p></div>
         <div class="metric-grid">
-          <article class="metric-card"><span class="metric-top"><span class="metric-icon blue">◈</span> 最新の確認済み抽せん</span><div class="metric-value" id="latest-round">—</div><div class="metric-footer" id="latest-date">確認中</div></article>
+          <article class="metric-card"><span class="metric-top"><span class="metric-icon blue">◈</span> 直近の抽せん</span><div class="metric-value" id="latest-round">—</div><div class="metric-footer" id="latest-date">確認中</div></article>
           <article class="metric-card"><span class="metric-top"><span class="metric-icon mint">✓</span> データの信頼性</span><div class="metric-value compact" id="trust-status">—</div><div class="metric-footer" id="trust-note">2つの公表元で照合</div></article>
           <article class="metric-card"><span class="metric-top"><span class="metric-icon violet">◉</span> 次回の正式発行</span><div class="metric-value compact" id="quick-prediction-state">確認中</div><div class="metric-footer" id="quick-prediction-note">発行記録を確認中</div></article>
           <article class="metric-card"><span class="metric-top"><span class="metric-icon amber">↗</span> 次回の抽せん</span><div class="metric-value" id="next-round">—</div><div class="metric-footer" id="next-date">公式日程を読み込み中</div></article>
         </div>
         <div class="draw-panel">
-          <div class="draw-panel-title"><span class="square-dot"></span><div><b>最新の照合済み本数字</b><small id="draw-description">直近の公表結果</small></div></div>
+          <div class="draw-panel-title"><span class="square-dot"></span><div><b>直近の本数字</b><small id="draw-description">直近の公表結果</small></div></div>
           <div class="draw-numbers"><div id="main-balls" class="ball-row"><span class="empty-ball">確認中...</span></div><div class="bonus-wrap"><small>BONUS</small><div id="bonus-balls" class="ball-row bonus-row"></div></div></div>
         </div>
       </section>
@@ -169,6 +169,38 @@
             <p id="live-tab-issued-at" class="explain">直近の正式発行日時：確認中</p>
              <p id="live-tab-freshness" class="explain">公開データの更新時刻を確認中</p>
           </article>
+      <section class="section" id="issued-predictions" aria-labelledby="issued-predictions-title">
+        <div class="section-heading">
+          <div><span class="section-index">LIVE / 発行済み予測</span><h2 id="issued-predictions-title">直近の正式発行5口</h2></div>
+          <p>実際に発行した番号のみ表示。研究中の番号は非公開</p>
+        </div>
+        <article class="panel published-prediction-panel">
+          <div class="panel-heading">
+            <div><h3 id="issued-target">公開済み予測を確認中</h3><span id="issued-details">発行時刻・モデルを照合中</span></div>
+            <span id="issued-status" class="label-outline">取得中</span>
+          </div>
+          <div id="issued-ticket-grid" class="issued-ticket-grid" aria-live="polite"><p class="muted">公開済み予測の確認中...</p></div>
+          <div class="published-result-meta">
+            <span id="issued-result-status">結果照合の状態を確認中</span>
+            <span id="issued-next-check">結果は独立した2ソースで照合してから採点します</span>
+          </div>
+        </article>
+        <article class="panel published-previous-panel">
+          <div class="panel-heading">
+            <div><h3 id="issued-previous-heading">直近の照合済み予測成績</h3><span>事前発行された5口と独立2ソース照合済み抽せん結果の一致数</span></div>
+            <span id="issued-previous-status" class="label-outline">取得中</span>
+          </div>
+          <div id="issued-previous-results" class="issued-previous-results" aria-live="polite"><p class="muted">真正結果の確認待ち...</p></div>
+        </article>
+        <p class="explain">上の正式発行欄には正式発行台帳の記録だけを掲載します。研究候補・Future-OOS凍結予測は非公開です。</p>
+        <article class="panel published-previous-panel">
+          <div class="panel-heading"><div><h3 id="recovered-heading">復旧登録した実予測の照合</h3><span>発行失敗の復旧記録・正式発行成績とは別枠</span></div><span class="label-outline" id="recovered-status">取得中</span></div>
+          <p class="explain" id="recovered-meta">確認中</p>
+          <div class="prediction-summary-grid"><div><small>参考当選相当額</small><strong id="recovered-payout">—</strong></div><div><small>参考回収率（5口1,500円）</small><strong id="recovered-roi">—</strong></div></div>
+          <div class="issued-previous-results" id="recovered-ticket-list" aria-live="polite"></div>
+          <p class="explain">正式発行・Future OOS・LIVE累計には加算しません。購入・払戻の実績は未確認です。照合済みの過去回だけを掲載し、未抽せん回の番号は表示しません。</p>
+        </article>
+      </section>
           <article class="panel prize-totals-panel">
             <div class="panel-heading"><div><h3>LIVE予測の累積当選実績</h3><span>事前発行台帳・独立2ソース照合済みのみ</span></div></div>
             <p class="explain" id="live-prize-scope">集計待ち</p>
@@ -203,38 +235,6 @@
             </div>
             <p class="explain">実際のv2発行分のみ。旧モデルや過去再検証は混ぜません。独立した対照付き将来検証・購入実績の証明ではありません。</p>
           </article>
-      <section class="section" id="issued-predictions" aria-labelledby="issued-predictions-title">
-        <div class="section-heading">
-          <div><span class="section-index">LIVE / 発行済み予測</span><h2 id="issued-predictions-title">直近の正式発行5口</h2></div>
-          <p>実際に発行した番号のみ表示。研究中の番号は非公開</p>
-        </div>
-        <article class="panel published-prediction-panel">
-          <div class="panel-heading">
-            <div><h3 id="issued-target">公開済み予測を確認中</h3><span id="issued-details">発行時刻・モデルを照合中</span></div>
-            <span id="issued-status" class="label-outline">取得中</span>
-          </div>
-          <div id="issued-ticket-grid" class="issued-ticket-grid" aria-live="polite"><p class="muted">公開済み予測の確認中...</p></div>
-          <div class="published-result-meta">
-            <span id="issued-result-status">結果照合の状態を確認中</span>
-            <span id="issued-next-check">結果は独立した2ソースで照合してから採点します</span>
-          </div>
-        </article>
-        <article class="panel published-previous-panel">
-          <div class="panel-heading">
-            <div><h3 id="issued-previous-heading">直近の照合済み予測成績</h3><span>事前発行された5口と独立2ソース照合済み抽せん結果の一致数</span></div>
-            <span id="issued-previous-status" class="label-outline">取得中</span>
-          </div>
-          <div id="issued-previous-results" class="issued-previous-results" aria-live="polite"><p class="muted">真正結果の確認待ち...</p></div>
-        </article>
-        <p class="explain">上の正式発行欄には正式発行台帳の記録だけを掲載します。研究候補・Future-OOS凍結予測は非公開です。</p>
-        <article class="panel published-previous-panel">
-          <div class="panel-heading"><div><h3 id="recovered-heading">復旧登録した実予測の照合</h3><span>発行失敗の復旧記録・正式発行成績とは別枠</span></div><span class="label-outline" id="recovered-status">取得中</span></div>
-          <p class="explain" id="recovered-meta">確認中</p>
-          <div class="prediction-summary-grid"><div><small>参考当選相当額</small><strong id="recovered-payout">—</strong></div><div><small>参考回収率（5口1,500円）</small><strong id="recovered-roi">—</strong></div></div>
-          <div class="issued-previous-results" id="recovered-ticket-list" aria-live="polite"></div>
-          <p class="explain">正式発行・Future OOS・LIVE累計には加算しません。購入・払戻の実績は未確認です。照合済みの過去回だけを掲載し、未抽せん回の番号は表示しません。</p>
-        </article>
-      </section>
 
         </div>
       </section>
@@ -273,6 +273,7 @@
             <em>自律研究、論文、統計モデル、詳しい評価指標</em></span>
           <span class="research-details-toggle" aria-hidden="true">開く ＋</span>
         </summary>
+        <p class="muted load-error-note">公開データを検証できないため、研究の詳細は表示していません。</p>
 
       <section class="section" id="always-on-accuracy" aria-labelledby="always-on-title">
         <div class="section-heading">

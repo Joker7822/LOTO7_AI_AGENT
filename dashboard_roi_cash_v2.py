@@ -57,10 +57,11 @@ def project_roi_cash_v2(root: Path, sources: dict, latest_prediction: dict) -> d
     issued_target = latest_prediction.get("target_round") if issued else None
     if issued and (type(issued_target) is not int or not isinstance(issued_model, str)):
         raise ValueError("ROI dashboard received malformed issued Production metadata")
-    issued_v2 = bool(
-        issued and issued_target >= 705 and
-        issued_model.endswith("+" + ROI_CASH_VERSION)
-    )
+    # The model may include several scoring stages. Only its final component
+    # is the ticket policy verified against the frozen rows by the publisher.
+    issued_policy = (issued_model.rsplit("+", 1)[1]
+                     if issued_model and "+" in issued_model else None)
+    issued_v2 = bool(issued and issued_target >= 705 and issued_policy == ROI_CASH_VERSION)
     # An earlier frozen, still-published target can legitimately use the old
     # assignment. It is not a failed v2 deployment and must never be relabeled.
     if issued_v2 and issued_target == next_target:
@@ -91,10 +92,7 @@ def project_roi_cash_v2(root: Path, sources: dict, latest_prediction: dict) -> d
                                  if next_target >= 702 else "champion_original"),
         "next_target_round": next_target,
         "latest_issued_target_round": issued_target,
-        "latest_issued_policy": (
-            issued_model.split("+", 1)[1]
-            if issued_model and "+" in issued_model else None
-        ),
+        "latest_issued_policy": issued_policy,
         "latest_issued_v2": issued_v2,
         "issuance_status": issuance_status,
         "source_verified": verified,
