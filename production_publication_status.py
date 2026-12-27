@@ -64,11 +64,15 @@ def inspect(root,now,*,skip_after_cutoff=False):
             target=latest["round"]
         elif schedule.get("date")==today and type(schedule.get("round")) is int and type(latest.get("round")) is int and schedule["round"]==latest["round"]+1:
             target=schedule["round"]
-        # A listing may have advanced to the following draw before the current result is fetched.
+        # A later sales listing cannot establish the intervening draw date.
+        # A validated prior issue can still be audited after the listing advances.
         if (target is None and type(latest.get("round")) is int
-                and type(schedule.get("round")) is int and schedule["round"]==latest["round"]+2):
-            if (date.fromisoformat(latest["date"])+timedelta(days=7)).isoformat()==today:
-                target=latest["round"]+1
+                and type(schedule.get("round")) is int and schedule["round"] > latest["round"] + 1):
+            if (state.get("published") is True and round_no(state.get("target_round")) == latest["round"] + 1
+                    and stamp(state["published_at_jst"]).date() == local.date()):
+                target = latest["round"] + 1
+            else:
+                raise ValueError("missing next draw schedule; refusing to infer a date")
         published_today=False
         if state.get("published") is True:
             published=stamp(state["published_at_jst"])

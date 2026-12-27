@@ -155,6 +155,8 @@ def preview(root: Path, source: dict, published: dict) -> tuple[dict, dict[str, 
     active = [r for r in read_csv(out / "predictions.csv")
               if r.get("prediction_id") not in invalidated]
     tickets = forecast_group(active, target, required=True)
+    if any((parse_round(row.get("target_round")) or 0) > target for row in active):
+        raise ValueError("publication state lags the active Production ledger")
     if target >= geometry35.MIN_TARGET_ROUND:
         # The publication state must match the policy actually frozen into
         # these five immutable rows, NOT the current issuance policy. This

@@ -136,11 +136,17 @@ jobs:
             )
             python production_publication_status.py --require-published --summary-label "Local ledger verification"
             git commit -m "chore: weekly Production fallback ${TARGET}"
-            git pull --rebase
-            python production_publication_deadline.py --before-push
-            python production_publication_status.py --require-published --summary-label "Rebased ledger verification"
-            timeout 30s git push origin HEAD:main
-            PUBLISHED_COMMIT=$(git rev-parse HEAD)
+            # Retry the same frozen commit only. Never regenerate or force push.
+            for attempt in 1 2 3; do
+              git pull --rebase origin main
+              python production_publication_status.py --require-published --summary-label "Rebased ledger verification"
+              python production_publication_deadline.py --before-push
+              PUBLISHED_COMMIT=$(git rev-parse HEAD)
+              if timeout 30s git push origin HEAD:main; then break; fi
+              git fetch --no-tags origin main
+              if git merge-base --is-ancestor "$PUBLISHED_COMMIT" origin/main; then break; fi
+              if [ "$attempt" -eq 3 ]; then exit 1; fi
+            done
             git fetch --no-tags origin main
             git merge-base --is-ancestor "$PUBLISHED_COMMIT" origin/main
             git reset --hard origin/main

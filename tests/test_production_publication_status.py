@@ -95,7 +95,8 @@ def test_after_cutoff_research_wakeup_is_benign_but_final_audit_fails(tmp_path):
     s=json.loads(p.read_text())
     s["sources"]["official_schedule"]={"round":709,"date":"2026-12-25"}
     p.write_text(json.dumps(s))
-    assert inspect(tmp_path,clock(20))["target_round"]==708
+    assert inspect(tmp_path,clock(20))["status"]=="BLOCKED_INCONSISTENT"
+    assert inspect(tmp_path,clock(20))["target_round"] is None
 
 
 def test_delayed_final_audit_checks_friday_without_reopening_window(tmp_path):

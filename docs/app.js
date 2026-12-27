@@ -436,7 +436,7 @@ function renderWorkflowStatus(ops){
     grid.append(box);
   }
   const freshness=el("snapshot-freshness");
-  if(freshness){freshness.className="freshness"+(ops.outdated?" warn":"");freshness.textContent=ops.outdated?"監視データが古くなっています":"同一コミットに基づく監視データ";}
+  if(freshness){freshness.className="freshness"+(ops.outdated?" warn":"");freshness.textContent=ops.outdated?"更新が遅れています。GitHub Actions の実行状況を確認してください":"同一コミットに基づく監視データ";}
 }
 function svgEl(tag,attrs={},label=""){
   const e=document.createElementNS(NS,tag);

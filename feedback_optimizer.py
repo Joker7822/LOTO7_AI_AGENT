@@ -53,7 +53,7 @@ def write_json(path: Path, obj: Dict[str, object]) -> None:
 def append_jsonl(path: Path, obj: Dict[str, object]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a", encoding="utf-8") as f:
-        f.write(json.dumps(obj, ensure_ascii=False, sort_keys=True) + "\n")
+        f.write(json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n")
 
 
 def clamp(v: float, bounds: Tuple[float, float]) -> float:

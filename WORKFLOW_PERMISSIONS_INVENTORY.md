@@ -112,6 +112,7 @@ another workflow via `gh workflow run`.
 | `production_roi_cash_v2_adoption.yml` | PR, manual | - |
 | `research_evolution_round2_replay.yml` | PR, schedule, manual | - |
 | `research_health_monitor.yml` | PR, push(main), schedule, manual | actions: read |
+| `operations_audit.yml` | hourly, manual | contents: read, actions: read |
 | `research_intelligence_core.yml` | PR, schedule, manual | - |
 | `prospective_recovery_v2.yml` | PR, manual | - |
 | `research_roi_cash_v2.yml` | PR, manual | - |
@@ -139,3 +140,15 @@ All referenced actions are first-party `actions/*`. Dependabot's
 `github-actions` ecosystem (weekly, grouped, see `.github/dependabot.yml`)
 proposes SHA updates as reviewable PRs, which is how pins advance from
 here — tags must not be reintroduced.
+
+## Operations audit (2026-12-28)
+
+The hourly job reads main and the Actions API. Three hours is the dashboard freshness budget.
+Worker-specific budgets are recorded in operations_audit.py. A missing success or unavailable
+API fails the check. The audit compares published tickets and results with the canonical
+projection and reports prospective score deltas without changing model eligibility.
+JSONL files over 10 MiB produce advisory warnings. Preserve the entire audit chain when archiving.
+
+During a complete Actions outage this job cannot start. The dashboard checks the snapshot age
+in the browser. An independent runner can also execute `python operations_audit.py --actions`
+on a fresh main checkout with requirements.txt installed and optional read-only GITHUB_TOKEN.

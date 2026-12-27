@@ -13,7 +13,7 @@ from collections import Counter
 from pathlib import Path
 
 from production_disjoint35_policy import validate_issued_rows
-from result_recovery_status import RECOVERY_REASON, TRUST, cash
+from result_recovery_status import RECOVERY_REASON, TRUST, cash, check_issue_coverage
 from fetch_validate import read_rows
 
 
@@ -81,6 +81,10 @@ def audit(root):
             invalid.add(pid)
             if c["reason"] == RECOVERY_REASON:
                 recovered.add(pid)
+    try:
+        check_issue_coverage(out, predictions, invalid)
+    except (ValueError, OSError, TypeError, KeyError, csv.Error) as exc:
+        errors.append(f"issue coverage: {exc}")
     active = set(by_id) - invalid
     for group in (active, recovered):
         grouped = {}
