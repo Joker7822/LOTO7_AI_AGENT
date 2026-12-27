@@ -2,6 +2,11 @@ name: Read-only Operations Audit
 on:
   schedule:
     - cron: "39 * * * *"
+  push:
+    branches: [main]
+    paths:
+      - "operations_audit.py"
+      - ".github/workflows/operations_audit.yml"
   workflow_dispatch:
 permissions:
   contents: read

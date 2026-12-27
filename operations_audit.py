@@ -1,7 +1,8 @@
 """Read-only checks. Also runnable outside Actions against a fresh checkout."""
 import argparse
 import csv
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, time, timedelta, timezone
+from production_publication_status import final_audit, inspect, stamp
 import json
 import os
 from pathlib import Path
@@ -25,9 +26,72 @@ def run_health(runs, now, hours):
     return "OK" if timedelta() <= age <= timedelta(hours=hours) else "STALE"
 
 
-def recent_runs(name):
+PUBLICATION_JOBS = ("weekly_production_publisher", "weekly_production_fallback",
+                    "friday_production_publication_watchdog")
+
+
+def publication_check(root, now):
+    """A scheduled wakeup alone never proves publication."""
+    if now.tzinfo is None:
+        raise ValueError("timezone-aware clock required")
+    local = now.astimezone(JST)
+    if local.weekday() == 4 and local.time() < time(17, 1):
+        if local.time() < time(13):
+            return "BEFORE_WINDOW", local.date()
+        status = inspect(root, local)["status"]
+        return status, local.date()
+    report = final_audit(root, local)
+    return report["status"], datetime.fromisoformat(report["audited_draw_date"]).date()
+
+
+def schedule_health(runs, day):
+    """Measure actual start time. Exclude event wakes, delayed jobs and reruns."""
+    for run in runs:
+        if (run.get("event") != "schedule" or run.get("head_branch") != "main"
+                or run.get("conclusion") != "success" or run.get("run_attempt", 1) != 1):
+            continue
+        started = stamp(run["run_started_at"])
+        if started.date() == day and time(13) <= started.time() < time(17):
+            return "IN_WINDOW"
+    return "NO_IN_WINDOW_SUCCESS"
+
+
+def audit_publication(root, now, actions):
+    status, day = publication_check(root, now)
+    lines = [f"発行監査 {day} JST — {status}"]
+    failures = []
+    if status not in {"BEFORE_WINDOW", "SKIPPED_NO_DRAW", "VERIFIED_PUBLISHED", "NEEDS_PUBLICATION"}:
+        failures.append(status)
+    if status == "NEEDS_PUBLICATION":
+        print("::warning::Publication still pending during the open window")
+    if actions and status not in {"SKIPPED_NO_DRAW", "BEFORE_WINDOW"}:
+        local = now.astimezone(JST)
+        closed = day < local.date() or local.time() >= time(17)
+        for name in PUBLICATION_JOBS:
+            try:
+                result = schedule_health(recent_runs(name, scheduled=True), day)
+            except (OSError, ValueError, KeyError, TypeError) as exc:
+                result = "UNKNOWN " + type(exc).__name__
+                failures.append("schedule check " + name)
+            if result == "NO_IN_WINDOW_SUCCESS":
+                if closed:
+                    print(f"::warning::{day} {name} had no successful scheduled start during 13:00-17:00 JST")
+                else:
+                    result = "WINDOW_OPEN"
+            lines.append(f"- {name} — {result}")
+    print("\n".join(lines))
+    if os.getenv("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as stream:
+            stream.write("### " + "\n".join(lines) + "\n\n")
+    return failures
+
+
+def recent_runs(name, *, scheduled=False):
     url = ("https://api.github.com/repos/Joker7822/LOTO7_AI_AGENT/actions/workflows/"
            + name + ".yml/runs?branch=main&per_page=50")
+    if scheduled:
+        # Query cron separately so frequent workflow_run events cannot crowd it out.
+        url += "&event=schedule"
     headers = {"Accept": "application/vnd.github+json"}
     if os.getenv("GITHUB_TOKEN"):
         headers["Authorization"] = "Bearer " + os.environ["GITHUB_TOKEN"]
@@ -77,7 +141,7 @@ def main():
     root = Path.cwd()
     out = root / "loto7_agent_output"
     now = datetime.now(JST)
-    failures = []
+    failures = audit_publication(root, now, args.actions)
     if args.actions:
         for name, hours in BUDGETS.items():
             try:

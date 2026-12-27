@@ -112,7 +112,7 @@ another workflow via `gh workflow run`.
 | `production_roi_cash_v2_adoption.yml` | PR, manual | - |
 | `research_evolution_round2_replay.yml` | PR, schedule, manual | - |
 | `research_health_monitor.yml` | PR, push(main), schedule, manual | actions: read |
-| `operations_audit.yml` | hourly, manual | contents: read, actions: read |
+| `operations_audit.yml` | hourly, manual, monitor edits on main | contents: read, actions: read |
 | `research_intelligence_core.yml` | PR, schedule, manual | - |
 | `prospective_recovery_v2.yml` | PR, manual | - |
 | `research_roi_cash_v2.yml` | PR, manual | - |
@@ -152,3 +152,12 @@ JSONL files over 10 MiB produce advisory warnings. Preserve the entire audit cha
 During a complete Actions outage this job cannot start. The dashboard checks the snapshot age
 in the browser. An independent runner can also execute `python operations_audit.py --actions`
 on a fresh main checkout with requirements.txt installed and optional read-only GITHUB_TOKEN.
+
+### Publication monitoring (2026-12-28)
+
+The audit checks the latest Friday ledger after cutoff, with separate states for a holiday,
+an open window and a pending publication. It checks scheduled main runs separately for
+the publisher, fallback and watchdog. A successful scheduled start between 13:00 and
+17:00 JST is a timing signal only. Missing the window raises a warning even if another
+trigger published successfully. Missing or inconsistent publication evidence after cutoff
+fails the audit. This read-only job never dispatches a publisher.

@@ -146,3 +146,35 @@ def test_advanced_listing_without_saved_date_never_guesses_january_first(tmp_pat
         (out / name).write_text("prediction_id,target_round\n")
     report = pub.final_audit(tmp_path, NOW.replace(hour=18))
     assert report["status"] == "BLOCKED_INCONSISTENT" and report["target_round"] is None
+
+
+def test_schedule_uses_actual_start_and_excludes_non_cron():
+    day = NOW.date()
+    row = dict(event="schedule", conclusion="success", head_branch="main",
+               created_at="2027-01-01T03:59:00Z", run_started_at="2027-01-01T04:00:00Z")
+    assert ops.schedule_health([row], day) == "IN_WINDOW"
+    for change in (dict(event="workflow_run"), dict(head_branch="dev"), dict(run_attempt=2),
+                   dict(conclusion="failure"), dict(run_started_at="2027-01-01T08:00:00Z"),
+                   dict(run_started_at="2027-01-08T04:00:00Z")):
+        assert ops.schedule_health([{**row, **change}], day) == "NO_IN_WINDOW_SUCCESS"
+
+
+def test_publication_monitor_respects_cutoff_and_never_reopens(tmp_path, monkeypatch):
+    monkeypatch.setattr(ops, "inspect", lambda root, now: {"status": "NEEDS_PUBLICATION"})
+    monkeypatch.setattr(ops, "final_audit", lambda root, now: {
+        "status": "MISSED_DEADLINE", "audited_draw_date": "2027-01-01"})
+    assert ops.publication_check(tmp_path, NOW.replace(hour=12))[0] == "BEFORE_WINDOW"
+    assert ops.audit_publication(tmp_path, NOW, False) == []
+    assert ops.audit_publication(tmp_path, NOW.replace(hour=17, minute=1), False) == ["MISSED_DEADLINE"]
+    assert ops.audit_publication(tmp_path, NOW + timedelta(days=2), False) == ["MISSED_DEADLINE"]
+
+
+def test_late_schedule_warning_does_not_erase_valid_issue(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(ops, "publication_check", lambda *a: ("VERIFIED_PUBLISHED", NOW.date()))
+    monkeypatch.setattr(ops, "recent_runs", lambda name, *, scheduled: [] if scheduled else None)
+    assert ops.audit_publication(tmp_path, NOW + timedelta(days=1), True) == []
+    output = capsys.readouterr().out
+    assert "VERIFIED_PUBLISHED" in output and output.count("::warning::") == 3
+    monkeypatch.setattr(ops, "publication_check", lambda *a: ("SKIPPED_NO_DRAW", NOW.date()))
+    assert ops.audit_publication(tmp_path, NOW + timedelta(days=1), True) == []
+    assert "::warning::" not in capsys.readouterr().out
