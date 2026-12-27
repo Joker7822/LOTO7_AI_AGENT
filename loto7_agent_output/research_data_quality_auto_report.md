@@ -1,13 +1,13 @@
 # Autonomous research data-quality audit
 
-- Checked: 2026-12-27T05:24:55+09:00
+- Checked: 2026-12-27T09:00:49+09:00
 - Draw history: 1..709; rows=709
 - Two independent published sources matched: True
 - Next official result deadline: 2027-01-08T20:30:00+09:00
 - Awaiting scheduled draw without error: True
 - Status: attention
 - Original protocol: BLOCKED_MISSING_PREFROZEN_701
-- Derived quality files: CURRENT
+- Derived quality files: REFRESHED
 - Registered science stale: True
 - Priority queue stale: False
 - Original-protocol retry suppressed: True
