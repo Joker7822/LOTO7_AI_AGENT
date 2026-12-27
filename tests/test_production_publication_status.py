@@ -95,7 +95,8 @@ def test_after_cutoff_research_wakeup_is_benign_but_final_audit_fails(tmp_path):
     s=json.loads(p.read_text())
     s["sources"]["official_schedule"]={"round":709,"date":"2026-12-25"}
     p.write_text(json.dumps(s))
-    assert inspect(tmp_path,clock(20))["target_round"]==708
+    assert inspect(tmp_path,clock(20))["status"]=="BLOCKED_INCONSISTENT"
+    assert inspect(tmp_path,clock(20))["target_round"] is None
 
 
 def test_delayed_final_audit_checks_friday_without_reopening_window(tmp_path):
@@ -135,3 +136,26 @@ def test_final_audit_never_dispatches_before_cutoff_or_unknown_target(tmp_path):
     data["sources"]["official_schedule"]={"round":710,"date":"2027-01-08"}
     path.write_text(json.dumps(data))
     assert final_audit(tmp_path,clock(9,day=19))["status"]=="BLOCKED_INCONSISTENT"
+
+
+def test_no_draw_friday_requires_trusted_consecutive_schedule(tmp_path):
+    from production_publication_status import final_audit
+    out = setup(tmp_path)
+    history = tmp_path / "loto7.csv"
+    history.write_text("回別,抽せん日\n第709回,2026-12-25\n", encoding="utf-8")
+    path = out / "source_validation.json"
+    data = json.loads(path.read_text())
+    data["latest"] = {"round": 709, "date": "2026-12-25"}
+    data["sources"]["official_schedule"] = {"round": 710, "date": "2027-01-08"}
+    data["verification_provenance"]["draw_csv_sha256"] = hashlib.sha256(history.read_bytes()).hexdigest()
+    path.write_text(json.dumps(data))
+    holiday = datetime(2027, 1, 1, 13, tzinfo=JST)
+    assert inspect(tmp_path, holiday)["status"] == "SKIPPED_NO_DRAW"
+    audit = final_audit(tmp_path, holiday.replace(hour=17, minute=1))
+    assert audit["status"] == "SKIPPED_NO_DRAW" and audit["ticket_count"] == 0
+    assert inspect(tmp_path, holiday.replace(day=8))["status"] == "NEEDS_PUBLICATION"
+    history.write_bytes(b"changed")
+    assert inspect(tmp_path, holiday)["status"] == "BLOCKED_INCONSISTENT"
+    data["verification_provenance"]["draw_csv_sha256"] = hashlib.sha256(history.read_bytes()).hexdigest()
+    path.write_text(json.dumps(data))
+    assert inspect(tmp_path, holiday)["status"] == "BLOCKED_INCONSISTENT"

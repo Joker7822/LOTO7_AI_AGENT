@@ -147,6 +147,8 @@ def prepare_new_production_outputs(
         if (history is None or champion_config is None
                 or champion_config.version() != champion_version):
             raise RuntimeError("ranked Production requires the exact approved Champion and history")
+        if len(history) != latest_round or history.shape != (target_round - 1, 37):
+            raise RuntimeError("training must end immediately before the forecast target")
         use_subset = policy == ROI_COOCCURRENCE_VERSION and target_round >= subset32.FIRST_TARGET
         if not use_subset:
             rank_model = champion_version

@@ -5,7 +5,7 @@ import csv
 import hashlib
 import json
 import os
-from datetime import datetime, time, timedelta, timezone
+from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
 from production_disjoint35_policy import validate_issued_rows, issued_policy
 
@@ -52,19 +52,27 @@ def inspect(root,now,*,skip_after_cutoff=False):
         state=read_json(out/"weekly_production_prediction_state.json")
         invalid={r["prediction_id"] for r in rows(out/"prediction_corrections.csv") if r.get("action")=="invalidate"}
         active=[r for r in rows(out/"predictions.csv") if r["prediction_id"] not in invalid]
-        latest=src.get("latest") or {}
-        schedule=(src.get("sources") or {}).get("official_schedule") or {}
+        latest=src.get("latest", {})
+        sources=src.get("sources", {})
+        if not isinstance(latest, dict) or not isinstance(sources, dict):
+            raise ValueError("malformed result or source metadata")
+        schedule=sources.get("official_schedule", {})
+        if not isinstance(schedule, dict):
+            raise ValueError("malformed official schedule")
         target=None
         if latest.get("date")==today and type(latest.get("round")) is int:
             target=latest["round"]
         elif schedule.get("date")==today and type(schedule.get("round")) is int and type(latest.get("round")) is int and schedule["round"]==latest["round"]+1:
             target=schedule["round"]
-        # A listing may have advanced to the following draw before the current result is fetched.
+        # A later sales listing cannot establish the intervening draw date.
+        # A validated prior issue can still be audited after the listing advances.
         if (target is None and type(latest.get("round")) is int
-                and type(schedule.get("round")) is int and schedule["round"]==latest["round"]+2):
-            from datetime import date
-            if (date.fromisoformat(latest["date"])+timedelta(days=7)).isoformat()==today:
-                target=latest["round"]+1
+                and type(schedule.get("round")) is int and schedule["round"] > latest["round"] + 1):
+            if (state.get("published") is True and round_no(state.get("target_round")) == latest["round"] + 1
+                    and stamp(state["published_at_jst"]).date() == local.date()):
+                target = latest["round"] + 1
+            else:
+                raise ValueError("missing next draw schedule; refusing to infer a date")
         published_today=False
         if state.get("published") is True:
             published=stamp(state["published_at_jst"])
@@ -105,6 +113,25 @@ def inspect(root,now,*,skip_after_cutoff=False):
                 or r.get("data_sha256")!=digest for r in current):
                 raise ValueError("model/source/target mismatch")
             return result("VERIFIED_PUBLISHED","State and five active canonical tickets match",target)
+        # A Friday between consecutive official rounds can be a non-draw day.
+        # Check for conflicting tickets above before allowing any skip.
+        if (target is None and type(latest.get("round")) is int
+                and type(schedule.get("round")) is int and schedule["round"] == latest["round"] + 1
+                and latest.get("date", "") < today < schedule.get("date", "")):
+            previous = date.fromisoformat(latest["date"])
+            upcoming = date.fromisoformat(schedule["date"])
+            history = root / "loto7.csv"
+            proof = src.get("verification_provenance")
+            if (previous.weekday() != 4 or upcoming.weekday() != 4
+                    or src.get("status") != "ok" or src.get("verification") != TRUST
+                    or not isinstance(proof, dict)
+                    or proof.get("draw_csv_sha256") != hashlib.sha256(history.read_bytes()).hexdigest()):
+                raise ValueError("unverified gap between draw dates")
+            draws = rows(history)
+            if (not draws or round_no(draws[-1].get("回別")) != latest["round"]
+                    or draws[-1].get("抽せん日") != latest["date"]):
+                raise ValueError("draw history does not match schedule anchor")
+            return result("SKIPPED_NO_DRAW", f"No draw today. Next scheduled draw: {upcoming}")
         if local.time()>=time(17) or latest.get("date")==today:
             return result("MISSED_DEADLINE","No canonical publication; never create a late forecast",target)
         return result("NEEDS_PUBLICATION","No issued tickets; publisher must refresh trusted source",target)
@@ -132,7 +159,7 @@ def final_audit(root, now):
     report["checked_at_jst"]=local.isoformat()
     report["audited_draw_date"]=friday.isoformat()
     report["audit_cutoff_jst"]=cutoff.isoformat()
-    if report["status"] not in ("VERIFIED_PUBLISHED","MISSED_DEADLINE","BLOCKED_INCONSISTENT"):
+    if report["status"] not in ("VERIFIED_PUBLISHED","MISSED_DEADLINE","BLOCKED_INCONSISTENT","SKIPPED_NO_DRAW"):
         report.update(status="BLOCKED_INCONSISTENT",ticket_count=0,
                       detail="Final audit did not resolve the canonical publication status")
     # An unknown target is not proof that a draw was due. Keep the failure

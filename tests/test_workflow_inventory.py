@@ -11,6 +11,7 @@ def test_workflow_inventory_and_dashboard_cadence():
     assert dashboard["cron"] == ["13,43 * * * *"]
     assert dashboard["workflow_run_dependencies"] == [
         "LOTO7 Independent Result Corroboration", "Weekly Production Publisher",
+        "Weekly Production Fallback", "Friday Result Check Watchdog",
         "R25 Independent Prospective OOS", "Recursive Code and Meta Evolution"]
     assert dashboard["has_concurrency"] is True
     assert "git pushあり" in inventory.report(rows)

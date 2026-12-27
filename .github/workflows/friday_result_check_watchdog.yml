@@ -8,8 +8,7 @@ on:
     - cron: "27 3,11 * * *"
   workflow_run:
     workflows:
-      - "Always-on Accuracy Research"
-      - "Research Evolution Round-2 Replay"
+      # Exclude descendants of this watchdog to avoid workflow_run cycles.
       - "Autonomous Research Data Quality and Priority Recovery"
       - "Online Evidence Intelligence and Practical Research Handoff"
     types: [completed]
@@ -83,7 +82,7 @@ jobs:
             fi
             if [ "$STATUS" = NEEDS_RESULT_RECOVERY ]; then
               python fetch_validate.py --csv loto7.csv --report loto7_agent_output/source_validation.json \
-                --max-attempts 2 --interval-seconds 30 --months 3 --require-two-result-sources
+                --max-attempts 6 --interval-seconds 45 --months 3 --require-two-result-sources
             else
               test "$STATUS" = NEEDS_RECONCILIATION
             fi

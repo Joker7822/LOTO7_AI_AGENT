@@ -115,3 +115,30 @@ def test_real_workflows_can_be_audited_without_modification():
     assert isinstance(result["findings"], list)
     json.dumps(result, allow_nan=False)
     assert before == {p.name: p.read_bytes() for p in folder.glob("*.yml")}
+
+
+def test_job_lock_must_cover_every_writer(tmp_path):
+    locked = """name: Locked
+permissions:
+  contents: write
+jobs:
+  inspect:
+    steps:
+      - run: echo test
+  save:
+    concurrency:
+      group: single-writer
+    steps:
+      - run: git push origin HEAD:main
+"""
+    write(tmp_path, "writer.yml", locked)
+    assert not audit.audit(tmp_path)["findings"]
+    write(tmp_path, "writer.yml", locked + "  other:\n    steps:\n      - run: git push\n")
+    assert audit.audit(tmp_path)["findings"][0]["code"] == "WRITER_WITHOUT_CONCURRENCY"
+
+
+def test_repository_has_no_trigger_cycles_or_unfiltered_privileged_triggers():
+    report = audit.audit(Path(".github/workflows"))
+    assert report["error_count"] == 0, report["findings"]
+    assert not any(x["code"] == "PRIVILEGED_WORKFLOW_RUN_WITHOUT_BRANCH_FILTER"
+                   for x in report["findings"])

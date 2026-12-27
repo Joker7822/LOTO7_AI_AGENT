@@ -196,10 +196,8 @@ def test_weekly_ranked_requires_valid_champion_file(tmp_path):
 
 def test_weekly_freeze_and_republish_use_ranked_champion_without_rewriting(tmp_path, monkeypatch):
     csv_path = tmp_path / "loto7.csv"
-    with csv_path.open("w", encoding="utf-8", newline="") as stream:
-        writer = csv.writer(stream)
-        writer.writerow(["回別", "抽せん日", "本数字"])
-        writer.writerow(["第704回", "2026-11-20", "01 02 03 04 05 06 07"])
+    from test_production_roi_cash35_v2 import _history
+    _history(csv_path, n=704)
     out_dir = tmp_path / "out"
     out_dir.mkdir()
     cfg = v2.DEFAULT_CHAMPION

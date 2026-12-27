@@ -13,6 +13,21 @@ CRON = re.compile(r"^\s*-\s*cron:\s*['\"]?([^'\"]+)['\"]?\s*(?:#.*)?$")
 WORKFLOW_ENTRY = re.compile(r"^\s{6}-\s*['\"]?(.+?)['\"]?\s*$")
 
 
+def writer_concurrency(content: str) -> bool:
+    """Recognize a global lock or a lock on every job that pushes."""
+    if re.search(r"^concurrency:[ \t]*(?:[^#\s].*|\n +group:.*)$", content, re.M):
+        return True
+    jobs = re.search(r"^jobs:[ \t]*\n((?:[ \t].*\n|\n)*)", content + "\n", re.M)
+    if not jobs:
+        return False
+    blocks = re.split(r"^  [\w-]+:[ \t]*$", jobs[1], flags=re.M)
+    writers = [b for b in blocks if re.search(r"\bgit\s+push\b", b)]
+    return bool(writers) and all(
+        re.search(r"^    concurrency:[ \t]*(?:[^#\s].*|\n      group:.*)$", b, re.M)
+        for b in writers
+    )
+
+
 def scan_workflows(directory: Path) -> list[dict]:
     rows: list[dict] = []
     for path in sorted((*directory.glob("*.yml"), *directory.glob("*.yaml"))):
@@ -57,7 +72,7 @@ def scan_workflows(directory: Path) -> list[dict]:
             "cron": crons, "workflow_run_dependencies": dependencies,
             "contents_write": bool(re.search(r"^\s+contents:\s*write\s*$", content, re.M)),
             "push_in_shell": bool(re.search(r"\bgit\s+push\b", content)),
-            "has_concurrency": bool(re.search(r"^concurrency:\s*$", content, re.M)),
+            "has_concurrency": writer_concurrency(content),
         })
     return rows
 

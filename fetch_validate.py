@@ -143,6 +143,27 @@ def freshness_expected(before: Optional[Dict[str, str]], production_snapshot: bo
     return expected_new_round(before, now, schedule)
 
 
+def prior_draw_schedule(report, before, digest):
+    """Only carry a directly observed next date across identical draw prefixes."""
+    if not isinstance(report, dict) or not before:
+        return None
+    proof, sources = report.get("verification_provenance"), report.get("sources")
+    if (report.get("status") != "ok" or report.get("verification") != "verified_two_result_sources"
+            or not isinstance(proof, dict) or not digest or proof.get("draw_csv_sha256") != digest
+            or not isinstance(sources, dict) or report.get("latest") != validate_row(before)):
+        return None
+    schedule = sources.get("official_schedule")
+    if schedule_continuity(report["latest"], schedule)["status"] != "continuous":
+        return None
+    try:
+        day = dt.date.fromisoformat(schedule["date"])
+        if day.weekday() == 4 and day > dt.date.fromisoformat(before["抽せん日"]):
+            return schedule
+    except (KeyError, ValueError, TypeError):
+        pass
+    return None
+
+
 def schedule_continuity(primary: dict, schedule: dict) -> dict:
     """A sales schedule is not proof that an intervening result was obtained."""
     observed = schedule.get("round") if isinstance(schedule, dict) else None
@@ -529,6 +550,8 @@ def cached_wait_is_safe(
             return False
         guard = json.loads(guard_path.read_text(encoding="utf-8"))
         prior = json.loads(report_path.read_text(encoding="utf-8"))
+        if not isinstance(prior, dict) or not isinstance(guard, dict):
+            return False
         if (guard.get("mode") != "WAIT_FOR_NEW_DATA"
                 or guard.get("search_enabled") is not False
                 or guard.get("data_sha256") != prior_csv_sha256
@@ -544,9 +567,8 @@ def cached_wait_is_safe(
         # release window. In particular, Saturday must NOT be considered safe
         # merely because expected_new_round() checks only Friday evenings.
         last_date = dt.date.fromisoformat(previous_result["date"])
-        cutoff = dt.datetime.combine(last_date + dt.timedelta(days=7),
-                                     dt.time(20, 0), tzinfo=JST)
-        if now >= cutoff or now < dt.datetime.combine(last_date, dt.time(), tzinfo=JST):
+        schedule = prior_draw_schedule(prior, before, prior_csv_sha256)
+        if expected_new_round(before, now, schedule) or now < dt.datetime.combine(last_date, dt.time(), tzinfo=JST):
             return False
     except (ValueError, TypeError, KeyError, OSError, json.JSONDecodeError):
         return False
@@ -579,16 +601,22 @@ def main() -> int:
 
     before_rows = read_rows(args.csv)
     before = latest_row(before_rows)
+    prior_csv_sha256 = hashlib.sha256(args.csv.read_bytes()).hexdigest() if args.csv.is_file() else ""
     prior_schedule = None
     try:
         previous = json.loads(args.report.read_text(encoding="utf-8"))
-        if previous.get("status") == "ok" and previous.get("verification") == "verified_two_result_sources" and before and previous.get("latest") == validate_row(before):
-            prior_schedule = (previous.get("sources") or {}).get("official_schedule")
-    except (OSError, ValueError, TypeError, KeyError):
+        prior_schedule = prior_draw_schedule(previous, before, prior_csv_sha256)
+        if not isinstance(previous, dict) or not isinstance(previous.get("sources", {}), dict):
+            raise ValueError("malformed previous validation report")
+    except (ValueError, TypeError, KeyError):
+        # Preserve the original for diagnosis without trusting its contents.
+        backup = args.report.with_suffix(".invalid")
+        backup.write_bytes(args.report.read_bytes())
+        print(f"[RECOVERY] invalid report copied to {backup}", file=sys.stderr)
+    except FileNotFoundError:
         pass
     expected = freshness_expected(before, production_snapshot=args.production_snapshot, schedule=prior_schedule)
     last_error = ""
-    prior_csv_sha256 = hashlib.sha256(args.csv.read_bytes()).hexdigest() if args.csv.is_file() else ""
     transient_only = True
 
     for attempt in range(1, max(1, args.max_attempts) + 1):
@@ -608,6 +636,11 @@ def main() -> int:
             verify_fresh_result(rows, primary, due)
             expected = due
             sources = source_snapshot(int(primary["round"]))
+            if (prior_schedule and hashlib.sha256(args.csv.read_bytes()).hexdigest() == prior_csv_sha256
+                    and schedule_continuity(primary, sources.get("official_schedule"))["status"] == "missing_result_gap"):
+                sources["advanced_listing"] = sources["official_schedule"]
+                sources["official_schedule"] = prior_schedule
+                sources["schedule_retained_from_verified_prefix"] = True
             continuity = schedule_continuity(primary, sources.get("official_schedule", {}))
             if not args.production_snapshot and continuity["status"] == "missing_result_gap":
                 # After 20:00, a schedule jump cannot be accepted as a fresh result.

@@ -8,6 +8,7 @@ on:
   workflow_run:
     workflows: ["LOTO7 Independent Result Corroboration"]
     types: [completed]
+    branches: [main]
   pull_request:
     paths:
       - "advanced_online_v3.py"

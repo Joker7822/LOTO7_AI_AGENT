@@ -8,12 +8,32 @@ on:
       - "*.py"
       - "tests/**"
       - "requirements.txt"
+      - "requirements.lock"
       - ".github/workflows/**"
 
 permissions:
   contents: read
 
 jobs:
+  runtime-compatibility:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        requirements: [requirements.lock, requirements.txt]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+      - run: |
+          python -m pip install -r "${{ matrix.requirements }}" pytest
+          python -m pip check
+          python -m pip freeze
+          python -m pytest -q tests/test_production_ticket_geometry35.py tests/test_production_publication_status.py tests/test_operational_guards.py
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 20

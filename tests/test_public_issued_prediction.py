@@ -316,3 +316,12 @@ def test_issued_v2_705_is_public_and_wrong_policy_is_blocked(project):
     published["ticket_policy"]="production-disjoint35-layout-v1"
     with pytest.raises(ValueError, match="wrong ticket policy"):
         preview(project,source,published)
+
+
+def test_dashboard_rejects_stale_publication_pointer(project):
+    src, published = evidence(project)
+    def append_new(rows):
+        rows.append(dict(rows[-1], target_round="第9999回", prediction_id="later"))
+    overwrite_csv(project / "loto7_agent_output/predictions.csv", append_new)
+    with pytest.raises(ValueError, match="lags"):
+        preview(project, src, published)
