@@ -72,7 +72,9 @@ export function buildView(values, errors = {}, now = new Date()) {
   const budget = values.budget || {};
 
   const latestRound = num(source.latest?.round);
-  const scheduleRound = num(source.sources?.official_schedule?.round);
+  const schedule = source.sources?.official_schedule;
+  const scheduleRound = Number.isSafeInteger(latestRound) && latestRound>0 &&
+    schedule?.round===latestRound+1 ? schedule.round : null;
   const sourceVerified = source.status === "ok" && source.verification === "verified_two_result_sources";
   const sourceKnown = Boolean(values.source);
   const problems = Object.keys(errors);
@@ -170,7 +172,7 @@ export function buildView(values, errors = {}, now = new Date()) {
     latestRound, drawDate: japaneseDate(source.latest?.date),
     latestMain: Array.isArray(source.latest?.main) ? source.latest.main.filter(Number.isInteger) : [],
     latestBonus: Array.isArray(source.latest?.bonus) ? source.latest.bonus.filter(Number.isInteger) : [],
-    nextRound: scheduleRound, nextDate: japaneseDate(source.sources?.official_schedule?.date),
+    nextRound: scheduleRound, nextDate: scheduleRound===null ? "未確認" : japaneseDate(schedule.date),
     sourceVerified, sourceStatus: sourceKnown ? (sourceVerified ? "2ソース照合済み" : "照合未完了") : "取得できません",
     sourceChecked: jstTimestamp(source.checked_at_jst),
     councilChecked: jstTimestamp(council.checked_at_jst),

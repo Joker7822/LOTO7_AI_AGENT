@@ -283,6 +283,9 @@ def test_latest_published_five_tickets_are_only_issued_production(project):
                         "weekly_production_prediction_state.json").read_text())
     target = int(state["target_round"].strip("第回"))
     assert forecast["target_round"] == target
+    if target >= 702:
+        assert result["roi_cash_v2"]["latest_issued_policy"] == state["ticket_policy"]
+        assert forecast["model"] == state["model_version"]
     assert len(forecast["tickets"]) == 5
     assert all(len(set(row["numbers"])) == len(row["numbers"]) == 7
                for row in forecast["tickets"])

@@ -5,6 +5,7 @@ import {readFileSync} from "node:fs";
 const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
 const css=readFileSync(new URL("../style.css",import.meta.url),"utf8");
 const app=readFileSync(new URL("../app.js",import.meta.url),"utf8");
+const tabs=readFileSync(new URL("../prediction-tabs.mjs",import.meta.url),"utf8");
 
 test("simple initial screen shows draw, adopted ROI v2, 5 issued tickets and future evidence in order",()=>{
   const ids=["overview","roi-v2","issued-predictions","validation","prospective-trend","research-details","operations"];
@@ -61,11 +62,11 @@ test("all new at-a-glance DOM references exist exactly once, without fake public
   ];
   for(const id of ids){
     assert.equal([...html.matchAll(new RegExp('id="'+id+'"','g'))].length,1,id);
-    assert.ok(app.includes('"'+id+'"'),id+" is populated from validated source data");
+    assert.ok((id.startsWith("quick-")?tabs:app).includes('"'+id+'"'),id+" is populated from validated source data");
   }
   assert.doesNotMatch(html,/>期待回収率\s*87/);
   assert.doesNotMatch(html,/>実購入の回収率/);
   assert.match(html,/公開済み/);
   assert.match(app,/renderRoiCashV2\(ops\)/);
-  assert.match(app,/renderQuickPrediction\(ops\)/);
+  assert.match(app,/renderPredictionTabs\(ops,view\)/);
 });

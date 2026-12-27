@@ -79,6 +79,20 @@ def test_new_issued_v2_is_labelled_only_if_ledger_actually_issued_it(tmp_path):
     assert next_round["next_selected_policy"]=="production-ai-ranked35-roi-cooccurrence-v4"
 
 
+@pytest.mark.parametrize("latest", [708, 709])
+def test_bonus_pair_model_keeps_only_frozen_layout_as_policy(tmp_path, latest):
+    policy = "production-ai-ranked35-roi-cooccurrence-v4"
+    model = "subset32-no20-v1-m00+pair-ridge-bonus-v2+" + policy
+    prediction = {"status": "published", "target_round": 709, "model": model}
+    view = project_roi_cash_v2(project(tmp_path), sources(latest), prediction)
+    assert view["latest_issued_policy"] == policy
+    assert view["latest_issued_target_round"] == 709
+    assert view["latest_issued_v2"] is False
+    assert view["issuance_status"] == "outside_current_policy"
+    assert view["next_target_round"] == latest + 1
+    assert prediction["model"] == model
+
+
 def test_modified_or_new_lottery_data_flags_reference_as_older_not_live(tmp_path):
     root=project(tmp_path)
     source=root/"loto7.csv"

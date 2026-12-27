@@ -122,7 +122,7 @@ export function normalizeAlwaysOnActivity(value, now = new Date()) {
 
 export function normalizeIssuedPrediction(value) {
   if (!value || value.status === "not_published") {
-    return {status:"not_published",tickets:[],latestVerified:null,currentResult:null};
+    return {status:value?"not_published":"unavailable",tickets:[],lastVerified:null,currentResult:null};
   }
   const validNumbers=(nums, size)=>Array.isArray(nums) && nums.length===size &&
     nums.every((n,i)=>Number.isInteger(n) && n>=1 && n<=37 && (i===0 || nums[i-1]<n));
@@ -272,7 +272,7 @@ export function normalizeRecoveredPrediction(value, source) {
   return {...value};
 }
 
-export function normalizeRoiCashV2(value, latestRound, issued) {
+export function normalizeRoiCashV2(value, latestRound, issued, production) {
   if (value==null) return {status:"unavailable",reference:null};
   const validInt=x=>Number.isSafeInteger(x)&&x>=0;
   const ref=value.reference;
@@ -313,19 +313,32 @@ export function normalizeRoiCashV2(value, latestRound, issued) {
       !/^https:\/\/github\.com\/Joker7822\/LOTO7_AI_AGENT\/actions\/runs\/\d+$/.test(ref.audit_url||"")) {
     throw new Error("ROI v2の本番状態・参考払戻・根拠を検証できません");
   }
+  const published=issued.status==="published";
+  const layout=published?issued.model.split("+").at(-1):null;
+  const v4="production-ai-ranked35-roi-cooccurrence-v4";
+  const weeklyMatches=published && production?.published===true &&
+    production.target_round==="第"+issued.targetRound+"回" &&
+    production.published_at_jst===issued.publishedAt &&
+    production.model_version===issued.model && production.ticket_policy===layout;
+  // Older v1 snapshots split the composite model at the first '+'. Accept
+  // only that exact representation with matching weekly publication evidence.
+  const legacyPolicy="pair-ridge-bonus-v2+"+v4;
+  const legacyMatch=weeklyMatches && issued.targetRound>=709 &&
+    value.latest_issued_policy===legacyPolicy &&
+    issued.model==="subset32-no20-v1-m00+"+legacyPolicy;
+  const policy=legacyMatch?layout:value.latest_issued_policy;
   const validModel = v=>v===null || [
     "production-disjoint35-layout-v1","production-ai-ranked-disjoint35-layout-v1",
     "production-ai-ranked35-pairwise-combination-v1","production-ai-ranked35-roi-cash-v2"
-  ].includes(v) || (v==="production-ai-ranked35-roi-cooccurrence-v4" && value.latest_issued_target_round>=706);
-  if (!validModel(value.latest_issued_policy) ||
+  ].includes(v) || (v===v4 && value.latest_issued_target_round>=706);
+  if (!validModel(policy) ||
+      (published && issued.targetRound>=702 && production!=null && !weeklyMatches) ||
       (value.latest_issued_target_round!==null &&
        (!validInt(value.latest_issued_target_round) ||
         value.latest_issued_target_round>latestRound+1)) ||
-      (value.latest_issued_v2 && value.latest_issued_policy!==value.policy) ||
+      (value.latest_issued_v2 && policy!==value.policy) ||
       (value.issuance_status==="roi_v2_published")!==(value.latest_issued_v2 && value.latest_issued_target_round===value.next_target_round) ||
-      (issued.status==="published" &&
-       (issued.targetRound!==value.latest_issued_target_round ||
-        issued.model.split("+").at(-1)!==value.latest_issued_policy))) {
+      (published && (issued.targetRound!==value.latest_issued_target_round || layout!==policy))) {
     throw new Error("ROI v2と発行済み台帳のモデル識別子が一致しません");
   }
   return {
@@ -334,7 +347,7 @@ export function normalizeRoiCashV2(value, latestRound, issued) {
     champion:value.champion,
     targetRound:value.next_target_round,
     latestIssuedTargetRound:value.latest_issued_target_round,
-    latestIssuedPolicy:value.latest_issued_policy,
+    latestIssuedPolicy:policy,
     latestIssuedV2:value.latest_issued_v2,
     currentSourceVerified:value.source_verified,
     referenceCurrent:ref.same_dataset_as_latest,
@@ -658,7 +671,8 @@ export function normalizeSnapshot(snapshot, now = new Date()) {
   }
   const issuedPrediction = normalizeIssuedPrediction(snapshot.latest_prediction);
   const recoveredPrediction = normalizeRecoveredPrediction(snapshot.recovered_prediction, snapshot.sources.source);
-  const roiCashV2 = normalizeRoiCashV2(snapshot.roi_cash_v2, snapshot.sources.source?.latest?.round, issuedPrediction);
+  const roiCashV2 = normalizeRoiCashV2(snapshot.roi_cash_v2, snapshot.sources.source?.latest?.round,
+    issuedPrediction, snapshot.sources.production);
   const scientificValidation = normalizeScientificValidation(snapshot.scientific_validation);
   const alwaysOnActivity = normalizeAlwaysOnActivity(snapshot.always_on_accuracy, now);
   const researchApplication = normalizeResearchApplication(snapshot.research_application);

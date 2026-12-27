@@ -16,9 +16,14 @@ export function predictionTabView(ops,view){
   const hasIssue=issued?.status==="published";
   const current=hasIssue&&next!==null&&issued.targetRound===next;
   const futureIssue=hasIssue&&next!==null&&issued.targetRound>next;
-  const unknown=!ops||next===null||ops.outdated||futureIssue;
+  const unknown=(!hasIssue && issued?.status!=="not_published")||next===null||
+    ops.outdated||futureIssue||view?.sourceVerified===false;
   const previous=hasIssue?"直近の発行記録は第"+issued.targetRound+"回です。":"発行済み予測はありません。";
+  const lastIssue=hasIssue?" ／ 直近正式発行 第"+issued.targetRound+"回":"";
   return {
+    "quick-prediction-state":!ops?"未取得":unknown?"確認待ち":"第"+next+"回 "+(current?"発行済み":"未発行"),
+    "quick-prediction-note":unknown?"次回の最新発行状態は未確認"+lastIssue:
+      current?"正式発行台帳で5口を確認":"次回の正式発行待ち"+lastIssue,
     "history-tab-period":hist?"第2〜"+roi.referenceRound+"回 / 2013-04-12〜"+roi.referenceDate+" / ROI Cash v2":"v2検証範囲は未確認",
     "history-tab-rounds":hist?roi.rounds.toLocaleString("ja-JP")+"回":"—",
     "history-tab-cash":hist?yen(roi.historicalCost)+" / "+yen(roi.v2Payout):"—",
@@ -31,7 +36,7 @@ export function predictionTabView(ops,view){
     "live-tab-state":unknown?"最新状態は未確認":current?"発行済み":"発行待ち",
     "live-tab-note":unknown?"最新状態は確認できません。番号を次回予測として断定しません。":
       current?"抽せん前に正式発行された5口を下に表示します。":
-      "次回の正式発行は未確認です。"+previous+" 下の番号は次回予測ではありません。",
+      "次回分はまだ発行されていません。"+previous+(hasIssue?" 下の番号は次回予測ではありません。":""),
     "live-tab-freshness":"公開データを取得・検証できません"
   };
 }

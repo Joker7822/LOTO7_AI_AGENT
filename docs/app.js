@@ -1,9 +1,9 @@
 import { WORKER_NAMES, AXIS_LABELS } from "./research-health.mjs?v=20261218-four-axis";
-import { predictionTabFromHash, predictionTabView } from "./prediction-tabs.mjs?v=20261126-live-v2-cohort";
-import { loadPublishedSnapshot, SERIES_TABS, sensitivity } from "./telemetry.mjs?v=20261220-inputs";
+import { predictionTabFromHash, predictionTabView } from "./prediction-tabs.mjs?v=20261227-dashboard";
+import { loadPublishedSnapshot, SERIES_TABS, sensitivity } from "./telemetry.mjs?v=20261227-dashboard";
 import {
-  LEVEL_LABELS, buildView, percent, displayMetric
-} from "./model.mjs?v=20261123-simplified-view";
+  LEVEL_LABELS, buildView, percent, displayMetric, jstTimestamp as asJst
+} from "./model.mjs?v=20261227-dashboard";
 
 const REFRESH_MS = 120_000;
 let busy = false;
@@ -66,22 +66,6 @@ function renderOverview(v) {
   balls("main-balls", v.latestMain, "main");
   balls("bonus-balls", v.latestBonus, "bonus");
 }
-function renderQuickPrediction(ops) {
-  const issued=ops.issuedPrediction,source=ops.sources?.source;
-  const schedule=source?.sources?.official_schedule;
-  const next=Number.isInteger(source?.latest?.round)&&schedule?.round===source.latest.round+1?schedule.round:null;
-  const previous=issued.status==="published"?" ／ 直近正式発行 第"+issued.targetRound+"回":"";
-  if(next===null||ops.outdated){
-    set("quick-prediction-state","確認待ち");
-    set("quick-prediction-note","次回の最新発行状態は未確認"+previous);
-  }else if(issued.status==="published"&&issued.targetRound===next){
-    set("quick-prediction-state","第"+next+"回 発行済み");
-    set("quick-prediction-note","正式発行台帳で5口を確認");
-  }else{
-    set("quick-prediction-state","第"+next+"回 未発行");
-    set("quick-prediction-note","次回の正式発行待ち"+previous);
-  }
-}
 function renderRecoveredPrediction(ops){
   const r=ops?.recoveredPrediction,holder=clear("recovered-ticket-list");
   if(r?.status!=="verified_recovered_unissued"){
@@ -113,8 +97,8 @@ function renderPrizeTotals(ops){
     if(key==="live"){
       const first=p?.first_settled,last=p?.last_settled;
       set("live-prize-period",ok&&first&&last?"集計対象：第"+first.round+"回（"+first.draw_date+"）〜第"+last.round+"回（"+last.draw_date+"）":"集計対象期間：未確認");
-      set("live-prize-start",ok&&first?"初回集計対象の予測作成日時： "+asJst(first.created_at_jst)+" JST":"初回予測作成日時：未確認");
-      set("live-prize-end",ok&&last?"最終集計対象の予測作成日時： "+asJst(last.created_at_jst)+" JST":"最終予測作成日時：未確認");
+      set("live-prize-start",ok&&first?"初回集計対象の予測作成日時： "+asJst(first.created_at_jst):"初回予測作成日時：未確認");
+      set("live-prize-end",ok&&last?"最終集計対象の予測作成日時： "+asJst(last.created_at_jst):"最終予測作成日時：未確認");
     }
     set(key+"-prize-wins",ok?p.winning_tickets.toLocaleString("ja-JP")+"口":"—");
     set(key+"-prize-payout",ok?amount(p.reference_payout_yen):"—");
@@ -135,7 +119,7 @@ function renderPredictionTabs(ops, view) {
   set("live-v2-wins",settled?cohort.winning_tickets+"口":"—");
   set("live-v2-date",settled?"第"+cohort.first_settled.round+"回（"+cohort.first_settled.draw_date+"）〜第"+cohort.last_settled.round+"回（"+cohort.last_settled.draw_date+"）":"第705回以降の実際のv2発行分のみ");
   const issued=ops?.issuedPrediction;
-  set("live-tab-issued-at",issued?.status==="published"?"直近の正式発行：第"+issued.targetRound+"回 ／ "+asJst(issued.publishedAt)+" JST":"直近の正式発行日時：未確認");
+  set("live-tab-issued-at",issued?.status==="published"?"直近の正式発行：第"+issued.targetRound+"回 ／ "+asJst(issued.publishedAt):"直近の正式発行日時：未確認");
   const tab=predictionTabView(ops,view);
   for(const [id,value] of Object.entries(tab))set(id,value);
   if(ops) {
@@ -302,14 +286,16 @@ function renderIssuedPredictions(ops){
   const prediction=ops.issuedPrediction;
   const grid=clear("issued-ticket-grid");
   const history=clear("issued-previous-results");
+  set("issued-previous-heading","直近の照合済み予測成績");
   if(prediction.status!=="published"){
-    set("issued-target","発行済みの予測がありません");
+    const unissued=prediction.status==="not_published";
+    set("issued-target",unissued?"発行済みの予測がありません":"正式発行の有無を確認できません");
     set("issued-details","本番発行台帳で確認できた場合のみ公開します");
-    set("issued-status","未発行");
-    set("issued-result-status","予測番号なし");
-    set("issued-next-check","未発行・未登録の候補は掲載しません");
+    set("issued-status",unissued?"未発行":"未確認");
+    set("issued-result-status",unissued?"予測番号なし":"照合結果は未確認");
+    set("issued-next-check",unissued?"未発行・未登録の候補は掲載しません":"更新ボタンで再取得できます");
     set("issued-previous-status","未取得");
-    grid?.append(node("p","muted","新たに発行された予測はまだ確認できません。"));
+    grid?.append(node("p","muted",unissued?"新たに発行された予測はまだ確認できません。":"整合性を確認できないため番号を表示しません。"));
     history?.append(node("p","muted","直近の照合済み予測成績は未取得です。"));
     return;
   }
@@ -405,7 +391,6 @@ function renderOperations(v) {
 }
 const NS="http://www.w3.org/2000/svg";
 const metricSelection={portfolio:"mean_delta_vs_random",v2:"mean_log_edge",adaptive:"mean_log_edge"};
-const asJst=s=>s?new Intl.DateTimeFormat("ja-JP",{timeZone:"Asia/Tokyo",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date(s))+" JST":"未取得";
 function renderCommandCenter(ops){
   const plan=ops.operationsPlan;
   set("command-center-count",plan.counts.block+" 停止 / "+plan.counts.watch+" 要確認 / "+plan.counts.info+" 待機");
@@ -686,6 +671,7 @@ function renderProspective(ops){
 }
 function appendOperationalWarnings(ops){
   const list=el("alert-list");if(!list)return;
+  if(ops.alerts.length)list.querySelector(".all-clear")?.remove();
   for(const a of ops.alerts){
     const item=node("article","alert-item "+(a.severity==="block"?"block":"watch"));
     item.append(node("span","alert-owner",a.source));
@@ -841,6 +827,7 @@ async function refresh(){
   if(busy)return;
   busy=true;const button=el("refresh");
   if(button)button.disabled=true;set("refresh-label","更新中");
+  set("load-status","公開データを確認中");
   let stage="公開JSON取得・検証";
   try{
     const now=new Date();
@@ -857,13 +844,27 @@ async function refresh(){
       " ／ 公開データ作成: "+asJst(ops.generatedAt)+
       " ／ 取得先: "+(loaded.source.includes("raw.githubusercontent.com")?"GitHub Raw":"GitHub Pages")+
       (ops.outdated?" ／ 更新遅延あり":""));
-    renderQuickPrediction(ops);
     renderPredictionTabs(ops,view);
     renderProgress(view);renderResearch(view);renderOperations(view);renderRoiCashV2(ops);renderIssuedPredictions(ops);renderRecoveredPrediction(ops);
     renderMethodReview(ops.methodReview,ops.recursiveReview);renderHistory(ops);renderResearchHealth(ops);renderWorkflowStatus(ops);renderR25Oos(ops);renderPredictionMetrics(ops);renderProspective(ops);renderScientific(ops);renderAlwaysOn(ops);renderResearchApplication(ops);renderResearchPriorities(ops);renderCommandCenter(ops);appendOperationalWarnings(ops);
     set("alerts-count",view.handoffs.length+view.inconsistencies.length+ops.alerts.length+" 件");
+    el("main").removeAttribute("data-load-error");
+    set("load-status",ops.outdated?"公開データに更新遅延あり":"公開データを取得済み");
+    el("load-status").parentElement.classList.toggle("warning",ops.outdated);
     document.title=(view.state==="ok"?"● ":view.state==="watch"?"◐ ":"！ ")+"LOTO7 AI AGENT | 現在の状態";
   }catch(e){
+    // Do not mix a failed refresh with previously verified results or workflow badges.
+    el("main").setAttribute("data-load-error","");
+    set("load-status","公開データを確認できません");
+    el("load-status").parentElement.classList.add("warning");
+    document.title="！ LOTO7 AI AGENT | 更新失敗";
+    const unavailable=buildView({});
+    renderOverview(unavailable);
+    renderOperations(unavailable);
+    set("draw-description","抽せん結果を確認できません");
+    set("alerts-count","取得失敗");
+    clear("progress-grid")?.append(node("p","muted","将来検証の進捗を確認できません。"));
+    clear("prospective-trends");
     set("overall-status",stage+"に失敗しました");
     set("fetched-at","更新失敗: "+new Date().toLocaleString("ja-JP",{timeZone:"Asia/Tokyo"})+" JST");
     const light=el("overall-light");if(light)light.className="status-light unknown";
@@ -871,17 +872,9 @@ async function refresh(){
     const list=clear("alert-list");list?.append(node("p","error-line",stage+": "+String(e.message||"監視情報の取得失敗")));
     renderRoiCashV2({roiCashV2:{status:"unavailable"}});
     renderPredictionTabs(null,null);
-    renderIssuedPredictions({issuedPrediction:{status:"not_published"}});
+    renderIssuedPredictions({issuedPrediction:{status:"unavailable"}});
     renderRecoveredPrediction(null);
     renderMethodReview(null);renderHistory(null);renderResearchHealth(null);
-    set("quick-prediction-state","未取得");
-    set("quick-prediction-note","公開予測を検証できません");
-    set("issued-status","検証データ未取得");
-    clear("issued-ticket-grid")?.append(node("p","error-line","公開予測の整合性を確認できないため番号を表示しません。"));
-    clear("issued-previous-results")?.append(node("p","muted","照合済み結果を取得できません。"));
-    set("science-future-pill","情報を取得できません");
-    set("command-center-overall","司令塔の判定を取得できません");
-    const grid=clear("command-center-grid");grid.append(node("p","error-line","安全な判断のため状態の再取得が必要です。"));
   }finally{busy=false;if(button)button.disabled=false;set("refresh-label","更新");}
 }
 for(const link of document.querySelectorAll("[data-expand-research]")){

@@ -90,8 +90,11 @@
 .issued-ticket-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:12px;margin:17px 0}
 .issued-ticket{border:1px solid var(--line);border-radius:14px;background:rgba(47,91,129,.13);padding:15px;min-width:0}
 .issued-ticket-label{color:var(--cyan);font-size:12px;font-weight:800;display:block;margin-bottom:12px;letter-spacing:.05em}
-.issued-ball-row{display:flex;flex-wrap:wrap;gap:7px}
-.issued-ball-row .ball{width:35px;height:35px;min-width:35px;font-size:13px}
+.issued-ball-row,#main-balls{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(3px,1.3vw,7px);width:100%;max-width:287px}
+.issued-ball-row .ball,#main-balls .ball{width:100%;min-width:0;height:auto;aspect-ratio:1;font-size:13px}
+#main-balls .empty-ball{grid-column:1/-1}
+.published-prediction-panel .panel-heading{flex-wrap:wrap}
+#issued-details{display:block;overflow-wrap:anywhere}
 .issued-ticket-grade{display:block;color:var(--sub);font-size:11px;margin-top:12px}
 .published-result-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:15px;font-size:11px;color:var(--sub)}
 .published-result-meta span:first-child{color:var(--text);font-weight:750}
@@ -103,7 +106,9 @@
 .issued-result-numbers{grid-column:1/-1;color:var(--text);letter-spacing:.04em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .issued-result-line strong{color:var(--text)}
 .issued-result-line b{color:var(--cyan)}
-@media(max-width:680px){.issued-ticket-grid{grid-template-columns:1fr}.issued-ball-row .ball{width:33px;height:33px;min-width:33px}}
+@media(max-width:680px){.issued-ticket-grid{grid-template-columns:1fr}}
+@media(max-width:360px){.published-prediction-panel{padding:14px}.issued-ticket{padding:12px}.issued-ball-row .ball{font-size:12px}}
+@media(min-width:701px){#main-balls{width:287px}}
 
 /* Research application maturity: public diagnostics, never adoption commands. */
 .application-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:15px 0}
@@ -269,6 +274,10 @@ html{scroll-padding-top:88px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
 /* Accessible, mutually exclusive prediction evidence views. */
+.load-error-note,
+#main[data-load-error] :is(#research-details>section,.command-center,#r25-monitor,.workflow-panel){display:none}
+#main[data-load-error] .load-error-note{display:block}
+.live-indicator.warning .pulse-dot{background:var(--amber);box-shadow:none}
 .prediction-workspace [role="tabpanel"][hidden]{display:none!important}
 .prediction-workspace [role="tabpanel"]>.section{margin-top:22px}
 .prediction-view-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0;padding:6px;border:1px solid var(--line);border-radius:14px;background:rgba(5,17,32,.6)}
