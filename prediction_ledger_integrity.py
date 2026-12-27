@@ -13,7 +13,7 @@ from collections import Counter
 from pathlib import Path
 
 from production_disjoint35_policy import validate_issued_rows
-from result_recovery_status import RECOVERY_REASON, TRUST
+from result_recovery_status import RECOVERY_REASON, TRUST, cash
 from fetch_validate import read_rows
 
 
@@ -41,12 +41,6 @@ def numbers(value, size):
     if len(ns) != size or len(set(ns)) != size or not all(1 <= n <= 37 for n in ns):
         raise ValueError("invalid lottery number vector")
     return sorted(ns)
-
-
-def cash(value):
-    if not re.fullmatch(r"(?:0|[1-9][0-9]*|[1-9][0-9]{0,2}(?:,[0-9]{3})+)円", value or ""):
-        return None
-    return int(value[:-1].replace(",", ""))
 
 
 def score(ticket, main, bonus):

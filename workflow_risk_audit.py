@@ -86,7 +86,7 @@ def audit(directory: Path) -> dict:
         if (item["contents_write"] and item["push_in_shell"]
                 and not item["has_concurrency"]):
             flag("warning", "WRITER_WITHOUT_CONCURRENCY", item["file"],
-                 "Potential git push writer has no top-level concurrency policy")
+                 "Potential git push writer has no detected workflow or writer-job concurrency policy")
         if (predecessors and item["contents_write"]
                 and not _workflow_run_branch_filter(directory / item["file"])):
             flag("warning", "PRIVILEGED_WORKFLOW_RUN_WITHOUT_BRANCH_FILTER",

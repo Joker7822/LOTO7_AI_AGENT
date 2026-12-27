@@ -61,3 +61,9 @@ def test_current_generation_event_skips_only_redundant_full_regression():
     assert "if: github.event_name != 'workflow_run' || steps.generation_sync.outputs.status == 'SYNCED'" in full
     assert "bash scripts/ci_verify_frozen_regressions.sh" in full
     assert "steps.generation_sync.outputs.status == 'CURRENT'" in w
+
+
+def test_isolated_validation_syncs_before_live_assertions():
+    for name in ("always_on_accuracy_research", "strict_oos_bootstrap"):
+        text = Path(f".github/workflows/{name}.yml").read_text()
+        assert text.index("python research_generation_sync.py --apply") < text.index("tests/test_live_evidence_boundaries.py", text.index("jobs:"))

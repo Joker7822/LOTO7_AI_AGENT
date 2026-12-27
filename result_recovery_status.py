@@ -4,11 +4,18 @@ import csv
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 from fetch_validate import now_jst, expected_new_round, read_rows, latest_row, validate_row
 
 TRUST = "verified_two_result_sources"
 RECOVERY_REASON = "publication_failed_recovered_from_predraw_log_not_formally_issued"
+
+def cash(value):
+    if not re.fullmatch(r"(?:0|[1-9][0-9]*|[1-9][0-9]{0,2}(?:,[0-9]{3})+)円", value or ""):
+        return None
+    return int(value[:-1].replace(",", ""))
+
 
 def ledger_rows(path):
     with path.open(encoding="utf-8-sig", newline="") as handle:
@@ -57,6 +64,8 @@ def reconciliation_current(out, latest):
             grade=("1等" if mh==7 else "2等" if mh==6 and bh else "3等" if mh==6
                    else "4等" if mh==5 else "5等" if mh==4 else "6等" if mh==3 and bh else "はずれ")
             prize="0円" if grade=="はずれ" else actual.get(grade+"当選金額") or "確認できません"
+            payout = cash(prize)
+            expected_net = f"{payout - 300}円" if payout is not None else "確認できません"
             if (row["ticket"]!=ticket["ticket"] or row["predicted_numbers"]!=ticket["predicted_numbers"]
                     or row["model_version"]!=ticket["model_version"] or row["result_id"]!=actual["result_id"]
                     or row["actual_draw_date"]!=actual["draw_date"]
@@ -64,7 +73,8 @@ def reconciliation_current(out, latest):
                     or row["actual_bonus_numbers"]!=actual["bonus_numbers"]
                     or row["main_hits"]!=str(mh) or row["bonus_hits"]!=str(bh)
                     or row["grade"]!=grade or row["prize_amount"]!=prize
-                    or (is_recovered and (row["purchase_cost"] or row["net_result"]))):
+                    or row["purchase_cost"] != ("" if is_recovered else "300円")
+                    or row["net_result"] != ("" if is_recovered else expected_net)):
                 return False
     return True
 
@@ -75,6 +85,10 @@ def inspect(root, now, *, check_ledger=False):
         if latest is None:
             return "NEEDS_RESULT_RECOVERY"
         source=json.loads((out/"source_validation.json").read_text(encoding="utf-8"))
+        if not isinstance(source, dict) or not isinstance(source.get("verification_provenance"), dict):
+            return "NEEDS_RESULT_RECOVERY"
+        if not isinstance(source.get("sources", {}), dict):
+            return "NEEDS_RESULT_RECOVERY"
         valid=(source.get("status")=="ok" and source.get("verification")=="verified_two_result_sources"
                and source.get("latest")==validate_row(latest)
                and (source.get("verification_provenance") or {}).get("draw_csv_sha256")==

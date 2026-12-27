@@ -17,6 +17,10 @@ def test_result_gate_tracks_unretrieved_round(tmp_path):
     assert inspect(tmp_path,datetime(2026,12,11,19,59,tzinfo=JST))=="CURRENT_VERIFIED"
     assert inspect(tmp_path,datetime(2026,12,11,20,0,tzinfo=JST))=="NEEDS_RESULT_RECOVERY"
     assert inspect(tmp_path,datetime(2026,12,12,9,0,tzinfo=JST))=="NEEDS_RESULT_RECOVERY"
+    for malformed in ([], {**src, "sources": ["invalid"]}, {**src, "verification_provenance": 5}):
+        (out/"source_validation.json").write_text(json.dumps(malformed))
+        assert inspect(tmp_path,datetime(2026,12,11,13,0,tzinfo=JST))=="NEEDS_RESULT_RECOVERY"
+    (out/"source_validation.json").write_text(json.dumps(src))
     (tmp_path/"loto7.csv").write_bytes(data+b"tamper")
     assert inspect(tmp_path,datetime(2026,12,11,13,0,tzinfo=JST))=="NEEDS_RESULT_RECOVERY"
 
@@ -45,6 +49,13 @@ def test_verified_source_without_settled_ledger_is_not_current(tmp_path):
     assert inspect(tmp_path,now,check_ledger=True)=="NEEDS_RECONCILIATION"
     reconcile(preds,actuals,formal,corrections)
     assert inspect(tmp_path,now,check_ledger=True)=="CURRENT_VERIFIED"
+    import csv
+    with formal.open(encoding="utf-8-sig") as stream:
+        original = next(csv.DictReader(stream))
+    for field in ("purchase_cost", "net_result"):
+        write_csv(formal, [dict(original, **{field: "999円"})], list(original))
+        assert inspect(tmp_path,now,check_ledger=True)=="NEEDS_RECONCILIATION"
+    write_csv(formal, [original], list(original))
     formal.write_text(formal.read_text(encoding="utf-8-sig").replace("1等","5等"))
     assert inspect(tmp_path,now,check_ledger=True)=="NEEDS_RECONCILIATION"
 
