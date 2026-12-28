@@ -1,6 +1,6 @@
 {
   "version": "open-ended-evolution-v1",
-  "generations_total": 367053,
+  "generations_total": 368503,
   "evaluated_history_sha256": "e0bfa1d441d4cdb9b167469ace9688cdd5f93cce434af38e7abe2f704b84152a",
   "recorded_rounds": 709,
   "evaluation_rounds": 709,
@@ -8,12 +8,16 @@
   "last_unverified_row_excluded": false,
   "independent_source_verified": true,
   "research_champion": {
-    "generation": 366542,
+    "generation": 367541,
     "genome": {
       "op": "blend",
-      "alpha": 0.87758,
+      "alpha": 0.87746,
       "left": {
-        "op": "uniform"
+        "op": "power",
+        "exponent": 0.68165,
+        "child": {
+          "op": "uniform"
+        }
       },
       "right": {
         "op": "power",
@@ -29,20 +33,59 @@
       }
     },
     "assessment": {
-      "mean_log_edge": 0.000643451883234527,
+      "mean_log_edge": 0.0006435755576223017,
       "mean_top7_hits": 1.4791666666666667,
       "block_edges": [
-        0.0015149615142978656,
-        -0.00013963660143698426,
-        0.0005550307368426996
+        0.0015159178031788755,
+        -0.00014026464493118113,
+        0.0005550735146192105
       ],
-      "fitness": 0.0005416957441940301,
+      "fitness": 0.000541722020565255,
       "historical_selection_only": true,
       "prospective_edge_confirmed": false
     },
     "research_data_sha256": "e0bfa1d441d4cdb9b167469ace9688cdd5f93cce434af38e7abe2f704b84152a"
   },
   "hall_of_fame": [
+    {
+      "generation": 367541,
+      "genome": {
+        "op": "blend",
+        "alpha": 0.87746,
+        "left": {
+          "op": "power",
+          "exponent": 0.68165,
+          "child": {
+            "op": "uniform"
+          }
+        },
+        "right": {
+          "op": "power",
+          "exponent": 2.06181,
+          "child": {
+            "op": "power",
+            "exponent": 2.13531,
+            "child": {
+              "op": "gap",
+              "scale": 9.19408
+            }
+          }
+        }
+      },
+      "assessment": {
+        "mean_log_edge": 0.0006435755576223017,
+        "mean_top7_hits": 1.4791666666666667,
+        "block_edges": [
+          0.0015159178031788755,
+          -0.00014026464493118113,
+          0.0005550735146192105
+        ],
+        "fitness": 0.000541722020565255,
+        "historical_selection_only": true,
+        "prospective_edge_confirmed": false
+      },
+      "research_data_sha256": "e0bfa1d441d4cdb9b167469ace9688cdd5f93cce434af38e7abe2f704b84152a"
+    },
     {
       "generation": 366542,
       "genome": {
@@ -79,7 +122,50 @@
       "research_data_sha256": "e0bfa1d441d4cdb9b167469ace9688cdd5f93cce434af38e7abe2f704b84152a"
     },
     {
-      "generation": 366984,
+      "generation": 367652,
+      "genome": {
+        "op": "blend",
+        "alpha": 0.87788,
+        "left": {
+          "op": "power",
+          "exponent": 0.63798,
+          "child": {
+            "op": "power",
+            "exponent": 0.43109,
+            "child": {
+              "op": "uniform"
+            }
+          }
+        },
+        "right": {
+          "op": "power",
+          "exponent": 2.06181,
+          "child": {
+            "op": "power",
+            "exponent": 2.13531,
+            "child": {
+              "op": "gap",
+              "scale": 9.19408
+            }
+          }
+        }
+      },
+      "assessment": {
+        "mean_log_edge": 0.0006431384197480483,
+        "mean_top7_hits": 1.4791666666666667,
+        "block_edges": [
+          0.0015125663461713886,
+          -0.0001380706501409759,
+          0.0005549195632137325
+        ],
+        "fitness": 0.0005416257938053896,
+        "historical_selection_only": true,
+        "prospective_edge_confirmed": false
+      },
+      "research_data_sha256": "e0bfa1d441d4cdb9b167469ace9688cdd5f93cce434af38e7abe2f704b84152a"
+    },
+    {
+      "generation": 368096,
       "genome": {
         "op": "blend",
         "alpha": 0.99,
@@ -103,65 +189,32 @@
           }
         },
         "right": {
-          "op": "frequency",
-          "window": 187,
-          "prior": 5.54717
-        }
-      },
-      "assessment": {
-        "mean_log_edge": 0.0006282636789407882,
-        "mean_top7_hits": 1.4791666666666667,
-        "block_edges": [
-          0.0014828178502711135,
-          -0.00013275181507549512,
-          0.0005347250016267465
-        ],
-        "fitness": 0.0005288344240145632,
-        "historical_selection_only": true,
-        "prospective_edge_confirmed": false
-      },
-      "research_data_sha256": "e0bfa1d441d4cdb9b167469ace9688cdd5f93cce434af38e7abe2f704b84152a"
-    },
-    {
-      "generation": 365942,
-      "genome": {
-        "op": "blend",
-        "alpha": 0.89651,
-        "left": {
-          "op": "uniform"
-        },
-        "right": {
           "op": "power",
-          "exponent": 2.06181,
+          "exponent": 1.86035,
           "child": {
-            "op": "power",
-            "exponent": 2.13531,
-            "child": {
-              "op": "gap",
-              "scale": 9.19408
-            }
+            "op": "uniform"
           }
         }
       },
       "assessment": {
-        "mean_log_edge": 0.0006116756460800275,
+        "mean_log_edge": 0.0006421343283694105,
         "mean_top7_hits": 1.4791666666666667,
         "block_edges": [
-          0.0013513512532203193,
-          -5.247895264414316e-05,
-          0.0005361546376639067
+          0.00150514770291111,
+          -0.00013328381130879498,
+          0.0005545390935059161
         ],
-        "fitness": 0.0005253365721831088,
+        "fitness": 0.0005413720474373579,
         "historical_selection_only": true,
         "prospective_edge_confirmed": false
       },
       "research_data_sha256": "e0bfa1d441d4cdb9b167469ace9688cdd5f93cce434af38e7abe2f704b84152a"
     },
     {
-      "generation": 366798,
+      "generation": 367293,
       "genome": {
         "op": "blend",
-        "alpha": 0.96698,
+        "alpha": 0.99,
         "left": {
           "op": "blend",
           "alpha": 0.87758,
@@ -183,233 +236,157 @@
         },
         "right": {
           "op": "blend",
-          "alpha": 0.84304,
-          "left": {
-            "op": "blend",
-            "alpha": 0.85925,
-            "left": {
-              "op": "pair",
-              "window": 80,
-              "prior": 81.57187
-            },
-            "right": {
-              "op": "frequency",
-              "window": 248,
-              "prior": 438.16984
-            }
-          },
-          "right": {
-            "op": "blend",
-            "alpha": 0.0619,
-            "left": {
-              "op": "uniform"
-            },
-            "right": {
-              "op": "pair",
-              "window": 237,
-              "prior": 75.53973
-            }
-          }
-        }
-      },
-      "assessment": {
-        "mean_log_edge": 0.0006228844979831581,
-        "mean_top7_hits": 1.4791666666666667,
-        "block_edges": [
-          0.0014576877128885156,
-          -0.00014123754692186023,
-          0.0005522033279828187
-        ],
-        "fitness": 0.0005246841389619675,
-        "historical_selection_only": true,
-        "prospective_edge_confirmed": false
-      },
-      "research_data_sha256": "e0bfa1d441d4cdb9b167469ace9688cdd5f93cce434af38e7abe2f704b84152a"
-    },
-    {
-      "generation": 366766,
-      "genome": {
-        "op": "blend",
-        "alpha": 0.82424,
-        "left": {
-          "op": "blend",
-          "alpha": 0.87758,
-          "left": {
-            "op": "uniform"
-          },
-          "right": {
-            "op": "power",
-            "exponent": 2.06181,
-            "child": {
-              "op": "power",
-              "exponent": 2.13531,
-              "child": {
-                "op": "gap",
-                "scale": 9.19408
-              }
-            }
-          }
-        },
-        "right": {
-          "op": "uniform"
-        }
-      },
-      "assessment": {
-        "mean_log_edge": 0.000605436230224474,
-        "mean_top7_hits": 1.4791666666666667,
-        "block_edges": [
-          0.0013270216589296934,
-          -4.2412303961743714e-05,
-          0.0005316993357054726
-        ],
-        "fitness": 0.0005212119589106079,
-        "historical_selection_only": true,
-        "prospective_edge_confirmed": false
-      },
-      "research_data_sha256": "e0bfa1d441d4cdb9b167469ace9688cdd5f93cce434af38e7abe2f704b84152a"
-    },
-    {
-      "generation": 365969,
-      "genome": {
-        "op": "blend",
-        "alpha": 0.84525,
-        "left": {
-          "op": "uniform"
-        },
-        "right": {
-          "op": "power",
-          "exponent": 2.06181,
-          "child": {
-            "op": "power",
-            "exponent": 2.13531,
-            "child": {
-              "op": "gap",
-              "scale": 9.19408
-            }
-          }
-        }
-      },
-      "assessment": {
-        "mean_log_edge": 0.0006415296693362637,
-        "mean_top7_hits": 1.4791666666666667,
-        "block_edges": [
-          0.0017360026566764918,
-          -0.00034312510358846236,
-          0.0005317114549207615
-        ],
-        "fitness": 0.0005136779139099605,
-        "historical_selection_only": true,
-        "prospective_edge_confirmed": false
-      },
-      "research_data_sha256": "e0bfa1d441d4cdb9b167469ace9688cdd5f93cce434af38e7abe2f704b84152a"
-    },
-    {
-      "generation": 366596,
-      "genome": {
-        "op": "blend",
-        "alpha": 0.91987,
-        "left": {
-          "op": "blend",
-          "alpha": 0.87758,
-          "left": {
-            "op": "uniform"
-          },
-          "right": {
-            "op": "power",
-            "exponent": 2.06181,
-            "child": {
-              "op": "power",
-              "exponent": 2.13531,
-              "child": {
-                "op": "gap",
-                "scale": 9.19408
-              }
-            }
-          }
-        },
-        "right": {
-          "op": "blend",
-          "alpha": 0.31231,
-          "left": {
-            "op": "uniform"
-          },
-          "right": {
-            "op": "blend",
-            "alpha": 0.2068,
-            "left": {
-              "op": "frequency",
-              "window": 83,
-              "prior": 349.29438
-            },
-            "right": {
-              "op": "pair",
-              "window": 284,
-              "prior": 168.05193
-            }
-          }
-        }
-      },
-      "assessment": {
-        "mean_log_edge": 0.0006030581449725143,
-        "mean_top7_hits": 1.4791666666666667,
-        "block_edges": [
-          0.0013922575218577894,
-          -0.00011404386084908243,
-          0.0005309607739088357
-        ],
-        "fitness": 0.000510499961616972,
-        "historical_selection_only": true,
-        "prospective_edge_confirmed": false
-      },
-      "research_data_sha256": "e0bfa1d441d4cdb9b167469ace9688cdd5f93cce434af38e7abe2f704b84152a"
-    },
-    {
-      "generation": 366783,
-      "genome": {
-        "op": "blend",
-        "alpha": 0.96374,
-        "left": {
-          "op": "blend",
-          "alpha": 0.87758,
-          "left": {
-            "op": "uniform"
-          },
-          "right": {
-            "op": "power",
-            "exponent": 2.06181,
-            "child": {
-              "op": "power",
-              "exponent": 2.13531,
-              "child": {
-                "op": "gap",
-                "scale": 9.19408
-              }
-            }
-          }
-        },
-        "right": {
-          "op": "blend",
-          "alpha": 0.59853,
+          "alpha": 0.73799,
           "left": {
             "op": "pair",
-            "window": 130,
-            "prior": 132.89837
+            "window": 84,
+            "prior": 213.77261
           },
           "right": {
-            "op": "decay",
-            "half_life": 57.74357
+            "op": "uniform"
           }
         }
       },
       "assessment": {
-        "mean_log_edge": 0.0006016339246857179,
+        "mean_log_edge": 0.0006409105454511112,
         "mean_top7_hits": 1.4791666666666667,
         "block_edges": [
-          0.0014137951447434137,
-          -0.0001333418759210136,
-          0.0005244485052347538
+          0.0015028953316946023,
+          -0.00013553631260123256,
+          0.000555372617259964
         ],
-        "fitness": 0.0005065384648643259,
+        "fitness": 0.0005401681425519164,
+        "historical_selection_only": true,
+        "prospective_edge_confirmed": false
+      },
+      "research_data_sha256": "e0bfa1d441d4cdb9b167469ace9688cdd5f93cce434af38e7abe2f704b84152a"
+    },
+    {
+      "generation": 367592,
+      "genome": {
+        "op": "blend",
+        "alpha": 0.99,
+        "left": {
+          "op": "blend",
+          "alpha": 0.87758,
+          "left": {
+            "op": "uniform"
+          },
+          "right": {
+            "op": "power",
+            "exponent": 2.06181,
+            "child": {
+              "op": "power",
+              "exponent": 2.13531,
+              "child": {
+                "op": "gap",
+                "scale": 9.19408
+              }
+            }
+          }
+        },
+        "right": {
+          "op": "pair",
+          "window": 259,
+          "prior": 273.23421
+        }
+      },
+      "assessment": {
+        "mean_log_edge": 0.0006394931211770529,
+        "mean_top7_hits": 1.4791666666666667,
+        "block_edges": [
+          0.0015009776040779616,
+          -0.0001354470828217872,
+          0.0005529488422749845
+        ],
+        "fitness": 0.0005388634381954585,
+        "historical_selection_only": true,
+        "prospective_edge_confirmed": false
+      },
+      "research_data_sha256": "e0bfa1d441d4cdb9b167469ace9688cdd5f93cce434af38e7abe2f704b84152a"
+    },
+    {
+      "generation": 367337,
+      "genome": {
+        "op": "blend",
+        "alpha": 0.99,
+        "left": {
+          "op": "blend",
+          "alpha": 0.87758,
+          "left": {
+            "op": "uniform"
+          },
+          "right": {
+            "op": "power",
+            "exponent": 2.06181,
+            "child": {
+              "op": "power",
+              "exponent": 2.13531,
+              "child": {
+                "op": "gap",
+                "scale": 9.19408
+              }
+            }
+          }
+        },
+        "right": {
+          "op": "gap",
+          "scale": 8.99796
+        }
+      },
+      "assessment": {
+        "mean_log_edge": 0.0006411100817798992,
+        "mean_top7_hits": 1.4791666666666667,
+        "block_edges": [
+          0.001518484251686027,
+          -0.00015398474578177533,
+          0.000558830739435446
+        ],
+        "fitness": 0.0005383215448821584,
+        "historical_selection_only": true,
+        "prospective_edge_confirmed": false
+      },
+      "research_data_sha256": "e0bfa1d441d4cdb9b167469ace9688cdd5f93cce434af38e7abe2f704b84152a"
+    },
+    {
+      "generation": 368036,
+      "genome": {
+        "op": "blend",
+        "alpha": 0.98548,
+        "left": {
+          "op": "blend",
+          "alpha": 0.87758,
+          "left": {
+            "op": "uniform"
+          },
+          "right": {
+            "op": "power",
+            "exponent": 2.06181,
+            "child": {
+              "op": "power",
+              "exponent": 2.13531,
+              "child": {
+                "op": "gap",
+                "scale": 9.19408
+              }
+            }
+          }
+        },
+        "right": {
+          "op": "pair",
+          "window": 118,
+          "prior": 121.16534
+        }
+      },
+      "assessment": {
+        "mean_log_edge": 0.0006378413625440475,
+        "mean_top7_hits": 1.4791666666666667,
+        "block_edges": [
+          0.0014899946221909248,
+          -0.00013510358503746522,
+          0.0005586330504786827
+        ],
+        "fitness": 0.0005379708328586532,
         "historical_selection_only": true,
         "prospective_edge_confirmed": false
       },
@@ -423,5 +400,5 @@
   },
   "scope": "indefinite_historical_model_program_evolution_not_production",
   "claim": "Selection on reused historical data cannot establish predictive advantage.",
-  "last_record_sha256": "334e2914ae00cf44406b35ece1d6d4377764852b7257dc8a6c76de023cf4e38d"
+  "last_record_sha256": "af07a37c7ea860bc3bfc3b5e89026015a2d7ce9b7696c7a226e87005b88b23b4"
 }
