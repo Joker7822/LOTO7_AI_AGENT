@@ -161,3 +161,18 @@ the publisher, fallback and watchdog. A successful scheduled start between 13:00
 17:00 JST is a timing signal only. Missing the window raises a warning even if another
 trigger published successfully. Missing or inconsistent publication evidence after cutoff
 fails the audit. This read-only job never dispatches a publisher.
+
+### External publication check (2026-12-28)
+
+A change to `ops/publication_probe.txt` on main wakes Friday
+publication monitoring via `friday_production_publication_watchdog.yml`.
+Only the path matters. The workflow never reads or executes the marker contents.
+An external scheduler may update this file with a JST timestamp during an open
+draw window when the issue is missing. Use the current file SHA to prevent a
+stale writer overwriting a newer check. Never put secrets or tickets in this file.
+
+The watchdog checks both publishers, refreshes main and verifies publication
+status, source freshness, ledger integrity and the deadline before dispatch.
+A dispatch is not evidence of publication. Confirm the five active canonical
+rows and the matching published state. The external check can detect stalled
+Actions but a complete GitHub outage still prevents a GitHub-hosted issue.

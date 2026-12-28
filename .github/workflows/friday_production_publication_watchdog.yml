@@ -30,6 +30,8 @@ on:
     paths:
       - ".github/workflows/friday_production_publication_watchdog.yml"
       - "production_publication_status.py"
+      # A pulse requests a check, never a target, command or publication.
+      - "ops/publication_probe.txt"
   workflow_dispatch:
 
 permissions:
@@ -115,6 +117,13 @@ jobs:
           STATUS=$(python3 production_publication_status.py --skip-after-cutoff --summary-label "Final recovery check" | python3 -c 'import sys,json; print(json.load(sys.stdin)["status"])')
           if [ "$STATUS" != "NEEDS_PUBLICATION" ]; then
             exit 0
+          fi
+          # External pulses have no authority over dates, targets or tickets.
+          # Require verified main evidence after the final refresh, before dispatch.
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            python3 result_recovery_status.py --require-current
+            python3 prediction_ledger_integrity.py --summary
+            python3 production_publication_deadline.py --before-push
           fi
           gh workflow run weekly_production_publisher.yml --repo "${GITHUB_REPOSITORY}" --ref main
           echo "Recovery status: DISPATCHED (not yet published)" >> "$GITHUB_STEP_SUMMARY"

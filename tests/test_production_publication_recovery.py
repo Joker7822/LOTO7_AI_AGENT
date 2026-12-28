@@ -141,7 +141,7 @@ esac
         summary.write_text("")
         env = {**os.environ, "PATH": str(tmp_path) + ":" + os.environ["PATH"],
                "CALLS": str(calls), "GITHUB_STEP_SUMMARY": str(summary),
-               "GITHUB_REPOSITORY": "test/example", "PRIMARY_ACTIVE": str(primary),
+               "GITHUB_EVENT_NAME": "workflow_run", "GITHUB_REPOSITORY": "test/example", "PRIMARY_ACTIVE": str(primary),
                "FALLBACK_ACTIVE": str(fallback),
                "CANONICAL_STATUS": '{"status":"' + status + '"}'}
         subprocess.run(["bash", "-c", shell], env=env, check=True)
@@ -149,3 +149,60 @@ esac
         assert "publish_production_now.yml" not in log
         assert ("workflow run weekly_production_publisher.yml" in log) == expected_dispatch
         assert ("DISPATCHED (not yet published)" in summary.read_text()) == expected_dispatch
+
+
+def test_probe_is_an_inert_main_only_trigger():
+    text = (ROOT / "friday_production_publication_watchdog.yml").read_text()
+    push = text.split("  push:", 1)[1].split("  workflow_dispatch:", 1)[0]
+    assert 'branches: [main]' in push and '"ops/publication_probe.txt"' in push
+    assert "publication_probe" not in text.split("jobs:", 1)[1]
+    assert "github.ref == 'refs/heads/main'" in text
+    assert "contents: read" in text and "contents: write" not in text
+
+
+def test_push_probe_rechecks_latest_main_and_fails_closed(tmp_path):
+    import os
+    import subprocess
+    import textwrap
+
+    text = (ROOT / "friday_production_publication_watchdog.yml").read_text()
+    shell = textwrap.dedent(text.split("- name: Dispatch recovery when needed", 1)[1].split("run: |\n", 1)[1])
+    scripts = {
+        "git": 'echo "git $*" >> "$LOG"',
+        "gh": 'echo "gh $*" >> "$LOG"\nif [ "$1" = api ]; then echo "$ACTIVE"; fi',
+        "python3": """
+if [ "$1" = -c ]; then exec "$REAL_PYTHON" "$@"; fi
+echo "$1" >> "$LOG"
+if [ "$1" = "$BLOCK" ]; then exit 1; fi
+if [ "$1" = production_publication_status.py ]; then printf '{"status":"%s"}' "$STATUS"; fi
+""",
+    }
+    for name, body in scripts.items():
+        cmd = tmp_path / name
+        cmd.write_text("#!/bin/sh\n" + body + "\n")
+        cmd.chmod(0o755)
+    log = tmp_path / "calls"
+    for active, status, blocked in [
+        ("1", "NEEDS_PUBLICATION", ""), ("0", "VERIFIED_PUBLISHED", ""),
+        ("0", "SKIPPED_NO_DRAW", ""), ("0", "SKIPPED_OUTSIDE_WINDOW", ""),
+        ("0", "BLOCKED_INCONSISTENT", ""), ("0", "MISSED_DEADLINE", ""),
+        ("0", "NEEDS_PUBLICATION", "result_recovery_status.py"),
+        ("0", "NEEDS_PUBLICATION", "prediction_ledger_integrity.py"),
+        ("0", "NEEDS_PUBLICATION", "production_publication_deadline.py"),
+        ("0", "NEEDS_PUBLICATION", ""),
+    ]:
+        log.write_text("")
+        env = dict(os.environ, GITHUB_EVENT_NAME="push", GITHUB_REPOSITORY="test/example",
+                   GITHUB_STEP_SUMMARY=str(tmp_path / "summary"), LOG=str(log),
+                   REAL_PYTHON=__import__("sys").executable, ACTIVE=active, STATUS=status,
+                   BLOCK=blocked, PATH=str(tmp_path) + ":" + os.environ["PATH"])
+        run = subprocess.run(["bash", "-c", shell], env=env, cwd=tmp_path)
+        assert (run.returncode != 0) == bool(blocked)
+        calls = log.read_text()
+        dispatch = active == "0" and status == "NEEDS_PUBLICATION" and not blocked
+        assert calls.count("gh workflow run weekly_production_publisher.yml") == int(dispatch)
+        if dispatch:
+            assert calls.index("git reset --hard FETCH_HEAD") < calls.index("production_publication_status.py")
+            assert calls.index("production_publication_status.py") < calls.index("result_recovery_status.py")
+            assert calls.index("prediction_ledger_integrity.py") < calls.index("production_publication_deadline.py")
+            assert calls.index("production_publication_deadline.py") < calls.index("gh workflow run")
