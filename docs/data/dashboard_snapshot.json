@@ -1,8 +1,8 @@
 {
   "version": "loto7-ops-snapshot-v1",
-  "generated_at_jst": "2026-12-30T06:56:55+09:00",
-  "source_commit": "9756fbf51c457ca49b464e2338ab9188fdbb3f4a",
-  "state_hashes_sha256": "c36632dbac977fde134336abed4e9bcdb2034b4c2009a79db333aa9f7f6425b9",
+  "generated_at_jst": "2026-12-30T07:19:26+09:00",
+  "source_commit": "805f0b067cf97304f66ea1487c1d01f36612fdea",
+  "state_hashes_sha256": "32800378df848071570ffb64a46d4724a08326bb76f22dd950e95099383c4e2a",
   "sources": {
     "source": {
       "status": "ok",
@@ -204,12 +204,12 @@
     {
       "file": "continuous_loto7_v4.yml",
       "label": "継続研究",
-      "health": "ok",
-      "status": "completed",
-      "conclusion": "success",
-      "run_id": 52621560844,
-      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/52621560844",
-      "updated_at": "2026-12-29T21:52:07Z",
+      "health": "running",
+      "status": "pending",
+      "conclusion": null,
+      "run_id": 52625997027,
+      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/52625997027",
+      "updated_at": "2026-12-29T22:18:41Z",
       "recent_failure_count": 0
     },
     {
@@ -226,12 +226,12 @@
     {
       "file": "always_on_accuracy_research.yml",
       "label": "自律研究監査",
-      "health": "running",
-      "status": "in_progress",
-      "conclusion": null,
+      "health": "ok",
+      "status": "completed",
+      "conclusion": "success",
       "run_id": 52622005868,
       "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/52622005868",
-      "updated_at": "2026-12-29T21:54:44Z",
+      "updated_at": "2026-12-29T21:58:49Z",
       "recent_failure_count": 0
     },
     {
@@ -306,9 +306,9 @@
       "health": "ok",
       "status": "completed",
       "conclusion": "success",
-      "run_id": 52501254525,
-      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/52501254525",
-      "updated_at": "2026-12-29T10:29:33Z",
+      "run_id": 52625769182,
+      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/52625769182",
+      "updated_at": "2026-12-29T22:17:30Z",
       "recent_failure_count": 0
     },
     {
@@ -955,10 +955,10 @@
     "activity_stale_vs_verified_round": false,
     "activity_latest_round": 709,
     "verified_latest_round": 709,
-    "sequence": 431,
-    "last_activity_jst": "2026-12-30T04:04:29+09:00",
-    "current_phase": "calibration",
-    "current_activity": "科学的事前凍結欠損のため監査のみ：未来の校正と逐次e値を点検",
+    "sequence": 432,
+    "last_activity_jst": "2026-12-30T06:58:44+09:00",
+    "current_phase": "budget_and_plan",
+    "current_activity": "科学的事前凍結欠損のため監査のみ：試行予算を守り次の検証を計画",
     "online_search_status": "not_scheduled",
     "research_mode": "WAIT_FOR_NEW_DATA",
     "two_source_verified": true,
@@ -1018,7 +1018,7 @@
       "第701回の初回事前凍結欠損。登録済み将来検証・e値・モデル選定は停止。文献と入力資料の監査のみ。",
       "探索予算ガードがWAIT_FOR_NEW_DATA。既存データの無制限再探索は禁止。",
       "真正Future-OOSの実測がまだ不足。改善を断定しない。",
-      "第701回事前凍結欠損：登録済みe値は更新せず、情報監査のみ継続。"
+      "同一履歴の新規試行予算 600/800"
     ]
   },
   "research_application": {
@@ -1282,7 +1282,7 @@
   },
   "research_health": {
     "version": "dashboard-research-health-v1",
-    "checked_at": "2026-12-30T06:56:55+09:00",
+    "checked_at": "2026-12-30T07:19:26+09:00",
     "status": "available",
     "forecast_skill_established": false,
     "production_change_authorized": false,
@@ -1317,7 +1317,7 @@
       },
       "always_on": {
         "operation": {
-          "status": "RUNNING",
+          "status": "SUCCESS",
           "run_id": 52622005868,
           "created_at": "2026-12-29T21:54:36Z",
           "tolerance_hours": 4
@@ -1330,7 +1330,7 @@
             "status": "CURRENT",
             "round": 709,
             "pending_target": null,
-            "last_activity_at": "2026-12-30T04:04:29+09:00"
+            "last_activity_at": "2026-12-30T06:58:44+09:00"
           },
           "readiness": {
             "status": "STALE_SAFETY_HELD",
@@ -1498,34 +1498,43 @@
         "fifth": 1,
         "spread": 6,
         "compared": 7,
+        "plan_a_compared": 1,
         "minimum": 26,
         "models": [
           {
             "wins": 3,
             "fifth": 1,
+            "gained6": 0,
+            "lost6": 0,
             "gained": 0,
             "lost": 0
           },
           {
             "wins": 2,
             "fifth": 0,
+            "gained6": 0,
+            "lost6": 1,
             "gained": 0,
             "lost": 1
           },
           {
             "wins": 2,
             "fifth": 0,
+            "gained6": 0,
+            "lost6": 1,
             "gained": 0,
             "lost": 1
           },
           {
             "wins": 1,
             "fifth": 1,
+            "gained6": 0,
+            "lost6": 2,
             "gained": 0,
             "lost": 0
           }
         ],
-        "focus": "次の重点検証　5等以上を失った交換の分析（3数字・4数字）"
+        "focus": "元の配置を維持。比較があと25回必要です。"
       }
     },
     "live_v2": {
@@ -1567,9 +1576,9 @@
   "limitations": "Read-only point-in-time repository state; API run statuses sampled separately. Historical charts never constitute prospective proof. No Production promotion.",
   "operations_plan": {
     "version": "agent-operations-command-center-v1",
-    "source_commit": "9756fbf51c457ca49b464e2338ab9188fdbb3f4a",
-    "snapshot_generated_at_jst": "2026-12-30T06:56:55+09:00",
-    "computed_at_jst": "2026-12-29T21:56:55+00:00",
+    "source_commit": "805f0b067cf97304f66ea1487c1d01f36612fdea",
+    "snapshot_generated_at_jst": "2026-12-30T07:19:26+09:00",
+    "computed_at_jst": "2026-12-29T22:19:26+00:00",
     "overall": "watch",
     "counts": {
       "block": 0,
@@ -1657,7 +1666,7 @@
       "history": []
     },
     "always_on": {
-      "evaluated": 334,
+      "evaluated": 335,
       "excluded": 3,
       "failed": 2,
       "incidents": 2,
