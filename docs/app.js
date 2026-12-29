@@ -823,6 +823,59 @@ function renderHistory(ops) {
   }
 }
 
+export function layoutData(live) {
+  const d=live?.layout, n=live?.rounds;
+  const valid=(x,max)=>Number.isSafeInteger(x)&&x>=0&&x<=max;
+  if(!d||live.status!=="verified"||!Number.isSafeInteger(n)||n<1||
+     !valid(d.wins,Math.min(n,live.winning_tickets))||!valid(d.fifth,d.wins)||
+     !valid(d.spread,n-d.wins)||!valid(d.compared,n)||d.minimum!==26||
+     !Array.isArray(d.models)||d.models.length!==4||
+     typeof d.focus!=="string"||d.focus.length>100)return null;
+  const base=d.models[0];
+  if(!base||base.gained!==0||base.lost!==0||base.wins>d.wins||base.fifth>d.fifth)return null;
+  for(const m of d.models){
+    if(!m||!valid(m.wins,d.compared)||!valid(m.fifth,m.wins)||
+       !valid(m.gained,d.compared-base.fifth)||!valid(m.lost,base.fifth)||
+       m.fifth!==base.fifth+m.gained-m.lost)return null;
+  }
+  return d;
+}
+
+function renderLayout(ops){
+  const panel=clear("layout-results");
+  if(!panel)return;
+  const live=ops?.prizeTotals?.live, d=layoutData(live);
+  if(!d){panel.append(node("p","muted","検証済みの集計を取得できません。"));return;}
+  const n=live.rounds, losses=n-d.wins;
+  const rate=x=>(100*x/n).toFixed(2)+"%";
+  const cards=node("div","layout-kpis");
+  for(const [label,value,note] of [
+    ["6等以上",rate(d.wins),d.wins+" / "+n+"回"],
+    ["5等以上",rate(d.fifth),d.fifth+" / "+n+"回"],
+    ["全5口が落選",losses+"回","うち本数字が分散 "+d.spread+"回"]
+  ]){
+    const card=node("div");
+    card.append(node("span","",label),node("strong","",value),node("span","",note));
+    cards.append(card);
+  }
+  panel.append(node("p","muted",(ops.outdated?"更新遅延中 · ":"")+"正式発行　検証済み "+n+"回 ／ 除外 "+live.excluded_rounds+"回 ／ 判定待ち "+live.pending_rounds+"回"),cards,
+    node("p","explain","発行時刻と抽せん結果を検証できた回のみ集計。分散は本数字が5口全体に4個以上あり、各口では3個以下だった落選回です。"));
+  if(!d.compared){panel.append(node("p","muted","配置比較の対象なし"));return;}
+  panel.append(node("h3","","配置の比較研究　"+d.compared+"回"),
+    node("p","muted","同じ35数字を使い、直前104回の記録が揃う回を再検証。増減は元の配置に対する5等以上の回数差です。"));
+  const table=node("table"), head=table.createTHead().insertRow(), body=table.createTBody();
+  for(const label of ["配置","6等以上","5等以上","増減"])head.append(node("th","",label));
+  d.models.forEach((m,i)=>{
+    const row=body.insertRow(), diff=m.gained-m.lost;
+    row.append(node("th","",["元の配置","3数字","4数字","5等以上特化"][i]),node("td","",m.wins+"回"),node("td","",m.fifth+"回"),node("td","",i?(diff>0?"+":"")+diff+"回":"基準"));
+  });
+  const progress=node("progress");
+  progress.max=d.minimum;progress.value=Math.min(d.minimum,d.compared);
+  progress.setAttribute("aria-label","研究方式の選択開始までの進捗");
+  panel.append(table,node("b","","研究方式の選択開始基準　"+d.compared+" / "+d.minimum+"回"),progress,
+    node("p","layout-focus",d.focus),node("p","explain","研究結果は本番に自動採用されません。26回は研究上の目安です。"));
+}
+
 async function refresh(){
   if(busy)return;
   busy=true;const button=el("refresh");
@@ -844,6 +897,7 @@ async function refresh(){
       " ／ 公開データ作成: "+asJst(ops.generatedAt)+
       " ／ 取得先: "+(loaded.source.includes("raw.githubusercontent.com")?"GitHub Raw":"GitHub Pages")+
       (ops.outdated?" ／ 更新遅延あり":""));
+    renderLayout(ops);
     renderPredictionTabs(ops,view);
     renderProgress(view);renderResearch(view);renderOperations(view);renderRoiCashV2(ops);renderIssuedPredictions(ops);renderRecoveredPrediction(ops);
     renderMethodReview(ops.methodReview,ops.recursiveReview);renderHistory(ops);renderResearchHealth(ops);renderWorkflowStatus(ops);renderR25Oos(ops);renderPredictionMetrics(ops);renderProspective(ops);renderScientific(ops);renderAlwaysOn(ops);renderResearchApplication(ops);renderResearchPriorities(ops);renderCommandCenter(ops);appendOperationalWarnings(ops);
@@ -871,6 +925,7 @@ async function refresh(){
     set("snapshot-freshness","未取得・通信状況を確認してください");
     const list=clear("alert-list");list?.append(node("p","error-line",stage+": "+String(e.message||"監視情報の取得失敗")));
     renderRoiCashV2({roiCashV2:{status:"unavailable"}});
+    renderLayout(null);
     renderPredictionTabs(null,null);
     renderIssuedPredictions({issuedPrediction:{status:"unavailable"}});
     renderRecoveredPrediction(null);

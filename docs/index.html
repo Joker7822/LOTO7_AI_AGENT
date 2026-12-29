@@ -8,8 +8,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://raw.githubusercontent.com; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>LOTO7 AI AGENT | LIVE DASHBOARD</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=20261227-dashboard">
-  <script type="module" src="app.js?v=20261227-dashboard"></script>
+  <link rel="stylesheet" href="style.css?v=20261229-layout">
+  <script type="module" src="app.js?v=20261229-layout"></script>
 </head>
 <body>
   <a class="skip" href="#main">本文に移動</a>
@@ -35,6 +35,7 @@
       <a href="#prediction-panel-live" data-prediction-tab="live">LIVE予測</a>
       <a href="#validation">将来の検証</a>
       <a href="#operations">運用状況</a>
+      <a href="#layout-study">当選率と配置</a>
       <a href="#research-health">研究監視</a>
       <a href="#research-details" data-expand-research>研究の詳細</a>
     </nav>
@@ -253,6 +254,11 @@
         </article>
         <div id="prospective-trends" class="prospective-grid" aria-live="polite"></div>
         <p class="explain">点線は比較基準（score差・log/Brier差は0、Top7は理論平均1.324個）です。まだ結果がない検証は空欄のまま表示します。途中経過は精度改善の証明ではありません。</p>
+      </section>
+
+      <section class="section" id="layout-study" aria-labelledby="layout-title">
+        <div class="section-heading"><div><span class="section-index">RESULTS / RESEARCH</span><h2 id="layout-title">当選率と配置の検証</h2></div></div>
+        <article class="panel" id="layout-results" aria-live="polite">集計を確認中</article>
       </section>
 
       <section class="section" id="research-health" aria-labelledby="research-health-title">

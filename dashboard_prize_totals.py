@@ -5,7 +5,7 @@ import re
 
 from dashboard_roi_cash_v2 import AUDITED_DRAW_COUNT, AUDITED_CANDIDATE_PAYOUT_YEN, AUDITED_LAST_ROUND, AUDIT_RUN
 from production_disjoint35_policy import ROI_CASH_VERSION, ROI_CASH_MIN_TARGET_ROUND
-from public_issued_prediction import forecast_group, grade, parse_round, trusted_draws, TRUST
+from public_issued_prediction import checked_numbers, forecast_group, grade, parse_round, trusted_draws, TRUST
 
 GRADES = tuple(f"{i}等" for i in range(1, 7)) + ("はずれ",)
 
@@ -58,6 +58,36 @@ def history(out=None, scorecard=None):
             "ticket_csv_sha256": "da3ae04a601aec74d1ad7b27d08e6ca3ff9408feee3bed877ddc546fc896c030"}
 
 
+def layout_projection(out, settled):
+    """Use exactly the live tally's verified cohort. Never export ticket vectors."""
+    from audit_ledger import read_csv
+    from research.layout_swap_replay import MIN_PRIOR, replay, policy_report
+
+    issued = {}
+    wins = fifth = spread = 0
+    for rnd, (group, draw, scores) in settled.items():
+        best = max(score["main_hits"] for score in scores)
+        if any(score["grade"] != "はずれ" for score in scores):
+            wins += 1
+            fifth += int(best >= 4)
+        else:
+            pool = {n for r in group for n in checked_numbers(r["predicted_numbers"], 7)}
+            spread += int(len(pool.intersection(draw["main"])) >= 4)
+        issued[rnd] = [dict(predicted_numbers=r["predicted_numbers"], grade=s["grade"],
+                            actual_main_numbers=" ".join(map(str, draw["main"])),
+                            actual_bonus_numbers=" ".join(map(str, draw["bonus"])))
+                       for r, s in zip(group, scores)]
+    results = replay(read_csv(out.parent / "loto7.csv"), issued)
+    models = []
+    for i in range(4):
+        models.append(dict(wins=sum(row[i][0] <= 6 for row in results.values()),
+                           fifth=sum(row[i][0] <= 5 for row in results.values()),
+                           gained=sum(row[i][0] <= 5 < row[0][0] for row in results.values()),
+                           lost=sum(row[0][0] <= 5 < row[i][0] for row in results.values())))
+    return dict(wins=wins, fifth=fifth, spread=spread, compared=len(results),
+                minimum=MIN_PRIOR, models=models, focus=policy_report(results)[-1])
+
+
 def live(out, source, published, *, v2_only=False):
     scope = "issued_roi_cash_v2" if v2_only else "issued_production"
     try:
@@ -92,6 +122,7 @@ def live(out, source, published, *, v2_only=False):
         payout = 0
         incomplete = False
         settled = excluded = pending = 0
+        verified = {}
         first = last = None
         for rnd in sorted(by_target):
             if rnd > target:
@@ -144,6 +175,7 @@ def live(out, source, published, *, v2_only=False):
                 first = period
             last = period
             settled += 1
+            verified[rnd] = group, draw, scores
             for item in scores:
                 g = item["grade"]
                 counts[g] += 1
@@ -161,6 +193,11 @@ def live(out, source, published, *, v2_only=False):
                           independent_future_skill_confirmed=False)
             if not settled:
                 result["status"] = "awaiting_first_settlement" if not excluded else "unavailable"
+        if settled and not v2_only:
+            try:
+                result["layout"] = layout_projection(out, verified)
+            except (OSError, ValueError, TypeError, KeyError, ImportError):
+                result["layout"] = None
         return result
     except (OSError, ValueError, TypeError, KeyError):
         return unavailable(scope)
