@@ -1,7 +1,7 @@
 {
   "version": "loto7-ops-snapshot-v1",
-  "generated_at_jst": "2026-12-29T22:06:43+09:00",
-  "source_commit": "cc9dd5c0479d64511c485c344422b3a33e91cd40",
+  "generated_at_jst": "2026-12-29T22:09:50+09:00",
+  "source_commit": "158024d9e0e91cc7ce3d4e96adb4f091536471fa",
   "state_hashes_sha256": "4d72866c12e9508d0cd6ccc4902b06ff23c9756a8ddfbf40a2d4e9b4efff4bc3",
   "sources": {
     "source": {
@@ -226,12 +226,12 @@
     {
       "file": "always_on_accuracy_research.yml",
       "label": "自律研究監査",
-      "health": "ok",
-      "status": "completed",
-      "conclusion": "success",
-      "run_id": 52510328780,
-      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/52510328780",
-      "updated_at": "2026-12-29T11:29:06Z",
+      "health": "running",
+      "status": "in_progress",
+      "conclusion": null,
+      "run_id": 52527047830,
+      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/52527047830",
+      "updated_at": "2026-12-29T13:08:38Z",
       "recent_failure_count": 0
     },
     {
@@ -259,12 +259,12 @@
     {
       "file": "agent_role_council.yml",
       "label": "役割監査",
-      "health": "running",
-      "status": "pending",
-      "conclusion": null,
+      "health": "ok",
+      "status": "completed",
+      "conclusion": "success",
       "run_id": 52526727356,
       "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/52526727356",
-      "updated_at": "2026-12-29T13:04:56Z",
+      "updated_at": "2026-12-29T13:08:59Z",
       "recent_failure_count": 0
     },
     {
@@ -1283,7 +1283,7 @@
   },
   "research_health": {
     "version": "dashboard-research-health-v1",
-    "checked_at": "2026-12-29T22:06:43+09:00",
+    "checked_at": "2026-12-29T22:09:50+09:00",
     "status": "available",
     "forecast_skill_established": false,
     "production_change_authorized": false,
@@ -1318,9 +1318,9 @@
       },
       "always_on": {
         "operation": {
-          "status": "SUCCESS",
-          "run_id": 52510328780,
-          "created_at": "2026-12-29T11:24:57Z",
+          "status": "RUNNING",
+          "run_id": 52527047830,
+          "created_at": "2026-12-29T13:06:45Z",
           "tolerance_hours": 4
         },
         "safety": {
@@ -1355,7 +1355,7 @@
       },
       "accuracy_extension": {
         "operation": {
-          "status": "RUNNING",
+          "status": "SUCCESS",
           "run_id": 52526641776,
           "created_at": "2026-12-29T13:04:25Z",
           "tolerance_hours": 192
@@ -1568,9 +1568,9 @@
   "limitations": "Read-only point-in-time repository state; API run statuses sampled separately. Historical charts never constitute prospective proof. No Production promotion.",
   "operations_plan": {
     "version": "agent-operations-command-center-v1",
-    "source_commit": "cc9dd5c0479d64511c485c344422b3a33e91cd40",
-    "snapshot_generated_at_jst": "2026-12-29T22:06:43+09:00",
-    "computed_at_jst": "2026-12-29T13:06:43+00:00",
+    "source_commit": "158024d9e0e91cc7ce3d4e96adb4f091536471fa",
+    "snapshot_generated_at_jst": "2026-12-29T22:09:50+09:00",
+    "computed_at_jst": "2026-12-29T13:09:50+00:00",
     "overall": "watch",
     "counts": {
       "block": 0,
@@ -1657,7 +1657,35 @@
       "mtbf": null,
       "history": []
     },
-    "always_on": null,
+    "always_on": {
+      "evaluated": 332,
+      "excluded": 3,
+      "failed": 2,
+      "incidents": 2,
+      "unresolved": false,
+      "recent": 1,
+      "previous": 1,
+      "automatic": 0,
+      "succeeded": 0,
+      "mttr": 4498,
+      "mtbf": 581030,
+      "history": [
+        {
+          "run": 51796457655,
+          "at": "2026-12-25T14:04:04+00:00",
+          "cause": "failure",
+          "restored": 51811374591,
+          "seconds": 7359
+        },
+        {
+          "run": 50377783518,
+          "at": "2026-12-18T20:12:57+00:00",
+          "cause": "failure",
+          "restored": 50383408425,
+          "seconds": 1637
+        }
+      ]
+    },
     "accuracy_extension": {
       "evaluated": 487,
       "excluded": 11,
