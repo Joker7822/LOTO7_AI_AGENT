@@ -1,8 +1,8 @@
 {
   "version": "loto7-ops-snapshot-v1",
-  "generated_at_jst": "2026-12-29T12:58:43+09:00",
-  "source_commit": "d6dbd3ef6a35ad15793d707a8c84b008b272f7ff",
-  "state_hashes_sha256": "a787a237b5134a2a619570288d362024781fddbe6617cd8d41db4e032211282f",
+  "generated_at_jst": "2026-12-29T13:01:25+09:00",
+  "source_commit": "4daa970d74a632af9d53b6f0ea12e020416bb890",
+  "state_hashes_sha256": "e2d5b03defd9903758dbbb833e61ad9fcbcc55675d87799101e9db3b9ede6fa0",
   "sources": {
     "source": {
       "status": "ok",
@@ -226,12 +226,12 @@
     {
       "file": "always_on_accuracy_research.yml",
       "label": "自律研究監査",
-      "health": "running",
-      "status": "in_progress",
-      "conclusion": null,
+      "health": "ok",
+      "status": "completed",
+      "conclusion": "success",
       "run_id": 52444805476,
       "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/52444805476",
-      "updated_at": "2026-12-29T03:56:25Z",
+      "updated_at": "2026-12-29T04:00:58Z",
       "recent_failure_count": 0
     },
     {
@@ -955,11 +955,11 @@
     "activity_stale_vs_verified_round": false,
     "activity_latest_round": 709,
     "verified_latest_round": 709,
-    "sequence": 421,
-    "last_activity_jst": "2026-12-29T12:36:54+09:00",
-    "current_phase": "literature_search",
-    "current_activity": "科学的事前凍結欠損のため監査のみ：インターネットから最新の研究論文を検索",
-    "online_search_status": "searched",
+    "sequence": 422,
+    "last_activity_jst": "2026-12-29T13:00:53+09:00",
+    "current_phase": "source_audit",
+    "current_activity": "科学的事前凍結欠損のため監査のみ：結果の二重ソース照合と鮮度を点検",
+    "online_search_status": "not_scheduled",
     "research_mode": "WAIT_FOR_NEW_DATA",
     "two_source_verified": true,
     "new_papers_count": 0,
@@ -1018,8 +1018,7 @@
       "第701回の初回事前凍結欠損。登録済み将来検証・e値・モデル選定は停止。文献と入力資料の監査のみ。",
       "探索予算ガードがWAIT_FOR_NEW_DATA。既存データの無制限再探索は禁止。",
       "真正Future-OOSの実測がまだ不足。改善を断定しない。",
-      "オンライン論文の検索結果は未査読・未検証の研究候補であり、コードを自動採用しない。",
-      "オンライン検索: searched / 新規候補 0件"
+      "最新信頼ステータス: verified_two_result_sources"
     ]
   },
   "research_application": {
@@ -1283,7 +1282,7 @@
   },
   "research_health": {
     "version": "dashboard-research-health-v1",
-    "checked_at": "2026-12-29T12:58:43+09:00",
+    "checked_at": "2026-12-29T13:01:25+09:00",
     "status": "available",
     "forecast_skill_established": false,
     "production_change_authorized": false,
@@ -1318,7 +1317,7 @@
       },
       "always_on": {
         "operation": {
-          "status": "RUNNING",
+          "status": "SUCCESS",
           "run_id": 52444805476,
           "created_at": "2026-12-29T03:56:18Z",
           "tolerance_hours": 4
@@ -1331,7 +1330,7 @@
             "status": "CURRENT",
             "round": 709,
             "pending_target": null,
-            "last_activity_at": "2026-12-29T12:36:54+09:00"
+            "last_activity_at": "2026-12-29T13:00:53+09:00"
           },
           "readiness": {
             "status": "STALE_SAFETY_HELD",
@@ -1534,9 +1533,9 @@
   "limitations": "Read-only point-in-time repository state; API run statuses sampled separately. Historical charts never constitute prospective proof. No Production promotion.",
   "operations_plan": {
     "version": "agent-operations-command-center-v1",
-    "source_commit": "d6dbd3ef6a35ad15793d707a8c84b008b272f7ff",
-    "snapshot_generated_at_jst": "2026-12-29T12:58:43+09:00",
-    "computed_at_jst": "2026-12-29T03:58:43+00:00",
+    "source_commit": "4daa970d74a632af9d53b6f0ea12e020416bb890",
+    "snapshot_generated_at_jst": "2026-12-29T13:01:25+09:00",
+    "computed_at_jst": "2026-12-29T04:01:25+00:00",
     "overall": "watch",
     "counts": {
       "block": 0,
@@ -1637,7 +1636,7 @@
       "history": []
     },
     "always_on": {
-      "evaluated": 328,
+      "evaluated": 329,
       "excluded": 3,
       "failed": 2,
       "incidents": 2,
