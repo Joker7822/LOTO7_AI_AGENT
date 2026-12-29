@@ -97,3 +97,48 @@ def test_fifth_paired_counts_ignore_changes_within_grade_band():
     rows = {i: [(before, 0)] * 3 + [(after, 0)]
             for i, (before, after) in enumerate([(7, 5), (6, 4), (5, 6), (5, 1)])}
     assert "特化のみ 2回・元のみ 1回・差 +25.00ポイント" in study.summarize(rows)[-1]
+
+
+def ranks(*values):
+    return [(v, 0) for v in values]
+
+
+def test_policy_uses_prior_only_and_rebuilds_after_correction():
+    rows = {t: ranks(7, 7, 7, 7) for t in range(1, 26)}
+    rows[26] = ranks(7, 5, 7, 7)
+    assert study.layout_policy(rows)[1] == 1
+    rows[27] = ranks(5, 7, 5, 5)
+    decisions, next_arm, counts = study.layout_policy(dict(reversed(rows.items())))
+    assert decisions[26] == 0 and decisions[27] == 1 and next_arm == 0
+    assert counts[1]["loss5"] == counts[1]["gain5"] == 1
+    assert study.layout_policy(rows) == (decisions, next_arm, counts)
+    rows[26] = ranks(7, 7, 7, 7)
+    assert study.layout_policy(rows)[0][27] == 0
+
+
+def test_policy_guards_total_wins_and_breaks_ties():
+    rows = {t: ranks(7, 7, 7, 7) for t in range(1, 25)}
+    rows[25] = ranks(6, 5, 5, 5)
+    assert study.layout_policy(rows)[1] == 0
+    rows[26] = ranks(6, 7, 6, 6)
+    assert study.layout_policy(rows)[1] == 2
+    rows[27] = ranks(7, 7, 7, 6)
+    assert study.layout_policy(rows)[1] == 3
+    assert "5等以上特化" in study.policy_report(rows)[-1]
+
+
+def test_policy_prioritizes_lost_fifth_prizes_and_keeps_thresholds_separate():
+    rows = {701: ranks(5, 6, 5, 5), 702: ranks(6, 6, 6, 7)}
+    choices, candidate, counts = study.layout_policy(rows)
+    assert candidate == 0 and not any(choices.values())
+    assert counts[1]["loss5"] == 1 and counts[1]["loss6"] == 0
+    assert counts[3]["loss6"] == 1 and counts[3]["loss5"] == 0
+    assert "3数字" in study.policy_report(rows)[-1]
+    assert "対象なし" in study.policy_report({})[0]
+
+
+def test_policy_reviews_selector_when_it_trails_baseline():
+    rows = {t: ranks(7, 5, 7, 7) for t in range(1, 27)}
+    rows[27] = ranks(5, 6, 5, 5)
+    assert study.layout_policy(rows)[1] == 1
+    assert "自動選択の見直し（5等以上が" in study.policy_report(rows)[-1]

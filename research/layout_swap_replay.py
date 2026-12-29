@@ -138,6 +138,78 @@ def summarize(results):
     return lines
 
 
+# Research selection only. Rebuild from the ledger so reruns and corrections
+# do not double count a draw or leave stale decisions in a second journal.
+MIN_PRIOR = 26
+
+
+def layout_policy(results):
+    """Select before observing each draw. Keep paired threshold gains and losses."""
+    counts = {i: Counter() for i in range(1, len(LABELS))}
+    choices = {}
+
+    def choose():
+        eligible = [i for i, c in counts.items()
+                    if c["gain5"] > c["loss5"] and c["gain6"] >= c["loss6"]]
+        if len(choices) < MIN_PRIOR or not eligible:
+            return 0
+        return max(eligible, key=lambda i: (
+            counts[i]["gain5"] - counts[i]["loss5"],
+            counts[i]["gain6"] - counts[i]["loss6"], -i))
+
+    for t in sorted(results):
+        choices[t] = choose()
+        row = results[t]
+        for i, c in counts.items():
+            for k in (5, 6):
+                if row[i][0] <= k < row[0][0]:
+                    c[f"gain{k}"] += 1
+                elif row[0][0] <= k < row[i][0]:
+                    c[f"loss{k}"] += 1
+    return choices, choose(), counts
+
+
+def policy_report(results):
+    if not results:
+        return ["配置研究の判断保留（対象なし）"]
+    choices, candidate, counts = layout_policy(results)
+    lines = ["配置研究の自動選択（本番反映なし）",
+             f"直前までの比較が{MIN_PRIOR}回以上で、5等以上が純増し6等以上が減らない方式を優先。"
+             "差は5等以上、6等以上の順で比較し、同点は掲載順。"]
+    for i, c in counts.items():
+        lines.append(f"{LABELS[i]}　5等以上の獲得 {c['gain5']}回・喪失 {c['loss5']}回、"
+                     f"6等以上の獲得 {c['gain6']}回・喪失 {c['loss6']}回")
+    active = [t for t, i in choices.items() if i]
+    lines.append(f"過去の判断を再現　元の配置から切替 {len(active)}/{len(results)}回")
+    regressions = []
+    if active:
+        for k in (5, 6):
+            wins = sum(results[t][choices[t]][0] <= k for t in active)
+            base = sum(results[t][0][0] <= k for t in active)
+            if wins < base:
+                regressions.append(f"{k}等以上")
+            lines.append(f"切替回の{k}等以上　自動選択 {wins}回・元の配置 {base}回")
+    if regressions:
+        lines.append("次の重点検証　自動選択の見直し（" + "・".join(regressions) + "が元の配置を下回るため）")
+        return lines
+    if len(results) < MIN_PRIOR:
+        lines.append(f"選択保留　比較があと{MIN_PRIOR-len(results)}回必要")
+    elif candidate:
+        lines.append(f"次の重点検証　{LABELS[candidate]}の改善が続くか追跡")
+    else:
+        lines.append("選択保留　両条件を満たす方式なし")
+    if not candidate:
+        lost = max(c["loss5"] for c in counts.values())
+        if lost:
+            lines.append("次の重点検証　5等以上を失った交換の分析（"
+                         + "・".join(LABELS[i] for i, c in counts.items() if c["loss5"] == lost) + "）")
+        elif any(c["loss6"] for c in counts.values()):
+            lines.append("次の重点検証　6等以上を失った交換の分析")
+        else:
+            lines.append("次の重点検証　各方式の比較を継続")
+    return lines
+
+
 def official_report(issued, history):
     try:
         results = replay(history, issued)
@@ -149,6 +221,7 @@ def official_report(issued, history):
     for t, scores in sorted(results.items(), reverse=True):
         grades = [("落選" if rank == 7 else f"{rank}等") + f"（{hits}個）" for rank, hits in scores]
         lines.append(f"第{t}回 " + "／".join(grades))
+    lines.extend(policy_report(results))
     return lines
 
 
@@ -162,5 +235,6 @@ if __name__ == "__main__":
           "増加しなければ元の配置を維持。結果は探索的な比較で、将来の改善を保証しません。\n")
     print("5等以上特化は同じ490通りと交換なしを比較し、直前104回で本数字4個以上が同じ口に"
           "集まる回数を最大化します。1回の抽選は最大1点で、ボーナス数字は学習に使いません。\n")
-    for line in summarize(replay(read_csv(Path("loto7.csv")))):
+    results = replay(read_csv(Path("loto7.csv")))
+    for line in summarize(results) + policy_report(results):
         print("- " + line)
