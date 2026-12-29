@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 import csv
 import datetime as dt
 import hashlib
@@ -676,13 +677,93 @@ def loss_summary(losses: List[List[Dict[str, str]]]) -> List[str]:
     ]
 
 
+def exclusion_choices(past):
+    """Use only the preceding 104 draws, breaking ties by ascending number."""
+    if len(past) != 104:
+        raise ValueError("104 prior draws required")
+    short = Counter(n for draw in past[-26:] for n in draw)
+    long = Counter(n for draw in past for n in draw)
+    last = {n: i for i, draw in enumerate(past) for n in draw}
+    return {
+        name: set(sorted(range(1, 38), key=score)[:2])
+        for name, score in [
+            ("直近26回の低頻度", lambda n: short[n]),
+            ("直近104回の低頻度", lambda n: long[n]),
+            ("未出期間が長い順", lambda n: last.get(n, -1)),
+        ]
+    }
+
+
+def exclusion_summary(issued, history):
+    """Compare published disjoint portfolios and retrospective rules on identical dates."""
+    universe = set(range(1, 38))
+    draws = {}
+    for row in history:
+        t = rno(row.get("回別", ""))
+        numbers = nums(row.get("本数字", ""))
+        if t is None or t in draws or len(numbers) != 7 or len(set(numbers) & universe) != 7:
+            return ["【除外2数字の検証】抽選履歴の重複または不正のため集計保留"]
+        draws[t] = set(numbers)
+
+    def stats(label, values):
+        return (f"{label} {values.count(0)}/{len(values)}（{values.count(0)/len(values):.2%}）"
+                f"・本数字を1個除外 {values.count(1)}回・2個除外 {values.count(2)}回")
+
+    actual = {}
+    details = []
+    for t, rows in sorted(issued.items(), reverse=True):
+        tickets = [nums(r.get("predicted_numbers", "")) for r in rows]
+        pool = set().union(*tickets)
+        if len(tickets) != 5 or any(len(x) != 7 for x in tickets) or len(pool & universe) != 35:
+            continue
+        if t not in draws or any(sorted(nums(r.get("actual_main_numbers", ""))) != sorted(draws[t])
+                                 for r in rows):
+            return ["【除外2数字の検証】正式照合と抽選履歴の不一致のため集計保留"]
+        pair = universe - pool
+        missed = pair & draws[t]
+        actual[t] = len(missed)
+        details.append(f"第{t}回 除外 {fmt(pair)}・うち本数字 {fmt(missed) or 'なし'}")
+
+    lines = ["【除外2数字の検証】成功は本数字を1個も除外しなかった回（当選率とは別指標）",
+             f"無作為に2個選ぶ場合の成功率 {30*29/(37*36):.2%}（ボーナス対象外）",
+             f"正式5口で35数字を使用した回のみ。対象外 {len(issued)-len(actual)}回"]
+    if actual:
+        lines.append(stats("正式発行", list(actual.values())))
+
+    scores = {}
+    for t, main in sorted(draws.items()):
+        past = [draws.get(i) for i in range(t - 104, t)]
+        if None in past:
+            continue
+        for label, pair in exclusion_choices(past).items():
+            scores.setdefault(label, {})[t] = len(pair & main)
+    if scores:
+        rounds = sorted(next(iter(scores.values())))
+        common = sorted(actual.keys() & set(rounds))
+        lines.append(f"過去検証 第{rounds[0]}〜{rounds[-1]}回（直前104回が揃う回のみ、同順位は小さい数字優先）")
+        lines.extend(stats(label, list(values.values())) for label, values in scores.items())
+        if common:
+            lines.append("正式発行と同じ回だけで比較（研究用・本番への自動採用なし）")
+            lines.append(stats("正式発行", [actual[t] for t in common]))
+            for label, values in scores.items():
+                better = sum(values[t] == 0 < actual[t] for t in common)
+                worse = sum(actual[t] == 0 < values[t] for t in common)
+                lines.append(stats(label, [values[t] for t in common])
+                             + f"・研究のみ成功 {better}回・正式のみ成功 {worse}回")
+    else:
+        lines.append("過去検証に必要な連続104回分の履歴が不足")
+    return lines + details
+
+
 def render_results(
-    preds:Path,actuals:Path,recon_rows:List[Dict[str,str]],corrections:Optional[Path]=None
+    preds:Path,actuals:Path,recon_rows:List[Dict[str,str]],corrections:Optional[Path]=None,
+    history=None
 )->str:
     ps=active_prediction_rows(preds,corrections)
     by_t={}
     rec_by={}
     complete_draws=[]
+    issued={}
     losses=[]
     excluded=0
     for p in ps:
@@ -725,12 +806,15 @@ def render_results(
                 and len(result_ids)==1 and "" not in result_ids
                 and all(g=="はずれ" or re.fullmatch("[1-6]等",g) for g in grades)):
             complete_draws.append(grades)
+            issued[t]=matched
             if grades == ["はずれ"] * 5:
                 losses.append(matched)
         else:
             excluded+=1
         lines.append("")
     lines[4:4]=grade_summary(complete_draws,excluded)+[""]+loss_summary(losses)+[""]
+    if history is not None:
+        lines.extend(exclusion_summary(issued, history) + [""])
     roi=(total_win/total_cost*100) if total_cost else 0.0
     lines += [
         "="*80,f"照合済み購入額: {total_cost:,}円",f"確認済み当選額: {total_win:,}円",
@@ -839,7 +923,7 @@ def main()->int:
         render_latest(preds,corrections,latest_actual),encoding="utf-8"
     )
     (out/"prediction_results.txt").write_text(
-        render_results(preds,actuals,rec,corrections),encoding="utf-8"
+        render_results(preds,actuals,rec,corrections,history=loto),encoding="utf-8"
     )
     args.status_md.write_text(
         render_status(loto,preds,rec,state,source,corrections),encoding="utf-8"
