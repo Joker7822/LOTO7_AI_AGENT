@@ -88,7 +88,10 @@ def test_real_prefix_uses_bonus_pair_and_control_only_on_request(monkeypatch):
 
 def test_historical_limit_and_pool_integrity(monkeypatch):
     from research import bonus_pair_replay as paired
-    rows = study.read_csv(Path("loto7.csv"))
+    # Exercise the 708/709 boundary even in CI's pinned 699-draw checkout.
+    rows = [dict(回別=f"第{i}回", 本数字="1 2 3 4 5 6 7", ボーナス数字="36 37")
+            for i in range(1, 709)]
+    rows.append({})  # Any attempt to parse the first live draw must fail.
     called = []
 
     def stop_after_check(prefix):
