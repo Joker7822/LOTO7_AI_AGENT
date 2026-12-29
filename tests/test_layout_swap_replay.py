@@ -1,4 +1,5 @@
 from itertools import chain
+from pathlib import Path
 
 import pytest
 
@@ -26,25 +27,81 @@ def test_outcome_bonus_rule():
     assert study.outcome(BASE, main, (4, 37)) == (6, 3)
 
 
-def test_only_prior_draws_in_both_models(monkeypatch):
+def test_same_final_plan_a_seats_and_prior_only(monkeypatch):
+    from research import bonus_pair_replay as paired
     history = [dict(回別=f"第{i}回", 本数字="1 2 3 4 5 6 7", ボーナス数字="36 37")
-               for i in range(1, 107)]
-    history[104]["本数字"] = "8 9 10 11 12 13 14"
+               for i in range(1, 127)]
+    history[124]["本数字"] = "8 9 10 11 12 13 14"
     calls = []
+
+    def fixture(rows):
+        assert len(rows) == 126
+        for target in (125, 126):
+            yield target, {"bonus": BASE, "base": None}, {"bonus": dict(won=1, ge4=1, ge5=1)}
 
     def observe(base, past, size):
         calls.append((base, past))
         return base
 
+    monkeypatch.setattr(paired, "replay", fixture)
     monkeypatch.setattr(study, "optimize", observe)
     monkeypatch.setattr(study, "optimize_fifth", lambda base, past: observe(base, past, 5))
-    assert list(study.replay(history[::-1])) == [105, 106]
-    assert calls[0] == calls[1] == calls[2] and calls[3] == calls[4] == calls[5]
-    assert calls[0][1] == [BASE[0]]*104
-    assert calls[3][1] == [BASE[0]]*103 + [BASE[1]]
-    assert not study.replay(history[1:105])
+    assert list(study.replay(history)) == [125, 126]
+    assert calls[0] == calls[1] == calls[2] == (BASE, [BASE[0]]*104)
+    assert calls[3] == calls[4] == calls[5] == (BASE, [BASE[0]]*103 + [BASE[1]])
+    assert not study.replay(history, {})
+    with pytest.raises(ValueError):
+        study.replay(history[::-1])
     with pytest.raises(ValueError):
         study.replay(history + history[:1])
+
+
+def test_real_prefix_uses_bonus_pair_and_control_only_on_request(monkeypatch):
+    from research import bonus_pair_replay as paired
+    from random import Random
+    rows = study.read_csv(Path("loto7.csv"))[:125]
+    _, arms, _ = next(paired.replay(rows))
+    assert arms["bonus"] != arms["base"]
+    observed = []
+    compare = study._compare
+
+    def record(base, *args):
+        observed.append(base)
+        return compare(base, *args)
+
+    monkeypatch.setattr(study, "_compare", record)
+    original, rates = study.historical_study(rows)
+    assert observed == [arms["bonus"]]
+    main, bonus = study._draws(rows)[125]
+    pool = set().union(*observed[0])
+    assert rates == {125: study.random_layout_rate(len(pool.intersection(main)), len(pool.intersection(bonus)))}
+    changed = rows[:-1] + [dict(rows[-1], 本数字="01 02 03 04 05 06 07", ボーナス数字="36 37")]
+    study.historical_study(changed)
+    assert observed[1] == observed[0]
+    monkeypatch.setattr(paired, "replay", lambda rows: iter(()))
+    with pytest.raises(ValueError, match="incomplete"):
+        study.replay(rows)
+    control, _ = study.historical_study(rows, random_control=True)
+    assert list(control) == list(original) == [125]
+    assert list(chain.from_iterable(observed[-1])) == Random(125).sample(range(1, 38), 35)
+
+
+def test_historical_limit_and_pool_integrity(monkeypatch):
+    from research import bonus_pair_replay as paired
+    rows = study.read_csv(Path("loto7.csv"))
+    called = []
+
+    def stop_after_check(prefix):
+        called.append(len(prefix))
+        return iter(())
+
+    monkeypatch.setattr(paired, "replay", stop_after_check)
+    with pytest.raises(ValueError, match="incomplete"):
+        study.replay(rows)
+    assert called == [708]
+    monkeypatch.setattr(study, "optimize_fifth", lambda base, prior: [(*base[0][:-1], 36), *base[1:]])
+    with pytest.raises(ValueError, match="changed"):
+        study._compare(BASE, BASE[:1]*104, BASE[0], (36, 37))
 
 
 def test_official_report_filters_overlaps_and_checks_grades():
@@ -104,40 +161,69 @@ def ranks(*values):
 
 
 def test_policy_uses_prior_only_and_rebuilds_after_correction():
-    rows = {t: ranks(7, 7, 7, 7) for t in range(1, 26)}
-    rows[26] = ranks(7, 5, 7, 7)
+    rows = {t: ranks(7, 7, 7, 7) for t in range(1, 17)}
+    rows.update({t: ranks(7, 5, 7, 7) for t in range(17, 27)})
     assert study.layout_policy(rows)[1] == 1
     rows[27] = ranks(5, 7, 5, 5)
     decisions, next_arm, counts = study.layout_policy(dict(reversed(rows.items())))
     assert decisions[26] == 0 and decisions[27] == 1 and next_arm == 0
-    assert counts[1]["loss5"] == counts[1]["gain5"] == 1
+    assert counts[1]["loss6"] == 1 and counts[1]["gain6"] == 10
     assert study.layout_policy(rows) == (decisions, next_arm, counts)
     rows[26] = ranks(7, 7, 7, 7)
     assert study.layout_policy(rows)[0][27] == 0
 
 
-def test_policy_guards_total_wins_and_breaks_ties():
-    rows = {t: ranks(7, 7, 7, 7) for t in range(1, 25)}
-    rows[25] = ranks(6, 5, 5, 5)
+def test_one_win_or_a_grade_upgrade_cannot_trigger_switch():
+    rows = {t: ranks(7, 7, 7, 7) for t in range(1, 26)}
+    rows[26] = ranks(7, 5, 7, 7)
     assert study.layout_policy(rows)[1] == 0
-    rows[26] = ranks(6, 7, 6, 6)
+    rows.update({t: ranks(6, 5, 6, 6) for t in range(27, 80)})
+    assert study.layout_policy(rows)[1] == 0
+    assert "元の配置を維持" in study.policy_report(rows)[-1]
+    with pytest.raises(ValueError):
+        study.layout_policy({1: ranks(7, 5, 7)})
+
+
+def test_policy_prioritizes_any_prize_then_fifth_then_declared_order():
+    rows = {t: ranks(7, 6, 5, 5) for t in range(1, 26)}
+    assert study.layout_policy(rows)[1] == 0
+    rows[26] = ranks(7, 6, 5, 5)
     assert study.layout_policy(rows)[1] == 2
-    rows[27] = ranks(7, 7, 7, 6)
-    assert study.layout_policy(rows)[1] == 3
-    assert "5等以上特化" in study.policy_report(rows)[-1]
+    rows[27] = ranks(7, 6, 7, 7)
+    assert study.layout_policy(rows)[1] == 1
+    assert "3数字" in study.policy_report(rows)[-1]
 
 
-def test_policy_prioritizes_lost_fifth_prizes_and_keeps_thresholds_separate():
+@pytest.mark.parametrize("grade", [4, 5])
+def test_policy_guards_higher_grades(grade):
+    rows = {t: ranks(7, 6, 7, 7) for t in range(1, 27)}
+    rows[27] = ranks(grade, grade+1, grade, grade)
+    _, candidate, counts = study.layout_policy(rows)
+    assert counts[1]["gain6"] == 26 and counts[1]["loss6"] == 0
+    assert counts[1][f"loss{grade}"] == 1
+    assert candidate == 0
+
+
+@pytest.mark.parametrize("window", [26, 52, 104])
+@pytest.mark.parametrize("original,alternative", [(6, 7), (5, 6)])
+def test_window_regression_veto_even_with_strong_cumulative_record(window, original, alternative):
+    rows = {t: ranks(7, 5, 7, 7) for t in range(1, 40)}
+    rows[40] = ranks(original, alternative, original, original)
+    rows.update({t: ranks(7, 7, 7, 7) for t in range(41, 40+window)})
+    _, candidate, counts = study.layout_policy(rows)
+    assert study._supported(counts[1]) and candidate == 0
+    rows[40+window] = ranks(7, 7, 7, 7)
+    assert study.layout_policy(rows)[1] == 1
+
+
+def test_policy_separates_losses_and_reports_actual_choice_regressions():
     rows = {701: ranks(5, 6, 5, 5), 702: ranks(6, 6, 6, 7)}
     choices, candidate, counts = study.layout_policy(rows)
     assert candidate == 0 and not any(choices.values())
     assert counts[1]["loss5"] == 1 and counts[1]["loss6"] == 0
     assert counts[3]["loss6"] == 1 and counts[3]["loss5"] == 0
-    assert "3数字" in study.policy_report(rows)[-1]
+    assert "あと24回" in study.policy_report(rows)[-1]
     assert "対象なし" in study.policy_report({})[0]
-
-
-def test_policy_reviews_selector_when_it_trails_baseline():
     rows = {t: ranks(7, 5, 7, 7) for t in range(1, 27)}
     rows[27] = ranks(5, 6, 5, 5)
     assert study.layout_policy(rows)[1] == 1

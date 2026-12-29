@@ -831,12 +831,17 @@ export function layoutData(live) {
      !valid(d.spread,n-d.wins)||!valid(d.compared,n)||d.minimum!==26||
      !Array.isArray(d.models)||d.models.length!==4||
      typeof d.focus!=="string"||d.focus.length>100)return null;
+  const current=d.plan_a_compared!==undefined;
+  if(current&&!valid(d.plan_a_compared,d.compared))return null;
   const base=d.models[0];
   if(!base||base.gained!==0||base.lost!==0||base.wins>d.wins||base.fifth>d.fifth)return null;
   for(const m of d.models){
     if(!m||!valid(m.wins,d.compared)||!valid(m.fifth,m.wins)||
        !valid(m.gained,d.compared-base.fifth)||!valid(m.lost,base.fifth)||
        m.fifth!==base.fifth+m.gained-m.lost)return null;
+    if(current&&(!valid(m.gained6,d.compared-base.wins)||!valid(m.lost6,base.wins)||
+       m.wins!==base.wins+m.gained6-m.lost6||m.gained6>m.wins||
+       (m===base&&(m.gained6!==0||m.lost6!==0))))return null;
   }
   return d;
 }
@@ -861,19 +866,28 @@ function renderLayout(ops){
   panel.append(node("p","muted",(ops.outdated?"更新遅延中 · ":"")+"正式発行　検証済み "+n+"回 ／ 除外 "+live.excluded_rounds+"回 ／ 判定待ち "+live.pending_rounds+"回"),cards,
     node("p","explain","発行時刻と抽せん結果を検証できた回のみ集計。分散は本数字が5口全体に4個以上あり、各口では3個以下だった落選回です。"));
   if(!d.compared){panel.append(node("p","muted","配置比較の対象なし"));return;}
+  const current=d.plan_a_compared!==undefined;
   panel.append(node("h3","","配置の比較研究　"+d.compared+"回"),
-    node("p","muted","同じ35数字を使い、直前104回の記録が揃う回を再検証。増減は元の配置に対する5等以上の回数差です。"));
+    node("p","muted","旧方式を含む各回の正式5口で、同じ35数字の配置を変更。直前104回の記録が揃う回が対象です。"+
+      (current?"獲得は変更後だけ、喪失は元の配置だけで6等以上が当たった回数です。":"増減は5等以上の回数差です。")));
   const table=node("table"), head=table.createTHead().insertRow(), body=table.createTBody();
-  for(const label of ["配置","6等以上","5等以上","増減"])head.append(node("th","",label));
+  for(const label of ["配置","6等以上","5等以上",current?"獲得 / 喪失":"増減"])head.append(node("th","",label));
   d.models.forEach((m,i)=>{
     const row=body.insertRow(), diff=m.gained-m.lost;
-    row.append(node("th","",["元の配置","3数字","4数字","5等以上特化"][i]),node("td","",m.wins+"回"),node("td","",m.fifth+"回"),node("td","",i?(diff>0?"+":"")+diff+"回":"基準"));
+    const delta=current?m.gained6+" / "+m.lost6:(diff>0?"+":"")+diff+"回";
+    row.append(node("th","",["元の配置","3数字","4数字","5等以上特化"][i]),node("td","",m.wins+"回"),node("td","",m.fifth+"回"),node("td","",i?delta:"基準"));
   });
+  panel.append(table);
+  if(!current){
+    panel.append(node("p","muted","案Aの選択状況は次回の集計更新後に表示します。"));
+    return;
+  }
   const progress=node("progress");
-  progress.max=d.minimum;progress.value=Math.min(d.minimum,d.compared);
-  progress.setAttribute("aria-label","研究方式の選択開始までの進捗");
-  panel.append(table,node("b","","研究方式の選択開始基準　"+d.compared+" / "+d.minimum+"回"),progress,
-    node("p","layout-focus",d.focus),node("p","explain","研究結果は本番に自動採用されません。26回は研究上の目安です。"));
+  progress.max=d.minimum;progress.value=Math.min(d.minimum,d.plan_a_compared);
+  progress.setAttribute("aria-label","案Aの最低比較回数までの進捗");
+  panel.append(node("b","","案Aの正式発行分　"+d.plan_a_compared+"回（最低"+d.minimum+"回）"),progress,
+    node("p","layout-focus",d.focus),
+    node("p","explain","研究用の選択は案Aだけで判定します。6等以上の増加に十分な裏付けがあり、上位等級や直近の成績が悪化しない場合に限ります。本番への自動採用はありません。"));
 }
 
 async function refresh(){

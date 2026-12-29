@@ -61,7 +61,7 @@ def history(out=None, scorecard=None):
 def layout_projection(out, settled):
     """Use exactly the live tally's verified cohort. Never export ticket vectors."""
     from audit_ledger import read_csv
-    from research.layout_swap_replay import MIN_PRIOR, replay, policy_report
+    from research.layout_swap_replay import LABELS, MIN_PRIOR, plan_a_results, replay, policy_report
 
     issued = {}
     wins = fifth = spread = 0
@@ -73,19 +73,24 @@ def layout_projection(out, settled):
         else:
             pool = {n for r in group for n in checked_numbers(r["predicted_numbers"], 7)}
             spread += int(len(pool.intersection(draw["main"])) >= 4)
-        issued[rnd] = [dict(predicted_numbers=r["predicted_numbers"], grade=s["grade"],
+        issued[rnd] = [dict(model_version=r.get("model_version"),
+                            predicted_numbers=r["predicted_numbers"], grade=s["grade"],
                             actual_main_numbers=" ".join(map(str, draw["main"])),
                             actual_bonus_numbers=" ".join(map(str, draw["bonus"])))
                        for r, s in zip(group, scores)]
     results = replay(read_csv(out.parent / "loto7.csv"), issued)
+    current = plan_a_results(issued, results)
     models = []
-    for i in range(4):
+    for i in range(len(LABELS)):
         models.append(dict(wins=sum(row[i][0] <= 6 for row in results.values()),
                            fifth=sum(row[i][0] <= 5 for row in results.values()),
+                           gained6=sum(row[i][0] <= 6 < row[0][0] for row in results.values()),
+                           lost6=sum(row[0][0] <= 6 < row[i][0] for row in results.values()),
                            gained=sum(row[i][0] <= 5 < row[0][0] for row in results.values()),
                            lost=sum(row[0][0] <= 5 < row[i][0] for row in results.values())))
     return dict(wins=wins, fifth=fifth, spread=spread, compared=len(results),
-                minimum=MIN_PRIOR, models=models, focus=policy_report(results)[-1])
+                plan_a_compared=len(current), minimum=MIN_PRIOR, models=models,
+                focus=policy_report(current)[-1])
 
 
 def live(out, source, published, *, v2_only=False):

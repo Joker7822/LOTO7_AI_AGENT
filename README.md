@@ -12,6 +12,23 @@ LOTO7履歴を使って研究モデルを**待ち時間なしで連続探索**�
 
 [本番方式と検証手順](PRODUCTION_DISJOINT35_POLICY.md) ｜ [比較状況](STATUS.md) ｜ [最新の正式発行状況](loto7_agent_output/latest_prediction.txt)
 
+### 配置の研究（2026年12月30日更新）
+
+[配置の検証結果と計算方法](research/layout_swap_replay.md) ｜ [正式発行後の照合](loto7_agent_output/prediction_results.txt)
+
+第125〜708回（2015年9月4日〜2026年12月18日）は、各回の直前までの履歴から案Aの最終5口を再現します。
+`python -m research.layout_swap_replay` で再計算できます。回号を種とする無作為配置との比較には `--random-control` を指定します。
+第709回以降の正式発行分は別集計とし、案Aの選択判断に旧モデルや過去再現の成績を加えません。
+
+| 同じ584回・同じ案Aの初期配置 | 交換方式を選択した回 | 6等以上 | 5等以上 | 4等以上 |
+|---|---:|---:|---:|---:|
+| 元の配置を維持 | 0 | 115 | 48 | 4 |
+| [旧選択ルール](https://github.com/Joker7822/LOTO7_AI_AGENT/blob/1317538f78b30ca82a393d68f1e1a011914b31e6/research/layout_swap_replay.py#L146-L169) | 35 | 115 | 46 | 4 |
+| 新選択ルール | 0 | 115 | 48 | 4 |
+
+6等以上が1口でも当たる回を主指標に変更しました。旧ルールと比べて5等以上の取りこぼしが2回減り、案Aを維持した場合と同じ成績になりました。
+この比較は探索的な再計算です。本番の発行方法、購入設定、事前記録を使う第709〜734回の検証は変更していません。
+
 ## 新モデル ROI-cash v2 を新規Productionに採用（2026年11月22日）
 
 [モデル採用・監査・発行条件・高配当依存の全記録](ROI_CASH_V2_PRODUCTION_ADOPTION.md)

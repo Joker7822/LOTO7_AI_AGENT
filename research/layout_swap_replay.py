@@ -1,10 +1,17 @@
 """Retrospective 35-number layout study. Does not issue or select production tickets."""
+import argparse
 from collections import Counter
-from itertools import combinations
+from itertools import combinations, islice
+from math import comb, fsum
 from pathlib import Path
 from random import Random
 
 from audit_ledger import grade_ticket, nums, read_csv, rno
+from balanced_uniform_portfolio import validate_portfolio
+from pair_layout_probability import fair_win_rate, random_layout_rate
+from production_disjoint35_policy import ROI_COOCCURRENCE_VERSION
+from production_pair_evidence import FIRST_TARGET, VERSION as PAIR_VERSION
+from production_subset32 import VERSION as RANK_VERSION
 
 WINDOW = 104
 LABELS = ("元の配置", "3数字", "4数字", "5等以上特化")
@@ -86,7 +93,7 @@ def outcome(layout, main, bonus):
     return rank, max(m for m, _, _ in tickets)
 
 
-def replay(history, issued=None):
+def _draws(history):
     draws = {}
     for row in history:
         t = rno(row.get("回別"))
@@ -95,30 +102,96 @@ def replay(history, issued=None):
                 or len(set(main + bonus) & set(range(1, 38))) != 9):
             raise ValueError("invalid draw history")
         draws[t] = main, bonus
+    return draws
 
+
+def _compare(base, past, main, bonus):
+    """All arms start from exactly the same final five tickets."""
+    labels = set().union(*base)
+    layouts = (base, optimize(base, past, 3), optimize(base, past, 4), optimize_fifth(base, past))
+    for layout in layouts:
+        validate_portfolio(layout)
+        if set().union(*layout) != labels:
+            raise ValueError("placement changed the selected numbers")
+    return [outcome(layout, main, bonus) for layout in layouts]
+
+
+def historical_study(history, *, random_control=False):
+    """Replay plan A before its first live draw. No generated seats enter issued results."""
+    from production_pair_ridge import WARMUP
+    from research.bonus_pair_replay import replay as paired_replay
+
+    rows = list(islice(history, FIRST_TARGET-1))
+    draws = _draws(rows)
+    if len(rows) <= WARMUP or list(draws) != list(range(1, len(rows)+1)):
+        raise ValueError("need contiguous completed history starting at draw 1")
+
+    def starts():
+        if random_control:
+            for t in range(WARMUP+1, len(rows)+1):
+                numbers = Random(t).sample(range(1, 38), 35)
+                yield t, [numbers[i:i+7] for i in range(0, 35, 7)], None
+        else:
+            # The publisher applies its pair exchange AFTER v4. Reuse that
+            # exact prefix replay, including retries and the final exchange.
+            for t, portfolios, grades in paired_replay(rows):
+                yield t, portfolios["bonus"], grades["bonus"]
+
+    results, rates = {}, {}
+    for t, base, expected in starts():
+        if t != WARMUP + 1 + len(results) or t not in draws:
+            raise ValueError("non-sequential historical layout")
+        main, bonus = draws[t]
+        past = [draws[j][0] for j in range(t-WINDOW, t)]
+        results[t] = _compare(base, past, main, bonus)
+        rank, hits = results[t][0]
+        if expected is not None and (rank <= 6, hits >= 4, hits >= 5) != (
+                expected["won"], expected["ge4"], expected["ge5"]):
+            raise ValueError("plan A grading mismatch")
+        # Outcome-conditioned diagnostic. Never provided to the selector.
+        pool = set().union(*base)
+        rates[t] = random_layout_rate(len(pool.intersection(main)), len(pool.intersection(bonus)))
+    if len(results) != len(rows) - WARMUP:
+        raise ValueError("incomplete historical layout replay")
+    return results, rates
+
+
+def replay(history, issued=None):
+    """Issued records stay separate, even when the ledger is empty."""
+    if issued is None:
+        return historical_study(history)[0]
+    draws = _draws(history)
     results = {}
-    for t in sorted(draws if issued is None else issued):
+    for t, rows in sorted(issued.items()):
         if t not in draws or any(i not in draws for i in range(t-WINDOW, t)):
             continue
         main, bonus = draws[t]
-        if issued is None:
-            numbers = Random(t).sample(range(1, 38), 35)
-            base = [numbers[i:i+7] for i in range(0, 35, 7)]
-        else:
-            rows = issued[t]
-            base = [nums(r.get("predicted_numbers")) for r in rows]
-            if (len(base) != 5 or any(len(ticket) != 7 for ticket in base)
-                    or len(set().union(*base) & set(range(1, 38))) != 35):
-                continue
-            for ticket, row in zip(base, rows):
-                if (sorted(nums(row.get("actual_main_numbers"))) != sorted(main)
-                        or sorted(nums(row.get("actual_bonus_numbers"))) != sorted(bonus)
-                        or grade_ticket(ticket, main, bonus)[2] != row.get("grade")):
-                    raise ValueError("reconciliation mismatch")
+        base = [nums(r.get("predicted_numbers")) for r in rows]
+        if (len(base) != 5 or any(len(ticket) != 7 for ticket in base)
+                or len(set().union(*base) & set(range(1, 38))) != 35):
+            continue
+        for ticket, row in zip(base, rows):
+            if (sorted(nums(row.get("actual_main_numbers"))) != sorted(main)
+                    or sorted(nums(row.get("actual_bonus_numbers"))) != sorted(bonus)
+                    or grade_ticket(ticket, main, bonus)[2] != row.get("grade")):
+                raise ValueError("reconciliation mismatch")
         past = [draws[i][0] for i in range(t-WINDOW, t)]
-        layouts = [base, optimize(base, past, 3), optimize(base, past, 4), optimize_fifth(base, past)]
-        results[t] = [outcome(layout, main, bonus) for layout in layouts]
+        results[t] = _compare(base, past, main, bonus)
     return results
+
+
+def plan_a_results(issued, results):
+    """Keep legacy 35-number layouts in the comparison, outside the current selector."""
+    suffix = f"+{PAIR_VERSION}+{ROI_COOCCURRENCE_VERSION}"
+    current = {}
+    for t, row in results.items():
+        versions = {r.get("model_version") or "" for r in issued[t]}
+        if t < FIRST_TARGET or len(versions) != 1:
+            continue
+        model = versions.pop()
+        if model.startswith(f"{RANK_VERSION}-m") and model.endswith(suffix):
+            current[t] = row
+    return current
 
 
 def summarize(results):
@@ -138,34 +211,58 @@ def summarize(results):
     return lines
 
 
-# Research selection only. Rebuild from the ledger so reruns and corrections
-# do not double count a draw or leave stale decisions in a second journal.
+# Research only. Recompute from the preceding paired observations after corrections.
 MIN_PRIOR = 26
+WINDOWS = (26, 52, 104)
+EVIDENCE_THRESHOLD = 20 * (len(LABELS) - 1)
+
+
+def _supported(c):
+    """Uniform beta mixture vs even odds on discordant any-prize draws.
+
+    E = 2**(g+l) / ((g+l+1) * C(g+l,g)). Require a positive direction and
+    compare integers. This is a research filter, not a production promotion.
+    """
+    g, lost = c["gain6"], c["loss6"]
+    n = g + lost
+    return (g > lost and all(c[f"gain{k}"] >= c[f"loss{k}"] for k in (5, 4))
+            and 2**n >= EVIDENCE_THRESHOLD * (n+1) * comb(n, g))
 
 
 def layout_policy(results):
-    """Select before observing each draw. Keep paired threshold gains and losses."""
+    """Choose from the preceding scores only, never the current draw."""
     counts = {i: Counter() for i in range(1, len(LABELS))}
-    choices = {}
+    choices, prior = {}, []
+
+    def stable(i):
+        for size in WINDOWS:
+            if len(prior) >= size:
+                recent = prior[-size:]
+                if any(sum((r[i][0] <= k) - (r[0][0] <= k) for r in recent) < 0
+                       for k in (6, 5)):
+                    return False
+        return True
 
     def choose():
-        eligible = [i for i, c in counts.items()
-                    if c["gain5"] > c["loss5"] and c["gain6"] >= c["loss6"]]
-        if len(choices) < MIN_PRIOR or not eligible:
+        if len(prior) < MIN_PRIOR:
             return 0
-        return max(eligible, key=lambda i: (
-            counts[i]["gain5"] - counts[i]["loss5"],
-            counts[i]["gain6"] - counts[i]["loss6"], -i))
+        eligible = [i for i, c in counts.items() if _supported(c) and stable(i)]
+        return max(eligible, default=0, key=lambda i: (
+            counts[i]["gain6"] - counts[i]["loss6"],
+            counts[i]["gain5"] - counts[i]["loss5"], -i))
 
     for t in sorted(results):
         choices[t] = choose()
         row = results[t]
+        if len(row) != len(LABELS) or any(not 1 <= rank <= 7 for rank, _ in row):
+            raise ValueError("missing or invalid paired grades")
         for i, c in counts.items():
-            for k in (5, 6):
+            for k in (6, 5, 4):
                 if row[i][0] <= k < row[0][0]:
                     c[f"gain{k}"] += 1
                 elif row[0][0] <= k < row[i][0]:
                     c[f"loss{k}"] += 1
+        prior.append(row)
     return choices, choose(), counts
 
 
@@ -173,40 +270,29 @@ def policy_report(results):
     if not results:
         return ["配置研究の判断保留（対象なし）"]
     choices, candidate, counts = layout_policy(results)
-    lines = ["配置研究の自動選択（本番反映なし）",
-             f"直前までの比較が{MIN_PRIOR}回以上で、5等以上が純増し6等以上が減らない方式を優先。"
-             "差は5等以上、6等以上の順で比較し、同点は掲載順。"]
+    lines = [f"研究用の自動選択　対象 {len(results)}回（本番反映なし）",
+             f"最低{MIN_PRIOR}回。6等以上が純増し、獲得・喪失から計算したe値が{EVIDENCE_THRESHOLD}以上。"
+             "累計の5等以上・4等以上と、揃った直近26・52・104回ごとの6等以上・5等以上が減らないこと。"]
     for i, c in counts.items():
-        lines.append(f"{LABELS[i]}　5等以上の獲得 {c['gain5']}回・喪失 {c['loss5']}回、"
-                     f"6等以上の獲得 {c['gain6']}回・喪失 {c['loss6']}回")
-    active = [t for t, i in choices.items() if i]
-    lines.append(f"過去の判断を再現　元の配置から切替 {len(active)}/{len(results)}回")
+        lines.append(LABELS[i] + "　" + "、".join(
+            f"{k}等以上の獲得 {c[f'gain{k}']}回・喪失 {c[f'loss{k}']}回" for k in (6, 5, 4)))
+    switched = sum(i != 0 for i in choices.values())
+    lines.append(f"過去の判断を再現　元の配置から切替 {switched}/{len(results)}回")
     regressions = []
-    if active:
-        for k in (5, 6):
-            wins = sum(results[t][choices[t]][0] <= k for t in active)
-            base = sum(results[t][0][0] <= k for t in active)
-            if wins < base:
-                regressions.append(f"{k}等以上")
-            lines.append(f"切替回の{k}等以上　自動選択 {wins}回・元の配置 {base}回")
+    for k in (6, 5, 4):
+        wins = sum(results[t][i][0] <= k for t, i in choices.items())
+        base = sum(row[0][0] <= k for row in results.values())
+        if wins < base:
+            regressions.append(f"{k}等以上")
+        lines.append(f"全対象回の{k}等以上　自動選択 {wins}回・元の配置 {base}回")
     if regressions:
         lines.append("次の重点検証　自動選択の見直し（" + "・".join(regressions) + "が元の配置を下回るため）")
-        return lines
-    if len(results) < MIN_PRIOR:
-        lines.append(f"選択保留　比較があと{MIN_PRIOR-len(results)}回必要")
+    elif len(results) < MIN_PRIOR:
+        lines.append(f"元の配置を維持。比較があと{MIN_PRIOR-len(results)}回必要です。")
     elif candidate:
-        lines.append(f"次の重点検証　{LABELS[candidate]}の改善が続くか追跡")
+        lines.append(f"研究候補　{LABELS[candidate]}の改善が続くか追跡")
     else:
-        lines.append("選択保留　両条件を満たす方式なし")
-    if not candidate:
-        lost = max(c["loss5"] for c in counts.values())
-        if lost:
-            lines.append("次の重点検証　5等以上を失った交換の分析（"
-                         + "・".join(LABELS[i] for i, c in counts.items() if c["loss5"] == lost) + "）")
-        elif any(c["loss6"] for c in counts.values()):
-            lines.append("次の重点検証　6等以上を失った交換の分析")
-        else:
-            lines.append("次の重点検証　各方式の比較を継続")
+        lines.append("元の配置を維持。切替条件を満たす方式はありません。")
     return lines
 
 
@@ -221,20 +307,45 @@ def official_report(issued, history):
     for t, scores in sorted(results.items(), reverse=True):
         grades = [("落選" if rank == 7 else f"{rank}等") + f"（{hits}個）" for rank, hits in scores]
         lines.append(f"第{t}回 " + "／".join(grades))
-    lines.extend(policy_report(results))
+    lines.append("自動選択は案Aの正式発行分だけで集計します。")
+    lines.extend(policy_report(plan_a_results(issued, results)))
     return lines
 
 
+def historical_report(history, *, random_control=False):
+    results, rates = historical_study(history, random_control=random_control)
+    baseline = len(results) * fair_win_rate()
+    retained = fsum(rates.values())
+    observed = sum(row[0][0] <= 6 for row in results.values())
+    origin = ("回号を乱数の種として37数字から35数字を選ぶ補助比較" if random_control else
+              "案Aの除外2数字を反映した最終5口から始める比較")
+    return [f"# 35数字の配置比較（{origin}）", "",
+            "過去の各回の直前までのデータを使用。正式発行や将来の検証とは別集計。", "",
+            *("- " + line for line in summarize(results)), "",
+            "## 6等以上の当せん回数を数字選択と配置に分けて確認", "",
+            f"- 一様抽せんでの理論期待値 {baseline:.2f}回",
+            f"- 同じ35数字を無作為に配置した場合の期待値 {retained:.2f}回（数字選択の差 {retained-baseline:+.2f}回）",
+            f"- 元の配置の当せん {observed}回（配置の差 {observed-retained:+.2f}回）",
+            "- 抽せん後に残った本数字とボーナスの個数から計算した参考値。自動選択には使用しません。", "",
+            "## 直前までの成績で選択した結果", "",
+            *("- " + line for line in policy_report(results)), "",
+            "## 比較方法", "",
+            "各方式は同じ5口から始め、直前104回の本数字を使います。口をまたぐ数字交換490通りのうち、"
+            "評価が最も上がる交換を最大1回行います。同点は口番号と数字の昇順。"
+            "3数字・4数字は同じ口の組の過去の出現数、5等以上特化は本数字4個以上が同じ口に集まった回数を評価します。", "",
+            "6等以上は1口でも当たれば1回と数えます。獲得は比較方式だけが、喪失は元の配置だけが条件を満たした回数です。", "",
+            "獲得を g、喪失を l、n = g + l として、e値は 2^n / ((n + 1) × C(n, g))。"
+            "差が出た回の勝率を0〜1で一様に平均した尤度を、勝率が50%の場合の尤度で割った値です。"
+            "",
+            f"単独比較の目安を20とし、{len(LABELS)-1}方式を比較するため{EVIDENCE_THRESHOLD}を使います。"
+            "条件を満たす方式の中で6等以上、次に5等以上の純増を優先し、同点は掲載順。"
+            "この過去比較では将来の優位性を認定しません。", "",
+            "再計算は `python -m research.layout_swap_replay`。同じ期間の無作為対照は `--random-control` を付けます。"]
+
+
 if __name__ == "__main__":
-    print("# 35数字の配置比較（過去検証）\n")
-    print("再実行はリポジトリ直下で `python -m research.layout_swap_replay`。\n")
-    print("各回の回号を乱数シードとして37数字から35数字を重複なく選び、順に7個ずつ配置。"
-          "正式発行とは別の比較実験です。各方式は同じ初期配置から開始します。\n")
-    print("直前104回の本数字から3個組または4個組の出現数を集計。異なる口の数字交換490通りを調べ、"
-          "5口内の出現数合計が最も増える交換を1回実施。同点は口番号・数字の昇順で先頭を選び、"
-          "増加しなければ元の配置を維持。結果は探索的な比較で、将来の改善を保証しません。\n")
-    print("5等以上特化は同じ490通りと交換なしを比較し、直前104回で本数字4個以上が同じ口に"
-          "集まる回数を最大化します。1回の抽選は最大1点で、ボーナス数字は学習に使いません。\n")
-    results = replay(read_csv(Path("loto7.csv")))
-    for line in summarize(results) + policy_report(results):
-        print("- " + line)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--random-control", action="store_true",
+                        help="Use draw-seeded random portfolios only as a separate control.")
+    args = parser.parse_args()
+    print("\n".join(historical_report(read_csv(Path("loto7.csv")), random_control=args.random_control)))
