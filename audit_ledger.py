@@ -626,6 +626,56 @@ def grade_summary(draws: List[List[str]], excluded: int) -> List[str]:
     return lines
 
 
+def loss_detail(rows: List[Dict[str, str]]) -> Optional[Tuple[int, int, str]]:
+    """Inspect five reconciled losing tickets in ticket order, counting shared numbers once."""
+    if len(rows) != 5 or not rows[0].get("target_round"):
+        return None
+    main = nums(rows[0].get("actual_main_numbers", ""))
+    bonus = nums(rows[0].get("actual_bonus_numbers", ""))
+    if (len(main) != 7 or len(bonus) != 2 or len(set(main + bonus)) != 9
+            or not all(1 <= n <= 37 for n in main + bonus)):
+        return None
+
+    pool = set()
+    hits = []
+    for row in rows:
+        ticket = nums(row.get("predicted_numbers", ""))
+        if (len(ticket) != 7 or len(set(ticket)) != 7 or not all(1 <= n <= 37 for n in ticket)
+                or sorted(nums(row.get("actual_main_numbers", ""))) != sorted(main)
+                or sorted(nums(row.get("actual_bonus_numbers", ""))) != sorted(bonus)):
+            return None
+        mh, bh, grade = grade_ticket(ticket, main, bonus)
+        if (grade != "はずれ" or row.get("grade") != grade
+                or (str(mh), str(bh)) != (row.get("main_hits"), row.get("bonus_hits"))):
+            return None
+        pool.update(ticket)
+        hits.append(mh)
+
+    missing = set(main) - pool
+    covered = 7 - len(missing)
+    best = max(hits)
+    detail = (f"{rows[0]['target_round']} 本数字 {covered}/7・未採用 {fmt(missing) or 'なし'}"
+              f"・各口 {'/'.join(map(str, hits))}・最多 {best}個")
+    if best == 3:
+        detail += "・本数字3個の口にボーナスなし" if pool.intersection(bonus) else "・ボーナス未採用"
+    return covered, best, detail
+
+
+def loss_summary(losses: List[List[Dict[str, str]]]) -> List[str]:
+    details = [result for rows in losses if (result := loss_detail(rows)) is not None]
+    spread = sum(covered >= 4 for covered, _, _ in details)
+    all_seven = sum(covered == 7 for covered, _, _ in details)
+    near = sum(best == 3 for _, best, _ in details)
+    return [
+        f"【全5口落選の内訳】分析 {len(details)}回・照合不整合 {len(losses)-len(details)}回",
+        f"本数字が5口合計で4個以上、各口3個以下 {spread}回（うち全7個を含む回 {all_seven}回）",
+        f"本数字が5口合計で3個以下 {len(details)-spread}回",
+        f"最多3個一致で同じ口にボーナスなし {near}回（上記の内数）",
+        "本数字は重複を除いて集計。各口は1〜5口目の本数字一致数。抽選後の分析です。",
+        *(detail for _, _, detail in details),
+    ]
+
+
 def render_results(
     preds:Path,actuals:Path,recon_rows:List[Dict[str,str]],corrections:Optional[Path]=None
 )->str:
@@ -633,6 +683,7 @@ def render_results(
     by_t={}
     rec_by={}
     complete_draws=[]
+    losses=[]
     excluded=0
     for p in ps:
         by_t.setdefault(rno(p.get("target_round","")),[]).append(p)
@@ -648,12 +699,14 @@ def render_results(
         rr=sorted(by_t[t],key=lambda r:int(r.get("ticket") or 999))
         lines += [f"[第{t}回]",f"予測基準: {rr[0].get('base_round','')} / {rr[0].get('base_draw_date','')}","-"*80]
         grades=[]
+        matched=[]
         result_ids=set()
         for p in rr:
             r=rec_by.get((t,p.get("ticket",""),p.get("prediction_id","")))
             if not r:
                 lines.append(f"予測{p.get('ticket')}: {p.get('predicted_numbers')} | 判定待ち")
                 continue
+            matched.append(r)
             grades.append(r.get("grade",""))
             result_ids.add(r.get("result_id",""))
             total_cost+=300
@@ -672,10 +725,12 @@ def render_results(
                 and len(result_ids)==1 and "" not in result_ids
                 and all(g=="はずれ" or re.fullmatch("[1-6]等",g) for g in grades)):
             complete_draws.append(grades)
+            if grades == ["はずれ"] * 5:
+                losses.append(matched)
         else:
             excluded+=1
         lines.append("")
-    lines[4:4]=grade_summary(complete_draws,excluded)+[""]
+    lines[4:4]=grade_summary(complete_draws,excluded)+[""]+loss_summary(losses)+[""]
     roi=(total_win/total_cost*100) if total_cost else 0.0
     lines += [
         "="*80,f"照合済み購入額: {total_cost:,}円",f"確認済み当選額: {total_win:,}円",
