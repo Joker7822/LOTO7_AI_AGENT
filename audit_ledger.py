@@ -602,16 +602,43 @@ def render_latest(
     return "\n".join(lines)+"\n"
 
 
+def grade_summary(draws: List[List[str]], excluded: int) -> List[str]:
+    """Summarize complete five-ticket draws. Each threshold counts a draw once."""
+    def rate(count: int, total: int) -> str:
+        return f"{count}/{total}（{count / total:.2%}）" if total else "対象なし"
+
+    grades = [f"{i}等" for i in range(1, 7)]
+    tickets = [grade for draw in draws for grade in draw]
+    lines = [
+        "【正式予測の当選率】5口すべて照合済みの回のみ集計",
+        f"対象 {len(draws)}回・{len(tickets)}口 / 判定待ち・不完全 {excluded}回",
+        "抽選回別（同じ回に複数口当選しても1回）",
+    ]
+    for threshold in (6, 5, 4):
+        eligible = set(grades[:threshold])
+        hits = sum(not eligible.isdisjoint(draw) for draw in draws)
+        lines.append(f"{threshold}等以上 {rate(hits, len(draws))}")
+    lines.append(f"全当選口の割合 {rate(sum(g in grades for g in tickets), len(tickets))}")
+    lines.append("等級別（各等級のみ）")
+    for grade in grades:
+        count = sum(grade in draw for draw in draws)
+        lines.append(f"{grade} 抽選回 {rate(count, len(draws))} / 口数 {rate(tickets.count(grade), len(tickets))}")
+    return lines
+
+
 def render_results(
     preds:Path,actuals:Path,recon_rows:List[Dict[str,str]],corrections:Optional[Path]=None
 )->str:
     ps=active_prediction_rows(preds,corrections)
     by_t={}
     rec_by={}
+    complete_draws=[]
+    excluded=0
     for p in ps:
         by_t.setdefault(rno(p.get("target_round","")),[]).append(p)
     for r in recon_rows:
-        rec_by[(rno(r.get("target_round","")),r.get("ticket",""))]=r
+        key=(rno(r.get("target_round","")),r.get("ticket",""),r.get("prediction_id",""))
+        rec_by[key]=r if key not in rec_by else None
     total_cost=0
     total_win=0
     unknown=False
@@ -620,11 +647,15 @@ def render_results(
     for t in sorted([x for x in by_t if x is not None],reverse=True):
         rr=sorted(by_t[t],key=lambda r:int(r.get("ticket") or 999))
         lines += [f"[第{t}回]",f"予測基準: {rr[0].get('base_round','')} / {rr[0].get('base_draw_date','')}","-"*80]
+        grades=[]
+        result_ids=set()
         for p in rr:
-            r=rec_by.get((t,p.get("ticket","")))
+            r=rec_by.get((t,p.get("ticket",""),p.get("prediction_id","")))
             if not r:
                 lines.append(f"予測{p.get('ticket')}: {p.get('predicted_numbers')} | 判定待ち")
                 continue
+            grades.append(r.get("grade",""))
+            result_ids.add(r.get("result_id",""))
             total_cost+=300
             val=money(r.get("prize_amount",""))
             if val is None:
@@ -637,7 +668,14 @@ def render_results(
                 f"予測{p.get('ticket')}: {p.get('predicted_numbers')} | "
                 f"本{r.get('main_hits')} B{r.get('bonus_hits')} | {r.get('grade')} | {r.get('prize_amount')}"
             )
+        if (len(rr)==len(grades)==5 and {p.get("ticket") for p in rr}==set("12345")
+                and len(result_ids)==1 and "" not in result_ids
+                and all(g=="はずれ" or re.fullmatch("[1-6]等",g) for g in grades)):
+            complete_draws.append(grades)
+        else:
+            excluded+=1
         lines.append("")
+    lines[4:4]=grade_summary(complete_draws,excluded)+[""]
     roi=(total_win/total_cost*100) if total_cost else 0.0
     lines += [
         "="*80,f"照合済み購入額: {total_cost:,}円",f"確認済み当選額: {total_win:,}円",
