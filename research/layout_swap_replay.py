@@ -7,7 +7,7 @@ from random import Random
 from audit_ledger import grade_ticket, nums, read_csv, rno
 
 WINDOW = 104
-LABELS = ("元の配置", "3数字", "4数字")
+LABELS = ("元の配置", "3数字", "4数字", "5等以上特化")
 
 
 def optimize(tickets, past, size):
@@ -35,6 +35,47 @@ def optimize(tickets, past, size):
                 if delta > gain:
                     candidate = list(base)
                     candidate[i], candidate[j] = left, right
+                    best, gain = tuple(candidate), delta
+    return best
+
+
+def optimize_fifth(tickets, past):
+    """Maximize training draws with >=4 matches on one ticket, using at most one swap."""
+    base = tuple(tuple(sorted(ticket)) for ticket in tickets)
+    universe = set(range(1, 38))
+    if (len(base) != 5 or any(len(t) != 7 for t in base)
+            or len(set().union(*base) & universe) != 35):
+        raise ValueError("expected five disjoint tickets")
+    if len(past) != WINDOW or any(len(d) != 7 or len(set(d) & universe) != 7 for d in past):
+        raise ValueError("invalid training draws")
+
+    # Each bit denotes one training draw. Only scores of 3 and 4 can cross
+    # the threshold. Two disjoint tickets cannot both match four of seven.
+    present = [0] * 38
+    three, four = [0] * 5, [0] * 5
+    for k, draw in enumerate(past):
+        bit = 1 << k
+        for n in draw:
+            present[n] |= bit
+        for i, ticket in enumerate(base):
+            hits = len(set(ticket).intersection(draw))
+            if hits == 3:
+                three[i] |= bit
+            elif hits == 4:
+                four[i] |= bit
+
+    best, gain = base, 0
+    for i, j in combinations(range(5), 2):
+        for x in base[i]:
+            for y in base[j]:
+                only_x = present[x] & ~present[y]
+                only_y = present[y] & ~present[x]
+                delta = ((three[i] & only_y).bit_count() + (three[j] & only_x).bit_count()
+                         - (four[i] & only_x).bit_count() - (four[j] & only_y).bit_count())
+                if delta > gain:
+                    candidate = list(base)
+                    candidate[i] = tuple(sorted(set(base[i]) - {x} | {y}))
+                    candidate[j] = tuple(sorted(set(base[j]) - {y} | {x}))
                     best, gain = tuple(candidate), delta
     return best
 
@@ -75,7 +116,7 @@ def replay(history, issued=None):
                         or grade_ticket(ticket, main, bonus)[2] != row.get("grade")):
                     raise ValueError("reconciliation mismatch")
         past = [draws[i][0] for i in range(t-WINDOW, t)]
-        layouts = [base, optimize(base, past, 3), optimize(base, past, 4)]
+        layouts = [base, optimize(base, past, 3), optimize(base, past, 4), optimize_fifth(base, past)]
         results[t] = [outcome(layout, main, bonus) for layout in layouts]
     return results
 
@@ -91,6 +132,9 @@ def summarize(results):
         worse = sum(row[i][0] > row[0][0] for row in results.values())
         change = f"・元より上昇 {better}回、低下 {worse}回、同じ {len(ranks)-better-worse}回" if i else ""
         lines.append(label + " " + "・".join(rates) + change)
+    gained = sum(row[-1][0] <= 5 < row[0][0] for row in results.values())
+    lost = sum(row[0][0] <= 5 < row[-1][0] for row in results.values())
+    lines.append(f"5等以上の比較　特化のみ {gained}回・元のみ {lost}回・差 {(gained-lost)/len(results)*100:+.2f}ポイント")
     return lines
 
 
@@ -100,8 +144,8 @@ def official_report(issued, history):
     except ValueError:
         return ["【配置の研究】抽選履歴または照合の不整合により集計保留"]
     lines = ["【配置の研究】正式5口が35数字で直前104回が揃う回のみ。研究結果の自動採用なし。",
-             "同じ35数字で過去の同時出現回数の合計が最も増える1組を交換。増えなければ維持。",
-             *summarize(results), "元の配置／3数字／4数字の順（括弧内は最多の本数字一致数）"]
+             "同じ35数字で最大1組を交換。3・4数字は同時出現数、5等以上特化は同じ口で本数字4個以上が一致した回数を最大化。",
+             *summarize(results), "元の配置／3数字／4数字／5等以上特化の順（括弧内は最多の本数字一致数）"]
     for t, scores in sorted(results.items(), reverse=True):
         grades = [("落選" if rank == 7 else f"{rank}等") + f"（{hits}個）" for rank, hits in scores]
         lines.append(f"第{t}回 " + "／".join(grades))
@@ -116,5 +160,7 @@ if __name__ == "__main__":
     print("直前104回の本数字から3個組または4個組の出現数を集計。異なる口の数字交換490通りを調べ、"
           "5口内の出現数合計が最も増える交換を1回実施。同点は口番号・数字の昇順で先頭を選び、"
           "増加しなければ元の配置を維持。結果は探索的な比較で、将来の改善を保証しません。\n")
+    print("5等以上特化は同じ490通りと交換なしを比較し、直前104回で本数字4個以上が同じ口に"
+          "集まる回数を最大化します。1回の抽選は最大1点で、ボーナス数字は学習に使いません。\n")
     for line in summarize(replay(read_csv(Path("loto7.csv")))):
         print("- " + line)

@@ -37,10 +37,11 @@ def test_only_prior_draws_in_both_models(monkeypatch):
         return base
 
     monkeypatch.setattr(study, "optimize", observe)
+    monkeypatch.setattr(study, "optimize_fifth", lambda base, past: observe(base, past, 5))
     assert list(study.replay(history[::-1])) == [105, 106]
-    assert calls[0] == calls[1] and calls[2] == calls[3]
+    assert calls[0] == calls[1] == calls[2] and calls[3] == calls[4] == calls[5]
     assert calls[0][1] == [BASE[0]]*104
-    assert calls[2][1] == [BASE[0]]*103 + [BASE[1]]
+    assert calls[3][1] == [BASE[0]]*103 + [BASE[1]]
     assert not study.replay(history[1:105])
     with pytest.raises(ValueError):
         study.replay(history + history[:1])
@@ -52,7 +53,47 @@ def test_official_report_filters_overlaps_and_checks_grades():
     rows = [dict(predicted_numbers=" ".join(map(str, ticket)), actual_main_numbers="1 2 3 4 5 6 7",
                  actual_bonus_numbers="36 37", grade="1等" if i == 0 else "はずれ")
             for i, ticket in enumerate(BASE)]
-    assert study.replay(history, {105: rows}) == {105: [(1, 7)]*3}
+    assert study.replay(history, {105: rows}) == {105: [(1, 7)]*4}
     assert not study.replay(history, {105: [rows[0]]*5})
     rows[0]["grade"] = "はずれ"
     assert "集計保留" in study.official_report({105: rows}, history)[0]
+
+
+def test_fifth_matches_exhaustive_draw_scoring():
+    from itertools import combinations
+    from random import Random
+
+    rng = Random(710)
+    past = [set(rng.sample(range(1, 38), 7)) for _ in range(104)]
+
+    def score(layout):
+        return sum(any(len(draw.intersection(ticket)) >= 4 for ticket in layout) for draw in past)
+
+    candidates = [BASE]
+    for i, j in combinations(range(5), 2):
+        for x in BASE[i]:
+            for y in BASE[j]:
+                layout = list(BASE)
+                layout[i] = tuple(sorted(y if n == x else n for n in BASE[i]))
+                layout[j] = tuple(sorted(x if n == y else n for n in BASE[j]))
+                candidates.append(tuple(layout))
+    assert len(candidates) == 491
+    result = study.optimize_fifth(BASE, past)
+    assert result == tuple(max(candidates, key=score))
+    assert score(result) > score(BASE)
+    assert sorted(chain.from_iterable(result)) == list(range(1, 36))
+
+
+def test_fifth_no_extra_weight_for_five_or_more_hits():
+    past = [(1, 2, 3, 4, 8, 15, 22)] * 104
+    assert study.optimize_fifth(BASE, past) == tuple(BASE)
+    with pytest.raises(ValueError):
+        study.optimize_fifth(BASE, past[:-1])
+    with pytest.raises(ValueError):
+        study.optimize_fifth([BASE[0]] * 5, past)
+
+
+def test_fifth_paired_counts_ignore_changes_within_grade_band():
+    rows = {i: [(before, 0)] * 3 + [(after, 0)]
+            for i, (before, after) in enumerate([(7, 5), (6, 4), (5, 6), (5, 1)])}
+    assert "特化のみ 2回・元のみ 1回・差 +25.00ポイント" in study.summarize(rows)[-1]
