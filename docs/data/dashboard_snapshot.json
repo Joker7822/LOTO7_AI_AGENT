@@ -1,8 +1,8 @@
 {
   "version": "loto7-ops-snapshot-v1",
-  "generated_at_jst": "2026-12-29T17:17:58+09:00",
-  "source_commit": "667d3dda4f31b8678e64d9c3c197295667ba8e68",
-  "state_hashes_sha256": "8668c2e642c06621dbe8595ffc92a43f95177a4a2d24aaca20b2e701d1f726ac",
+  "generated_at_jst": "2026-12-29T19:01:05+09:00",
+  "source_commit": "4d5c731cc4cb356c11ccbf34d80a8d9786ab5925",
+  "state_hashes_sha256": "b5bdfa0ed51d10fde04ad03a5f246eb32f300a67bbc813d1af8fb8659c776b2f",
   "sources": {
     "source": {
       "status": "ok",
@@ -34,7 +34,7 @@
     },
     "council": {
       "overall": "watch",
-      "checked_at_jst": "2026-12-29T12:16:57+09:00",
+      "checked_at_jst": "2026-12-29T17:20:06+09:00",
       "roles": {
         "data_steward": {
           "status": "watch",
@@ -204,13 +204,13 @@
     {
       "file": "continuous_loto7_v4.yml",
       "label": "継続研究",
-      "health": "running",
-      "status": "in_progress",
-      "conclusion": null,
+      "health": "block",
+      "status": "completed",
+      "conclusion": "failure",
       "run_id": 52479971330,
       "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/52479971330",
-      "updated_at": "2026-12-29T08:16:22Z",
-      "recent_failure_count": 2
+      "updated_at": "2026-12-29T08:20:04Z",
+      "recent_failure_count": 3
     },
     {
       "file": "continuous_learning_agent.yml",
@@ -218,9 +218,9 @@
       "health": "ok",
       "status": "completed",
       "conclusion": "success",
-      "run_id": 52258610487,
-      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/52258610487",
-      "updated_at": "2026-12-28T08:41:49Z",
+      "run_id": 52484000955,
+      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/52484000955",
+      "updated_at": "2026-12-29T08:44:24Z",
       "recent_failure_count": 0
     },
     {
@@ -262,9 +262,9 @@
       "health": "ok",
       "status": "completed",
       "conclusion": "success",
-      "run_id": 52468458475,
-      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/52468458475",
-      "updated_at": "2026-12-29T06:58:51Z",
+      "run_id": 52485043632,
+      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/52485043632",
+      "updated_at": "2026-12-29T08:52:06Z",
       "recent_failure_count": 0
     },
     {
@@ -1282,7 +1282,7 @@
   },
   "research_health": {
     "version": "dashboard-research-health-v1",
-    "checked_at": "2026-12-29T17:17:58+09:00",
+    "checked_at": "2026-12-29T19:01:05+09:00",
     "status": "available",
     "forecast_skill_established": false,
     "production_change_authorized": false,
@@ -1533,12 +1533,12 @@
   "limitations": "Read-only point-in-time repository state; API run statuses sampled separately. Historical charts never constitute prospective proof. No Production promotion.",
   "operations_plan": {
     "version": "agent-operations-command-center-v1",
-    "source_commit": "667d3dda4f31b8678e64d9c3c197295667ba8e68",
-    "snapshot_generated_at_jst": "2026-12-29T17:17:58+09:00",
-    "computed_at_jst": "2026-12-29T08:17:58+00:00",
-    "overall": "watch",
+    "source_commit": "4d5c731cc4cb356c11ccbf34d80a8d9786ab5925",
+    "snapshot_generated_at_jst": "2026-12-29T19:01:05+09:00",
+    "computed_at_jst": "2026-12-29T10:01:05+00:00",
+    "overall": "block",
     "counts": {
-      "block": 0,
+      "block": 1,
       "watch": 2,
       "info": 1
     },
@@ -1557,6 +1557,19 @@
       }
     },
     "tasks": [
+      {
+        "id": "6307533a9f97596f",
+        "priority": "block",
+        "code": "WORKFLOW_FAILED:continuous_loto7_v4.yml",
+        "owner": "研究復旧エージェント",
+        "title": "継続研究：最新実行が失敗",
+        "detail": "直近の実行が失敗しています。過去の修正だけで復旧済みとは判定しません。",
+        "evidence": "52479971330",
+        "recommended_action": "研究CIの直近ログを確認し、修正後の実行を別途検証してください。",
+        "requires_existing_workflow_or_human_review": true,
+        "autonomous_mutation_allowed": false,
+        "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/52479971330"
+      },
       {
         "id": "bef623a2503719e7",
         "priority": "watch",
