@@ -815,6 +815,8 @@ def render_results(
     lines[4:4]=grade_summary(complete_draws,excluded)+[""]+loss_summary(losses)+[""]
     if history is not None:
         lines.extend(exclusion_summary(issued, history) + [""])
+        from research.layout_swap_replay import official_report
+        lines.extend(official_report(issued, history) + [""])
     roi=(total_win/total_cost*100) if total_cost else 0.0
     lines += [
         "="*80,f"照合済み購入額: {total_cost:,}円",f"確認済み当選額: {total_win:,}円",

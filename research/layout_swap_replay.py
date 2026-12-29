@@ -1,0 +1,120 @@
+"""Retrospective 35-number layout study. Does not issue or select production tickets."""
+from collections import Counter
+from itertools import combinations
+from pathlib import Path
+from random import Random
+
+from audit_ledger import grade_ticket, nums, read_csv, rno
+
+WINDOW = 104
+LABELS = ("元の配置", "3数字", "4数字")
+
+
+def optimize(tickets, past, size):
+    """Find the best strictly improving cross-ticket swap; ties keep the first."""
+    if size not in (3, 4) or len(past) != WINDOW:
+        raise ValueError("expected triples or quartets and 104 prior draws")
+    base = tuple(tuple(sorted(ticket)) for ticket in tickets)
+    if (len(base) != 5 or any(len(ticket) != 7 for ticket in base)
+            or len(set().union(*base) & set(range(1, 38))) != 35):
+        raise ValueError("expected 35 distinct numbers")
+    counts = Counter(group for draw in past for group in combinations(sorted(draw), size))
+
+    def score(ticket):
+        return sum(counts.get(group, 0) for group in combinations(ticket, size))
+
+    initial = list(map(score, base))
+    best, gain = base, 0
+    for i, j in combinations(range(5), 2):
+        a, b = set(base[i]), set(base[j])
+        for x in base[i]:
+            for y in base[j]:
+                left = tuple(sorted(a - {x} | {y}))
+                right = tuple(sorted(b - {y} | {x}))
+                delta = score(left) + score(right) - initial[i] - initial[j]
+                if delta > gain:
+                    candidate = list(base)
+                    candidate[i], candidate[j] = left, right
+                    best, gain = tuple(candidate), delta
+    return best
+
+
+def outcome(layout, main, bonus):
+    tickets = [grade_ticket(ticket, main, bonus) for ticket in layout]
+    rank = min(7 if g == "はずれ" else int(g[0]) for _, _, g in tickets)
+    return rank, max(m for m, _, _ in tickets)
+
+
+def replay(history, issued=None):
+    draws = {}
+    for row in history:
+        t = rno(row.get("回別"))
+        main, bonus = nums(row.get("本数字")), nums(row.get("ボーナス数字"))
+        if (not t or t in draws or len(main) != 7 or len(bonus) != 2
+                or len(set(main + bonus) & set(range(1, 38))) != 9):
+            raise ValueError("invalid draw history")
+        draws[t] = main, bonus
+
+    results = {}
+    for t in sorted(draws if issued is None else issued):
+        if t not in draws or any(i not in draws for i in range(t-WINDOW, t)):
+            continue
+        main, bonus = draws[t]
+        if issued is None:
+            numbers = Random(t).sample(range(1, 38), 35)
+            base = [numbers[i:i+7] for i in range(0, 35, 7)]
+        else:
+            rows = issued[t]
+            base = [nums(r.get("predicted_numbers")) for r in rows]
+            if (len(base) != 5 or any(len(ticket) != 7 for ticket in base)
+                    or len(set().union(*base) & set(range(1, 38))) != 35):
+                continue
+            for ticket, row in zip(base, rows):
+                if (sorted(nums(row.get("actual_main_numbers"))) != sorted(main)
+                        or sorted(nums(row.get("actual_bonus_numbers"))) != sorted(bonus)
+                        or grade_ticket(ticket, main, bonus)[2] != row.get("grade")):
+                    raise ValueError("reconciliation mismatch")
+        past = [draws[i][0] for i in range(t-WINDOW, t)]
+        layouts = [base, optimize(base, past, 3), optimize(base, past, 4)]
+        results[t] = [outcome(layout, main, bonus) for layout in layouts]
+    return results
+
+
+def summarize(results):
+    if not results:
+        return ["比較可能な回なし"]
+    lines = [f"第{min(results)}〜{max(results)}回のうち{len(results)}回（各回の最高等級で比較）"]
+    for i, label in enumerate(LABELS):
+        ranks = [row[i][0] for row in results.values()]
+        rates = [f"{k}等以上 {sum(r <= k for r in ranks)}/{len(ranks)}" for k in (6, 5, 4)]
+        better = sum(row[i][0] < row[0][0] for row in results.values())
+        worse = sum(row[i][0] > row[0][0] for row in results.values())
+        change = f"・元より上昇 {better}回、低下 {worse}回、同じ {len(ranks)-better-worse}回" if i else ""
+        lines.append(label + " " + "・".join(rates) + change)
+    return lines
+
+
+def official_report(issued, history):
+    try:
+        results = replay(history, issued)
+    except ValueError:
+        return ["【配置の研究】抽選履歴または照合の不整合により集計保留"]
+    lines = ["【配置の研究】正式5口が35数字で直前104回が揃う回のみ。研究結果の自動採用なし。",
+             "同じ35数字で過去の同時出現回数の合計が最も増える1組を交換。増えなければ維持。",
+             *summarize(results), "元の配置／3数字／4数字の順（括弧内は最多の本数字一致数）"]
+    for t, scores in sorted(results.items(), reverse=True):
+        grades = [("落選" if rank == 7 else f"{rank}等") + f"（{hits}個）" for rank, hits in scores]
+        lines.append(f"第{t}回 " + "／".join(grades))
+    return lines
+
+
+if __name__ == "__main__":
+    print("# 35数字の配置比較（過去検証）\n")
+    print("再実行はリポジトリ直下で `python -m research.layout_swap_replay`。\n")
+    print("各回の回号を乱数シードとして37数字から35数字を重複なく選び、順に7個ずつ配置。"
+          "正式発行とは別の比較実験です。各方式は同じ初期配置から開始します。\n")
+    print("直前104回の本数字から3個組または4個組の出現数を集計。異なる口の数字交換490通りを調べ、"
+          "5口内の出現数合計が最も増える交換を1回実施。同点は口番号・数字の昇順で先頭を選び、"
+          "増加しなければ元の配置を維持。結果は探索的な比較で、将来の改善を保証しません。\n")
+    for line in summarize(replay(read_csv(Path("loto7.csv")))):
+        print("- " + line)
