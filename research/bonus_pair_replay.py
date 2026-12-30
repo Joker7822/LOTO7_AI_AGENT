@@ -10,7 +10,8 @@ from production_roi_cooccurrence35_v4 import candidate_from_canonical_rows
 from production_subset32 import rank_prefix, resolve_layout_rank
 
 
-def replay(rows):
+def prepared_layouts(rows):
+    """Share the original v4 order and final seats before grading a draw."""
     if len(rows) <= WARMUP:
         raise ValueError("insufficient completed draws")
     main, bonus, _ = training_arrays_from_canonical_rows(rows)
@@ -24,11 +25,16 @@ def replay(rows):
         base = candidate_from_canonical_rows(rows[:i], order)[0]
         baskets = {"base": base, "previous": fixed_tickets(order, before[2], base)[0],
                    "bonus": fixed_tickets(order, pair, base)[0]}
-        observed = rows[i]
+        yield i+1, order, baskets
+
+
+def replay(rows):
+    for target, _, baskets in prepared_layouts(rows):
+        observed = rows[target-1]
         hits = ledger.nums(observed["本数字"])
         extras = ledger.nums(observed["ボーナス数字"])
         grades = {k: score(v, hits, extras, observed) for k, v in baskets.items()}
-        yield i+1, baskets, grades
+        yield target, baskets, grades
 
 
 if __name__ == "__main__":

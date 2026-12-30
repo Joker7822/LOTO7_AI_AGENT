@@ -12,6 +12,15 @@ LOTO7履歴を使って研究モデルを**待ち時間なしで連続探索**�
 
 [本番方式と検証手順](PRODUCTION_DISJOINT35_POLICY.md) ｜ [比較状況](STATUS.md) ｜ [最新の正式発行状況](loto7_agent_output/latest_prediction.txt)
 
+### 除外2数字の研究（2026年12月30日更新）
+
+[7方式の比較と全666候補の検証](research/fixed_pair_study.md) ｜ [再現コード](research/fixed_pair_study.py)
+
+第125〜708回の584回を対象に、各回で交換前の5口を共通にして除外する2数字を比較しました。
+6等以上の回数は案Aが115回、固定5口の当落を学習する方式が113回でした。
+案Aの落選469回のうち325回は、本番の交換手順では666候補全てが落選しました。
+本数字を全て残す回数が最多の方式も6等以上は107回にとどまりました。今回の研究から本番の変更は行いません。
+
 ### 配置の研究（2026年12月30日更新）
 
 [配置の検証結果と計算方法](research/layout_swap_replay.md) ｜ [正式発行後の照合](loto7_agent_output/prediction_results.txt)

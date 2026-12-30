@@ -53,3 +53,13 @@ test("render progress for Plan A only and keep older snapshots readable",()=>{
   assert.equal(progress.value,1);
   assert.ok(nodes.some(n=>n.text==="0 / 1"));
 });
+
+test("historical pair comparison stays separate from current official results",()=>{
+  const page=readFileSync(new URL("../index.html",import.meta.url),"utf8");
+  const start=page.indexOf('id="fixed-pair-study"');
+  assert.ok(start>page.indexOf('id="layout-results"'));
+  const card=page.slice(start,page.indexOf("</details>",start));
+  assert.match(card,/第125〜708回/);
+  assert.match(card,/抽せん後の集計/);
+  assert.match(card,/research\/fixed_pair_study\.md/);
+});

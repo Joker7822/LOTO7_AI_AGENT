@@ -641,7 +641,10 @@ function renderR25Oos(ops){
     set("r25-"+a.toLowerCase(),p?.roi==null?"未採点":(p.roi*100).toFixed(2)+"%（"+formatInt(p.payout)+"円 / "+formatInt(p.cost)+"円）");
   }
   const list=a=>a.length?a.map(t=>"第"+t+"回").join("、"):"なし";
-  set("r25-issues",r.integrity===true?"凍結漏れ："+list(r.missed)+" ／ 採点待ち："+list(r.ungraded)+" ／ 払戻未確認："+list(r.incomplete):"研究証拠を確認できません。");
+  const gaps=r.missed.length?"　抽せん前の記録がない回は補完できないため、固定期間の26回分は揃いません。":"";
+  set("r25-issues",r.integrity===true?
+    "事前記録なし "+list(r.missed)+" ／ 採点待ち "+list(r.ungraded)+" ／ 払戻未確認 "+list(r.incomplete)+gaps:
+    "研究証拠を確認できません。");
 }
 function renderProspective(ops){
   const host=clear("prospective-trends");
