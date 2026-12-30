@@ -1,13 +1,13 @@
 {
   "version": "loto7-ops-snapshot-v1",
-  "generated_at_jst": "2026-12-30T11:17:08+09:00",
-  "source_commit": "f0e03eb5418e71454a75f67730eeca527cfaf0a4",
-  "state_hashes_sha256": "baaf5af3e723dc4257bb19514062c84afff702a1000622e02689a35ba2308ec3",
+  "generated_at_jst": "2026-12-30T11:20:21+09:00",
+  "source_commit": "ff41de8624075411bf52591ce295ae170497c0b8",
+  "state_hashes_sha256": "c646cafedb78d8aa404b363c209c4fa1826a0d8960da3a7ba4a16d9ac6e1dc23",
   "sources": {
     "source": {
       "status": "ok",
       "verification": "verified_two_result_sources",
-      "checked_at_jst": "2026-12-30T11:11:50+09:00",
+      "checked_at_jst": "2026-12-30T11:18:48+09:00",
       "latest": {
         "round": 709,
         "date": "2026-12-25",
@@ -204,12 +204,12 @@
     {
       "file": "continuous_loto7_v4.yml",
       "label": "継続研究",
-      "health": "running",
-      "status": "in_progress",
-      "conclusion": null,
+      "health": "ok",
+      "status": "completed",
+      "conclusion": "success",
       "run_id": 52661408455,
       "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/52661408455",
-      "updated_at": "2026-12-30T02:16:30Z",
+      "updated_at": "2026-12-30T02:18:57Z",
       "recent_failure_count": 1
     },
     {
@@ -259,12 +259,12 @@
     {
       "file": "agent_role_council.yml",
       "label": "役割監査",
-      "health": "ok",
-      "status": "completed",
-      "conclusion": "success",
-      "run_id": 52660789080,
-      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/52660789080",
-      "updated_at": "2026-12-30T02:16:08Z",
+      "health": "running",
+      "status": "in_progress",
+      "conclusion": null,
+      "run_id": 52661768927,
+      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/52661768927",
+      "updated_at": "2026-12-30T02:19:06Z",
       "recent_failure_count": 0
     },
     {
@@ -1025,45 +1025,8 @@
     "status": "stale_or_unsafe"
   },
   "research_priorities": {
-    "status": "audited_research_plan",
-    "research_mode": "WAIT_FOR_NEW_DATA",
-    "source_two_verified": true,
-    "total_tasks": 3,
-    "counts": {
-      "block": 1,
-      "watch": 0,
-      "info": 2
-    },
-    "tasks": [
-      {
-        "priority": "block",
-        "lane": "prospective_integrity",
-        "owner": "oos_custodian",
-        "title": "旧検証の安全停止を維持",
-        "reason": "第701回の事前凍結記録がありません。",
-        "next_step": "過去の採点・再凍結は禁止。独立検証と分けて管理します。",
-        "safe_autonomous_action": "report_only"
-      },
-      {
-        "priority": "info",
-        "lane": "prospective_integrity",
-        "owner": "oos_custodian",
-        "title": "独立検証・第710回",
-        "reason": "事前凍結済み・結果待ち",
-        "next_step": "専用処理の結果を確認します。予測優位性は未確立です。",
-        "safe_autonomous_action": "report_only"
-      },
-      {
-        "priority": "info",
-        "lane": "bibliography",
-        "owner": "literature_verifier",
-        "title": "文献の書誌情報を巡回照合",
-        "reason": "監査記録の更新後は以前の一致判定を継承しません。",
-        "next_step": "CrossrefとOpenAlexで書誌情報を照合します。手法の採用は保留します。",
-        "safe_autonomous_action": "report_only"
-      }
-    ],
-    "promotion_authorized": false
+    "status": "stale_or_unsafe",
+    "tasks": []
   },
   "prediction_metrics": {
     "version": "prediction-metrics-scorecard-v1",
@@ -1304,7 +1267,7 @@
   },
   "research_health": {
     "version": "dashboard-research-health-v1",
-    "checked_at": "2026-12-30T11:17:08+09:00",
+    "checked_at": "2026-12-30T11:20:21+09:00",
     "status": "available",
     "forecast_skill_established": false,
     "production_change_authorized": false,
@@ -1361,7 +1324,7 @@
             "last_activity_at": null
           },
           "priority_queue": {
-            "status": "CURRENT",
+            "status": "STALE_SAFETY_HELD",
             "round": 709,
             "pending_target": null,
             "last_activity_at": null
@@ -1598,9 +1561,9 @@
   "limitations": "Read-only point-in-time repository state; API run statuses sampled separately. Historical charts never constitute prospective proof. No Production promotion.",
   "operations_plan": {
     "version": "agent-operations-command-center-v1",
-    "source_commit": "f0e03eb5418e71454a75f67730eeca527cfaf0a4",
-    "snapshot_generated_at_jst": "2026-12-30T11:17:08+09:00",
-    "computed_at_jst": "2026-12-30T02:17:08+00:00",
+    "source_commit": "ff41de8624075411bf52591ce295ae170497c0b8",
+    "snapshot_generated_at_jst": "2026-12-30T11:20:21+09:00",
+    "computed_at_jst": "2026-12-30T02:20:21+00:00",
     "overall": "watch",
     "counts": {
       "block": 0,
