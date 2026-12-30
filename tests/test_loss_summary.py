@@ -1,6 +1,7 @@
 import pytest
 
-from audit_ledger import PRED_FIELDS, loss_detail, loss_summary, render_results, write_csv
+from audit_ledger import PRED_FIELDS, write_csv
+from prediction_report import loss_detail, loss_summary, render_results
 
 
 def losing_rows():

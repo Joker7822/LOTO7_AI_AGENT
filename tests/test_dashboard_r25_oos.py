@@ -54,3 +54,25 @@ def test_same_set_aggregation_and_privacy(tmp_path,monkeypatch):
     assert result["arms"]["R25"]["roi"]==1
     assert result["authorizes_promotion"] is False
     assert "SECRET" not in json.dumps(result) and "tickets" not in result
+
+
+def test_registered_ledger_identity_and_missing_draws_are_independent(tmp_path):
+    """Changes to reporting must not mask a missed freeze or relax file checks."""
+    import shutil
+
+    manifest = Path("research/r25_oos/registration.json")
+    for file in [manifest, *map(Path, json.loads(manifest.read_text())["file_git_blobs"])]:
+        (tmp_path / file).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(file, tmp_path / file)
+    (tmp_path / "prediction_report.py").write_text("# independent report\n")
+    at = datetime(2026, 12, 30, 12, tzinfo=d.JST)
+    actual, _ = d.project(tmp_path, source(709), at)
+    assert actual["registration_integrity"] is True
+    assert actual["status"] == "attention"
+    assert actual["missed_freeze_targets"] == [708, 709]
+    assert actual["frozen"] == actual["graded"] == 0
+    assert actual["authorizes_promotion"] is False
+    with (tmp_path / "audit_ledger.py").open("a") as stream:
+        stream.write("\n")
+    changed, hashes = d.project(tmp_path, source(709), at)
+    assert changed["status"] == "invalid_or_unverified" and not hashes

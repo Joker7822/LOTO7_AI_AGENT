@@ -60,6 +60,7 @@ jobs:
             --tickets-csv loto7_agent_output/candidate_tickets.csv \
             --out-dir loto7_agent_output \
             --status-md STATUS.md
+          python prediction_report.py --loto-csv loto7.csv --out-dir loto7_agent_output
 
           # Read-only fail-closed gate before any persisted or external payload.
           python production_ticket_geometry35.py --verify-canonical \

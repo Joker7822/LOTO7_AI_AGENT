@@ -1,6 +1,7 @@
 import pytest
 
-from audit_ledger import grade_summary, grade_ticket, render_results, write_csv, PRED_FIELDS
+from audit_ledger import grade_ticket, write_csv, PRED_FIELDS
+from prediction_report import grade_summary, render_results
 
 
 def test_thresholds_count_draws_once_and_tickets_separately():

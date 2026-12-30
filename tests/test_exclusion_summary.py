@@ -1,6 +1,7 @@
 import pytest
 
-from audit_ledger import exclusion_summary, exclusion_choices, fmt
+from audit_ledger import fmt
+from prediction_report import exclusion_summary, exclusion_choices
 
 
 def history():

@@ -39,6 +39,7 @@ on:
       - "loto7_evolving_agent.py"
       - "agent_role_council.py"
       - "audit_ledger.py"
+      - "prediction_report.py"
       - "dashboard_status_snapshot.py"
       - "always_on_accuracy_agent.py"
       - "future_holdout_evidence.py"
@@ -284,6 +285,7 @@ jobs:
               --tickets-csv loto7_agent_output/candidate_tickets.csv \
               --out-dir loto7_agent_output \
               --status-md STATUS.md
+            python prediction_report.py --loto-csv loto7.csv --out-dir loto7_agent_output
 
             python v4_status.py \
               --status STATUS.md \

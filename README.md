@@ -335,8 +335,15 @@ python audit_ledger.py \
   --tickets-csv loto7_agent_output/candidate_tickets.csv \
   --out-dir loto7_agent_output \
   --status-md STATUS.md
+python prediction_report.py --loto-csv loto7.csv --out-dir loto7_agent_output
 python v4_status.py
 ```
+
+### 台帳と集計の分離（2026年12月30日）
+
+R25の事前登録対象である `audit_ledger.py` は登録時の内容を維持します。台帳照合を終えたら `python prediction_report.py` で等級別成績、落選内訳、除外数字、配置比較を含む `prediction_results.txt` を生成します。集計は照合済みCSVを読み取り、台帳と事前記録を更新しません。
+
+R25の検証は `python -m research.r25_prospective --mode verify` で行います。第708〜733回の固定期間で事前記録が欠けた回は欠測のまま扱い、結果判明後の補完や期間延長は行いません。
 
 ## 注意
 

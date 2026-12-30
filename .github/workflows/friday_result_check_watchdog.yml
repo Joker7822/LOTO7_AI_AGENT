@@ -88,6 +88,7 @@ jobs:
             fi
             python audit_ledger.py --loto-csv loto7.csv --tickets-csv loto7_agent_output/candidate_tickets.csv \
               --out-dir loto7_agent_output --status-md STATUS.md
+            python prediction_report.py --loto-csv loto7.csv --out-dir loto7_agent_output
             git diff --exit-code -- loto7_agent_output/predictions.csv loto7_agent_output/weekly_production_prediction_state.json
             python result_recovery_status.py --require-current
             git add -- loto7.csv STATUS.md loto7_agent_output/source_validation.json
