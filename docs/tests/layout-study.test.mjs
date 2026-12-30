@@ -63,3 +63,15 @@ test("historical pair comparison stays separate from current official results",(
   assert.match(card,/抽せん後の集計/);
   assert.match(card,/research\/fixed_pair_study\.md/);
 });
+
+test("multi-swap history shows both gained and lost draws outside live results",()=>{
+  const page=readFileSync(new URL("../index.html",import.meta.url),"utf8");
+  const start=page.indexOf('id="multi-swap-study"');
+  assert.ok(start>page.indexOf('</article>',page.indexOf('id="layout-results"')));
+  const card=page.slice(start,page.indexOf("</details>",start));
+  assert.match(card,/第125〜708回の過去再現/);
+  assert.match(card,/170回[\s\S]*121回/);
+  assert.match(card,/115 \/ 48 \/ 4回[\s\S]*122 \/ 50 \/ 5回[\s\S]*126 \/ 47 \/ 4回/);
+  assert.match(card,/35回[\s\S]*24回[\s\S]*将来の改善は未確認/);
+  assert.match(card,/research\/multi_swap_study\.md/);
+});

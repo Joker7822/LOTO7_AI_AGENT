@@ -268,6 +268,18 @@
           <p>残る144回には当たる候補がありました。これは抽せん後の集計です。事前にその候補を選べるかは未確認のため、本番の選択には使いません。</p>
           <div class="roi-evidence-links"><a href="https://github.com/Joker7822/LOTO7_AI_AGENT/blob/main/research/fixed_pair_study.md" target="_blank" rel="noopener noreferrer">7方式の比較と計算方法 ↗</a></div>
         </details>
+        <details class="panel incident-log" id="multi-swap-study">
+          <summary>本数字が7個そろっても外れた理由と、5口の並べ替え</summary>
+          <p>第125〜708回の過去再現です。案Aで本数字7個がそろった384回のうち、291回は全口落選しました。</p>
+          <div class="fact-row"><span>どの口も最多2個一致</span><b>170回</b></div>
+          <div class="fact-row"><span>3個一致の口にボーナスなし</span><b>121回</b></div>
+          <p>同じ35数字で、5等以上を学習したモデルの交換範囲を変えました。全584回のうち1口以上当たった回数を、6等以上・5等以上・4等以上の順で示します。</p>
+          <div class="fact-row"><span>案A（本番方式）</span><b>115 / 48 / 4回</b></div>
+          <div class="fact-row"><span>最大1個ずつ交換</span><b>122 / 50 / 5回</b></div>
+          <div class="fact-row"><span>最大2個ずつ交換</span><b>126 / 47 / 4回</b></div>
+          <p>最大2個ずつ交換した方式では、案Aで外れた35回が当たり、当たっていた24回が外れました。将来の改善は未確認です。本番の5口は変えません。</p>
+          <div class="roi-evidence-links"><a href="https://github.com/Joker7822/LOTO7_AI_AGENT/blob/main/research/multi_swap_study.md" target="_blank" rel="noopener noreferrer">落選の内訳と8方式の比較 ↗</a></div>
+        </details>
       </section>
 
       <section class="section" id="research-health" aria-labelledby="research-health-title">
