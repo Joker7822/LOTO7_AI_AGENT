@@ -1,10 +1,10 @@
 # Autonomous WATCH improvement (research-only, auditable)
 
-- Time UTC: 2026-12-30T18:40:34+00:00
-- Result: **research_fix_checked_only_not_production_resolved**
+- Time UTC: 2026-12-30T22:44:18+00:00
+- Result: **needs_existing_workflow_or_human_review**
 - Trusted source: True; round #709
 - Champion (unchanged): `baseline-5fdb8dc2ad`
-- Council evidence: fresh_read_only_review; snapshot 27c7222cc07cf2949b27210a240633cbed6d9bd3921379d353a8c0cc32510da9
+- Council evidence: fresh_read_only_review; snapshot 7c04d81cc5770b964afb4c4b056bb2684fb1eb8908d7f9e6eb609705318ef566
 - Budget: WAIT_FOR_NEW_DATA / 600/800
 
 ## PAIR_CONTEXT_INT8_OVERFLOW
@@ -18,6 +18,10 @@
 
 ## NO_EARLY_PORTFOLIO_CLAIM
 - Research action: **expected_wait_for_genuinely_future_verified_draws**
+- Waiting cannot be solved by inventing future lottery results.
+
+## DRAW_SCHEDULE_NOT_VERIFIED
+- Research action: **safety_escalation_not_automatically_resolved**
 - Waiting cannot be solved by inventing future lottery results.
 
 No automatic Champion promotion, retroactive freeze, optimizer budget
