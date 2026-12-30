@@ -12,6 +12,14 @@ LOTO7履歴を使って研究モデルを**待ち時間なしで連続探索**�
 
 [本番方式と検証手順](PRODUCTION_DISJOINT35_POLICY.md) ｜ [比較状況](STATUS.md) ｜ [最新の正式発行状況](loto7_agent_output/latest_prediction.txt)
 
+### 本番・案Aの除外2数字を自動照合（2026年12月30日導入）
+
+正式発行は重複なしの5口・35数字を継続します。[公開画面](https://joker7822.github.io/LOTO7_AI_AGENT/#production-exclusion)と[累積レポート](loto7_agent_output/prediction_results.txt)では、案Aが除外した2数字に本数字が何個含まれたか、同じ回に6等以上が当たったかを別々に集計します。
+
+第709回（2026年12月25日）は本数字7個がすべて残り、5口はすべて落選しました。この回は導入時に結果が分かっていたため、第710回以降の成績も分けて表示します。集計が予測を変更することはありません。
+
+[無作為選択との比較方法と運用条件](PRODUCTION_DISJOINT35_POLICY.md#本番での除外2数字の照合) ｜ [集計コード](production_exclusion.py)
+
 ### 5口で使う数字の重複と当せん確率（2026年12月30日集計）
 
 [9配置の比較・35数字が上限になる理由](research/overlap_study.md) ｜ [理論計算](research/overlap_probability.py) ｜ [過去再現](research/overlap_study.py)

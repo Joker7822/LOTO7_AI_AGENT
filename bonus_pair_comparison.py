@@ -32,21 +32,26 @@ def _portfolios(target, issued, state):
     baskets = verify_frozen(issued, state, target)
     when = stamp(state["published_at_jst"])
     if (not baskets or state["production_pair_fixed"]["version"] != VERSION
-            or state["target_round"] != f"第{target}回" or state["published"] is not True
-            or when.weekday() != 4 or not time(13) <= when.time() < time(17)
-            or not re.fullmatch(r"[0-9a-f]{64}", state["data_sha256"])
+            or state["target_round"] != f"第{target}回" or state["published"] is not True):
+        raise ValueError("invalid bonus-pair issuance")
+    verify_issue_events(target, issued, when, state["data_sha256"])
+    return baskets
+
+
+def verify_issue_events(target, issued, when, prefix):
+    if (when.weekday() != 4 or not time(13) <= when.time() < time(17)
+            or not re.fullmatch(r"[0-9a-f]{64}", prefix)
             or len({row["prediction_id"] for row in issued}) != 5):
         raise ValueError("invalid bonus-pair issuance")
     for row in issued:
         key = f"{target}|{row['ticket']}|{row['predicted_numbers']}|{row['prediction_created_at_jst']}"
         if (row["prediction_id"] != ledger.sha_text(key)[:20]
                 or stamp(row["prediction_created_at_jst"]) != when
-                or row["target_round"] != state["target_round"]
+                or row["target_round"] != f"第{target}回"
                 or row["base_round"] != f"第{target-1}回"
                 or row["target_draw_date_estimate"] != when.date().isoformat()
-                or row["data_sha256"] != state["data_sha256"]):
+                or row["data_sha256"] != prefix):
             raise ValueError("mismatched bonus-pair ledger")
-    return baskets
 
 
 def record_new_issue(out, target, issued, publication):
@@ -82,7 +87,8 @@ def score(basket, main, bonus, actual):
             "reference_yen": None if None in awards else sum(awards)}
 
 
-def _grade(target, data, issued, actual):
+def verified_baskets(target, data, issued):
+    """Require the original, pre-draw archive and its matching active ledger."""
     if not isinstance(data, dict):
         raise ValueError("invalid bonus-pair snapshot")
     digest = _hash({k: v for k, v in data.items() if k != "record_sha256"})
@@ -93,6 +99,20 @@ def _grade(target, data, issued, actual):
     baskets = _portfolios(target, issued, data["publication"])
     if _hash(baskets) != data["portfolio_sha256"]:
         raise ValueError("portfolio mismatch")
+    return baskets
+
+
+def _grade(target, data, issued, actual):
+    baskets = verified_baskets(target, data, issued)
+    confirmed = confirmed_numbers(target, issued, actual)
+    if confirmed is None:
+        return None
+    main, bonus = confirmed
+    return {arm: score(baskets[arm], main, bonus, actual) for arm in ARMS}
+
+
+def confirmed_numbers(target, issued, actual):
+    """Check the latest actual event, independently of the 26-draw comparison."""
     if not actual or actual.get("source_status") != "ok" or actual.get("source_verification") != TRUST:
         return None
     main, bonus = (ledger.nums(actual[k]) for k in ("main_numbers", "bonus_numbers"))
@@ -107,7 +127,7 @@ def _grade(target, data, issued, actual):
             or len(main) != 7 or len(bonus) != 2 or len(set(main+bonus)) != 9
             or not all(1 <= num <= 37 for num in main+bonus)):
         raise ValueError("invalid bonus-pair actual result")
-    return {arm: score(baskets[arm], main, bonus, actual) for arm in ARMS}
+    return main, bonus
 
 
 def summary(out: Path):

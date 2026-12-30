@@ -140,7 +140,7 @@ def exclusion_summary(issued, history):
 
     lines = ["【除外2数字の検証】成功は本数字を1個も除外しなかった回（当選率とは別指標）",
              f"無作為に2個選ぶ場合の成功率 {30*29/(37*36):.2%}（ボーナス対象外）",
-             f"正式5口で35数字を使用した回のみ。対象外 {len(issued)-len(actual)}回"]
+             f"旧方式を含む正式5口で35数字を使用した回のみ。対象外 {len(issued)-len(actual)}回"]
     if actual:
         lines.append(stats("正式発行", list(actual.values())))
 
@@ -171,7 +171,7 @@ def exclusion_summary(issued, history):
 
 def render_results(
     preds:Path,actuals:Path,recon_rows:List[Dict[str,str]],corrections:Optional[Path]=None,
-    history=None
+    history=None, *, loto_csv=None
 )->str:
     ps=active_prediction_rows(preds,corrections)
     by_t={}
@@ -228,6 +228,9 @@ def render_results(
         lines.append("")
     lines[4:4]=grade_summary(complete_draws,excluded)+[""]+loss_summary(losses)+[""]
     if history is not None:
+        from production_exclusion import project, report_lines
+        panel = project(preds.parent, loto_csv or preds.parent.parent / "loto7.csv")
+        lines.extend(report_lines(panel) + [""])
         lines.extend(exclusion_summary(issued, history) + [""])
         from research.layout_swap_replay import official_report
         lines.extend(official_report(issued, history) + [""])
@@ -254,7 +257,7 @@ def refresh(loto_csv: Path, out: Path) -> None:
     if not history:
         raise ValueError("missing draw history")
     report = render_results(preds, actuals, read_csv(recon), out / "prediction_corrections.csv",
-                            history=history)
+                            history=history, loto_csv=loto_csv)
     target = out / "prediction_results.txt"
     with NamedTemporaryFile(mode="w", dir=out, encoding="utf-8", delete=False) as stream:
         tmp = Path(stream.name)

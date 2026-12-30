@@ -497,6 +497,38 @@ export function normalizePredictionMetrics(value) {
   };
 }
 
+// One verified draw contributes one observation, even when several tickets win.
+// Keep a missing or inconsistent panel isolated from the rest of the dashboard.
+export function normalizeExclusion(v, source) {
+  const count=x=>Number.isSafeInteger(x)&&x>=0;
+  if(v?.version!=="production-exclusion-v1"||v.automatic_promotion!==false||
+     source?.status!=="ok"||source.verification!=="verified_two_result_sources"||
+     v.first!==709||!count(v.through)||v.through<708||v.through!==source.latest?.round||
+     !Array.isArray(v.counts)||v.counts.length!==3||!v.counts.every(count)||
+     !Array.isArray(v.waiting)||!Array.isArray(v.held))return null;
+  const unresolved=[...v.waiting,...v.held], pending=new Set(unresolved);
+  if(pending.size!==unresolved.length||unresolved.some(t=>!count(t)||t<709||t>v.through+1))return null;
+  const [kept,one,two]=v.counts, n=kept+one+two;
+  if(n+pending.size!==v.through-708+Number(pending.has(v.through+1))||
+     !count(v.wins)||!count(v.retained_wins)||v.retained_wins>kept||
+     v.retained_wins>v.wins||v.wins-v.retained_wins>one+two)return null;
+  const known=v.through>=709&&!pending.has(709);
+  if(known?!(count(v.initial_missed)&&v.counts[v.initial_missed]>0):v.initial_missed!==null)return null;
+  const last=v.last;
+  if(n){
+    let t=v.through;
+    while(pending.has(t))t--;
+    if(last?.round!==t||!count(last.missed)||!(v.counts[last.missed]>0)||typeof last.won!=="boolean"||
+       (t===709&&last.missed!==v.initial_missed)||
+       (t>709&&last.missed===v.initial_missed&&v.counts[last.missed]<2))return null;
+    const w=last.missed===0?v.retained_wins:v.wins-v.retained_wins;
+    if(last.won?w===0:w===(last.missed===0?kept:one+two))return null;
+  }else if(last!==null)return null;
+  return {n,kept,one,two,wins:v.wins,retainedWins:v.retained_wins,
+    waiting:v.waiting,held:v.held,future:n-Number(known),futureKept:kept-Number(v.initial_missed===0),
+    last:last&&{round:last.round,missed:last.missed,won:last.won}};
+}
+
 export function normalizePrizeTotals(value) {
   const empty={status:"unavailable"};
   if(!value || !["dashboard-prize-totals-v1","dashboard-prize-totals-v2"].includes(value.version))return {historical:empty,live:empty,liveV2:empty};
@@ -724,6 +756,7 @@ export function normalizeSnapshot(snapshot, now = new Date()) {
     methodReview: validateReview(snapshot.method_review,series.portfolio,outdated,snapshot.sources.champion?.model_version),
     reliability: reliabilityRows(snapshot.research_reliability, outdated),
     prizeTotals: normalizePrizeTotals(snapshot.prize_totals),
+    exclusion: normalizeExclusion(snapshot.production_exclusion,snapshot.sources.source),
     operationsPlan: { overall:plan.overall, counts:plan.counts, tasks:incidentTasks },
     healthyRuns: workflows.filter(x => x.health === "ok").length
   };

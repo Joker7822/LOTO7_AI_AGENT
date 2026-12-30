@@ -28,6 +28,7 @@ from public_recovered_prediction import preview as recovered_prediction_preview
 from dashboard_roi_cash_v2 import project_roi_cash_v2
 from dashboard_prize_totals import project as project_prize_totals
 from dashboard_r25_oos import project as project_r25_oos
+from production_exclusion import project as project_exclusion
 from dashboard_research_health import project as project_research_health
 from research_health_monitor import fetch_runs as fetch_research_runs
 from loto7_evolving_agent import fingerprint_file
@@ -620,6 +621,8 @@ def create_snapshot(root: Path, workflows: list[dict], *, now: datetime | None =
     moment = (now or datetime.now(JST)).astimezone(JST)
     r25, r25_hashes = project_r25_oos(root, sources["source"], moment)
     sha.update(r25_hashes)
+    exclusions = project_exclusion(out, root / "loto7.csv")
+    sha["production_exclusion"] = hashlib.sha256(json.dumps(exclusions, sort_keys=True).encode()).hexdigest()
     if r25.get("status") in ("attention", "invalid_or_unverified"):
         for item in workflow_rows:
             if item["file"] == "r25_prospective_oos.yml" and item.get("health") == "ok":
@@ -641,6 +644,7 @@ def create_snapshot(root: Path, workflows: list[dict], *, now: datetime | None =
         "prediction_metrics": metric_scorecard,
         "method_review": project_method_review(out, sources["source"]["latest"]["round"]),
         "r25_oos": r25,
+        "production_exclusion": exclusions,
         "research_health": project_research_health(root, research_runs, moment, sources["source"]["latest"]["round"]),
         "prize_totals": project_prize_totals(out, sources["source"], read_object(out / "weekly_production_prediction_state.json"), metric_scorecard),
         "limitations": "Read-only point-in-time repository state; API run statuses sampled separately. Historical charts never constitute prospective proof. No Production promotion.",

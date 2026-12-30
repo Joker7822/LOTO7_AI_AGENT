@@ -1,6 +1,6 @@
 import { WORKER_NAMES, AXIS_LABELS } from "./research-health.mjs?v=20261218-four-axis";
 import { predictionTabFromHash, predictionTabView } from "./prediction-tabs.mjs?v=20261227-dashboard";
-import { loadPublishedSnapshot, SERIES_TABS, sensitivity } from "./telemetry.mjs?v=20261227-dashboard";
+import { loadPublishedSnapshot, SERIES_TABS, sensitivity } from "./telemetry.mjs?v=20261230-exclusion";
 import {
   LEVEL_LABELS, buildView, percent, displayMetric, jstTimestamp as asJst
 } from "./model.mjs?v=20261227-dashboard";
@@ -826,6 +826,39 @@ function renderHistory(ops) {
   }
 }
 
+function renderExclusion(ops){
+  const panel=clear("exclusion-results");
+  if(!panel)return;
+  const d=ops?.exclusion;
+  if(!d){
+    panel.append(node("p","muted","正式発行と抽せん結果の照合データを確認できません。"));
+    return;
+  }
+  const {n,kept,one,two,last}=d;
+  panel.append(node("p","muted",(ops.outdated?"更新遅延中 · ":"")+"第709回からの正式発行分　照合済み "+n+"回"));
+  for(const [rounds,label] of [[d.waiting,"結果確認待ち"],[d.held,"記録不足・不一致で保留"]]){
+    if(rounds.length)panel.append(node("p","muted",label+"　"+rounds.map(t=>"第"+t+"回").join("、")));
+  }
+  if(!n)return;
+  const cards=node("div","layout-kpis");
+  const percentOf=(k,total)=>(100*k/total).toFixed(2)+"%";
+  for(const [title,value,note] of [
+    ["本数字7個を残した回",kept+" / "+n+"回",percentOf(kept,n)+" ／ 無作為 "+percentOf(435,666)],
+    ["除外した中の本数字",(one+2*two)+" / "+(2*n)+"個",percentOf(one+2*two,2*n)+" ／ 無作為 "+percentOf(7,37)],
+    ["6等以上が当たった回",d.wins+" / "+n+"回","うち7個を残した回 "+d.retainedWins+"回"]
+  ]){
+    const card=node("div");
+    card.append(node("span","",title),node("strong","",value),node("span","",note));
+    cards.append(card);
+  }
+  panel.append(cards,
+    node("p","","直近の照合　第"+last.round+"回　"+(last.missed?"本数字を"+last.missed+"個除外":"本数字7個を維持")+" ／ "+(last.won?"6等以上あり":"全5口落選")),
+    node("p","muted","除外した本数字の個数　0個 "+kept+"回 ／ 1個 "+one+"回 ／ 2個 "+two+"回"),
+    node("p","explain","第709回は集計開始時に結果が判明済みです。"+
+      (d.future?"第710回以降に本数字7個を残したのは"+d.future+"回中"+d.futureKept+"回です。":"第710回以降はまだ照合がありません。")+
+      "無作為の基準は37個から2個を選んだ場合です。本数字7個を残しても、5口への分かれ方で外れることがあります。途中の成績だけでは優位性を判断できません。"));
+}
+
 export function layoutData(live) {
   const d=live?.layout, n=live?.rounds;
   const valid=(x,max)=>Number.isSafeInteger(x)&&x>=0&&x<=max;
@@ -915,6 +948,7 @@ async function refresh(){
       " ／ 取得先: "+(loaded.source.includes("raw.githubusercontent.com")?"GitHub Raw":"GitHub Pages")+
       (ops.outdated?" ／ 更新遅延あり":""));
     renderLayout(ops);
+    renderExclusion(ops);
     renderPredictionTabs(ops,view);
     renderProgress(view);renderResearch(view);renderOperations(view);renderRoiCashV2(ops);renderIssuedPredictions(ops);renderRecoveredPrediction(ops);
     renderMethodReview(ops.methodReview,ops.recursiveReview);renderHistory(ops);renderResearchHealth(ops);renderWorkflowStatus(ops);renderR25Oos(ops);renderPredictionMetrics(ops);renderProspective(ops);renderScientific(ops);renderAlwaysOn(ops);renderResearchApplication(ops);renderResearchPriorities(ops);renderCommandCenter(ops);appendOperationalWarnings(ops);
@@ -943,6 +977,7 @@ async function refresh(){
     const list=clear("alert-list");list?.append(node("p","error-line",stage+": "+String(e.message||"監視情報の取得失敗")));
     renderRoiCashV2({roiCashV2:{status:"unavailable"}});
     renderLayout(null);
+    renderExclusion(null);
     renderPredictionTabs(null,null);
     renderIssuedPredictions({issuedPrediction:{status:"unavailable"}});
     renderRecoveredPrediction(null);
