@@ -1,0 +1,112 @@
+{
+  "prepared_at_jst": "2026-12-30T15:50:28+09:00",
+  "policy": {
+    "version": "plan-a-swap-ridge5-v1",
+    "first_target": 710,
+    "last_target": 734,
+    "baseline": "five officially frozen Plan A tickets",
+    "candidate": "rolling ridge for grade 5 or better, up to two numbers per side",
+    "update": "learn draw 709 once for initialization, then only after each decision",
+    "primary": "draws with at least one prize, candidate minus baseline",
+    "secondary": [
+      "draws with grade 5 or better",
+      "draws with grade 4 or better"
+    ],
+    "analysis": "once after all 25 draws, report paired counts and descriptive two-sided sign p",
+    "missing": "no backfill, no replacement, no partial inference",
+    "automatic_promotion": false
+  },
+  "inputs": {
+    "prefix_sha256": "5645d2f04ef2097b28657e8b99aa47a48726c24f42aab1b8ecbdff1f87be8e40",
+    "through_708": {
+      "n": 584,
+      "gram": [
+        [
+          594.0000000000002,
+          330.52099436007944,
+          48.48200736812992,
+          280.47350931972704,
+          161.8147808478826,
+          22.333946784203974
+        ],
+        [
+          330.52099436007944,
+          593.9999999999994,
+          104.26559361342572,
+          146.06685589257168,
+          287.1582578209654,
+          48.99714896005764
+        ],
+        [
+          48.48200736812992,
+          104.26559361342572,
+          594.0000000000018,
+          14.401706856348426,
+          35.72775966915422,
+          356.7995539427721
+        ],
+        [
+          280.47350931972704,
+          146.06685589257168,
+          14.401706856348426,
+          593.9999999999994,
+          308.61987790164795,
+          36.56425336318614
+        ],
+        [
+          161.8147808478826,
+          287.1582578209654,
+          35.72775966915422,
+          308.61987790164795,
+          594.0000000000001,
+          84.57447283574405
+        ],
+        [
+          22.333946784203974,
+          48.99714896005764,
+          356.7995539427721,
+          36.56425336318614,
+          84.57447283574405,
+          593.999999999999
+        ]
+      ],
+      "rhs": [
+        [
+          -2.5690499572599363,
+          -0.04755184708729869,
+          -0.12924889564284414
+        ],
+        [
+          -1.4573030007424772,
+          0.14185847828047207,
+          -0.0005893619484231617
+        ],
+        [
+          -0.7870742675858654,
+          0.5844097686326382,
+          0.23171200988872373
+        ],
+        [
+          -2.5050569964129155,
+          -1.4597169444144895,
+          -0.08082690654523937
+        ],
+        [
+          -0.49779185092525147,
+          -1.1584675328052705,
+          -0.0798736834583185
+        ],
+        [
+          0.7452871830714347,
+          0.47076177576081446,
+          -0.08670551222614975
+        ]
+      ]
+    },
+    "first_comparison_sha256": "100d108ce93c56ba8b48fa441faebcce7886d9490553ecd266f13e1075599d74"
+  },
+  "code_sha256": {
+    "research/multi_swap_study.py": "c7c67bee827abe469d1380c5a206d03d5e08603f44c51e75951d8f92b04682de",
+    "research/multi_swap_prospective.py": "717544f7fd614010986bd12d2a41fdae830bafe6381e34d145ecc2f611e977ba"
+  }
+}
