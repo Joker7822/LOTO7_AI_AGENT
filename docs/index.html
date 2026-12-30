@@ -8,7 +8,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://raw.githubusercontent.com; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>LOTO7 AI AGENT | LIVE DASHBOARD</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=20261229-layout">
+  <link rel="stylesheet" href="style.css?v=20261230-cash">
   <script type="module" src="app.js?v=20261230-pair-study"></script>
 </head>
 <body>
@@ -279,6 +279,22 @@
           <div class="fact-row"><span>最大2個ずつ交換</span><b>126 / 47 / 4回</b></div>
           <p>最大2個ずつ交換した方式では、案Aで外れた35回が当たり、当たっていた24回が外れました。将来の改善は未確認です。本番の5口は変えません。</p>
           <div class="roi-evidence-links"><a href="https://github.com/Joker7822/LOTO7_AI_AGENT/blob/main/research/multi_swap_study.md" target="_blank" rel="noopener noreferrer">落選の内訳と8方式の比較 ↗</a></div>
+        </details>
+        <details class="panel incident-log" id="layout-hit-cash">
+          <summary>当せん回数が多いほど、払戻額も増える？</summary>
+          <p>第125〜708回の584回を、毎回同じ35数字・5口で比較しました。各方式の比較費用は876,000円です。過去の公表額を使った仮想集計です。</p>
+          <table aria-label="学習目標・交換数別の当せん回数、黒字回数と参考払戻額">
+            <thead><tr><th scope="col">学習目標・交換数</th><th scope="col">当せん</th><th scope="col">黒字</th><th scope="col">参考払戻額</th><th scope="col">回収率</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">案A</th><td>115回</td><td>22回</td><td>171,900円</td><td>19.62%</td></tr>
+              <tr><th scope="row">5等以上・最大1個</th><td>122回</td><td>24回</td><td>187,400円</td><td>21.39%</td></tr>
+              <tr><th scope="row">5等以上・最大2個</th><td>126回</td><td>23回</td><td>184,100円</td><td>21.02%</td></tr>
+              <tr><th scope="row">当落と払戻・最大1個</th><td>120回</td><td>22回</td><td>167,800円</td><td>19.16%</td></tr>
+            </tbody>
+          </table>
+          <p>交換数は2口の間で1口あたりに入れ替える数字の上限です。当せんは6等以上が1口でも当たった回数、黒字は払戻額が5口分の1,500円を超えた回数です。</p>
+          <p>参考払戻額が最多の方式でも、122回の当せんのうち黒字は24回。全期間の参考収支は<strong>−688,600円</strong>でした。将来の改善は未確認です。本番は案Aを維持します。</p>
+          <div class="roi-evidence-links"><a href="https://github.com/Joker7822/LOTO7_AI_AGENT/blob/main/research/layout_hit_cash.md" target="_blank" rel="noopener noreferrer">7方式の内訳と高額当せんの影響 ↗</a></div>
         </details>
       </section>
 

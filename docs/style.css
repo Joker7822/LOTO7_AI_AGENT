@@ -303,10 +303,10 @@ html{scroll-padding-top:88px}
 .layout-kpis strong{display:block;color:var(--cyan);font-size:26px}
 .layout-kpis div:last-child strong{color:var(--text)}
 #layout-results h3{margin:24px 0 8px}
-#layout-results table{width:100%;margin:12px 0 20px;border-collapse:collapse;font-size:14px}
-#layout-results :is(th,td){text-align:right;border-bottom:1px solid var(--line2);padding:10px 4px}
-#layout-results th:first-child{text-align:left}
-#layout-results thead{color:var(--sub)}
+:is(#layout-results,#layout-hit-cash) table{width:100%;margin:12px 0 20px;border-collapse:collapse;font-size:14px}
+:is(#layout-results,#layout-hit-cash) :is(th,td){text-align:right;border-bottom:1px solid var(--line2);padding:10px 4px}
+:is(#layout-results,#layout-hit-cash) th:first-child{text-align:left}
+:is(#layout-results,#layout-hit-cash) thead{color:var(--sub)}
 #layout-results progress{display:block;width:100%;height:10px;accent-color:var(--cyan);margin:10px 0}
 .layout-focus{color:var(--cyan);overflow-wrap:anywhere}
 @media(max-width:650px){
@@ -314,6 +314,8 @@ html{scroll-padding-top:88px}
 .layout-kpis div{padding:10px;font-size:12px}
 .layout-kpis div:last-child{grid-column:1/-1;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .layout-kpis strong{font-size:20px}
-#layout-results table{font-size:12px}
-#layout-results :is(th,td){padding:9px 1px}
+:is(#layout-results,#layout-hit-cash) table{font-size:12px}
+:is(#layout-results,#layout-hit-cash) :is(th,td){padding:9px 1px}
 }
+#layout-hit-cash td{white-space:nowrap;font-variant-numeric:tabular-nums}
+#layout-hit-cash th[scope="row"]{font-weight:500;overflow-wrap:anywhere}

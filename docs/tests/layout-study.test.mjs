@@ -75,3 +75,22 @@ test("multi-swap history shows both gained and lost draws outside live results",
   assert.match(card,/35回[\s\S]*24回[\s\S]*将来の改善は未確認/);
   assert.match(card,/research\/multi_swap_study\.md/);
 });
+
+test("historical reference payouts match the study and stay outside live results",()=>{
+  const page=readFileSync(new URL("../index.html",import.meta.url),"utf8");
+  const start=page.indexOf('id="layout-hit-cash"');
+  assert.ok(start>page.indexOf('</article>',page.indexOf('id="layout-results"')));
+  const card=page.slice(start,page.indexOf("</details>",start));
+  assert.match(card,/第125〜708回[\s\S]*876,000円[\s\S]*仮想集計/);
+  assert.match(card,/黒字は24回[\s\S]*688,600円[\s\S]*将来の改善は未確認/);
+  assert.match(card,/research\/layout_hit_cash\.md/);
+  const report=readFileSync(new URL("../../research/layout_hit_cash.md",import.meta.url),"utf8");
+  const rows=[...card.matchAll(/<tr><th scope="row">([^<]+)<\/th><td>(\d+)回<\/td><td>(\d+)回<\/td><td>([\d,]+)円<\/td><td>([\d.]+)%<\/td><\/tr>/g)];
+  assert.equal(rows.length,4);
+  for(const [,name,hits,positive,paid,roi] of rows){
+    const line=report.split("\n").find(line=>line.startsWith("| "+name+" |"));
+    const cells=line.split("|").map(value=>value.trim());
+    assert.deepEqual([cells[2],cells[5],cells[6],cells[7]],[hits,positive,paid+"円",roi+"%"]);
+    assert.equal((Number(paid.replaceAll(",",""))/876000*100).toFixed(2),roi);
+  }
+});
