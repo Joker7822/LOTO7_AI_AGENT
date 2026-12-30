@@ -94,3 +94,28 @@ test("historical reference payouts match the study and stay outside live results
     assert.equal((Number(paid.replaceAll(",",""))/876000*100).toFixed(2),roi);
   }
 });
+
+test("both five-ticket overlap modes match the theory and historical results independently",()=>{
+  const page=readFileSync(new URL("../index.html",import.meta.url),"utf8");
+  const start=page.indexOf('id="overlap-study"');
+  assert.ok(start>page.indexOf('</article>',page.indexOf('id="layout-results"')));
+  const card=page.slice(start,page.indexOf("</details>",start));
+  assert.match(card,/id="overlap-pairs" type="radio"[^>]+checked/);
+  assert.match(card,/id="overlap-shared" type="radio"/);
+  assert.match(card,/第125〜708回の仮想集計/);
+  assert.match(card,/research\/overlap_study\.md/);
+  const report=readFileSync(new URL("../../research/overlap_study.md",import.meta.url),"utf8");
+  const groups=[...card.matchAll(/<tbody(?: class="([^"]+)")?>([\s\S]*?)<\/tbody>/g)];
+  assert.deepEqual(groups.map(g=>g[1]),[undefined,"overlap-pairs","overlap-shared"]);
+  const pct=raw=>Number.parseFloat(raw).toFixed(2)+"%";
+  groups.forEach(([,cls,body],index)=>{
+    const name=["案A","2口ずつ共有","少数に集中"][index];
+    const rows=[...body.matchAll(/<tr><th scope="row">(\d+)<\/th><td>([^<]+)<\/td><td>([^<]+)<\/td><td>(\d+)回<\/td><td>([^<]+)<\/td><\/tr>/g)];
+    assert.deepEqual(rows.map(r=>Number(r[1])),cls ? [32,30,25,20] : [35]);
+    for(const [,size,any,multi,hits,roi] of rows){
+      const [fair,history]=report.split("\n").filter(l=>l.startsWith(`| ${name} | ${size} | `))
+        .map(l=>l.split("|").map(v=>v.trim()));
+      assert.deepEqual([any,multi,hits,roi],[pct(fair[3]),pct(fair[4]),history[3],history[9]]);
+    }
+  });
+});

@@ -8,7 +8,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://raw.githubusercontent.com; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>LOTO7 AI AGENT | LIVE DASHBOARD</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=20261230-cash">
+  <link rel="stylesheet" href="style.css?v=20261230-overlap">
   <script type="module" src="app.js?v=20261230-pair-study"></script>
 </head>
 <body>
@@ -295,6 +295,43 @@
           <p>交換数は2口の間で1口あたりに入れ替える数字の上限です。当せんは6等以上が1口でも当たった回数、黒字は払戻額が5口分の1,500円を超えた回数です。</p>
           <p>参考払戻額が最多の方式でも、122回の当せんのうち黒字は24回。全期間の参考収支は<strong>−688,600円</strong>でした。将来の改善は未確認です。本番は案Aを維持します。</p>
           <div class="roi-evidence-links"><a href="https://github.com/Joker7822/LOTO7_AI_AGENT/blob/main/research/layout_hit_cash.md" target="_blank" rel="noopener noreferrer">7方式の内訳と高額当せんの影響 ↗</a></div>
+        </details>
+        <details class="panel incident-log" id="overlap-study">
+          <summary>5口で同じ数字を使うと、当せん確率はどう変わる？</summary>
+          <p>公平で各回が独立した抽せんでは、1口以上が当たる確率は重複のない35数字で最大の<strong>約18.97%</strong>です。重複させる数字の配り方を切り替えて比較できます。</p>
+          <fieldset>
+            <legend>数字の重複のさせ方</legend>
+            <input id="overlap-pairs" type="radio" name="overlap-method" value="pairs" checked>
+            <label for="overlap-pairs">2口ずつ共有</label>
+            <input id="overlap-shared" type="radio" name="overlap-method" value="shared">
+            <label for="overlap-shared">少数に集中</label>
+            <p class="overlap-pairs">重複する数字をそれぞれ2口で使います。20数字の場合は上位15数字を各2口で使います。</p>
+            <p class="overlap-shared">同じ数字を多くの口で使います。20数字の場合は上位3数字を全5口で、次の1数字を4口で使います。</p>
+            <table aria-label="使用数字数ごとの理論確率と仮想成績">
+              <thead>
+                <tr><th scope="col" rowspan="2">数字数</th><th scope="colgroup" colspan="2">理論確率</th><th scope="colgroup" colspan="2">過去584回</th></tr>
+                <tr><th scope="col">1口以上</th><th scope="col">2口以上</th><th scope="col">当せん</th><th scope="col">回収率</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">35</th><td>18.97%</td><td>0.16%</td><td>115回</td><td>19.62%</td></tr>
+              </tbody>
+              <tbody class="overlap-pairs">
+                <tr><th scope="row">32</th><td>18.81%</td><td>0.33%</td><td>113回</td><td>18.70%</td></tr>
+                <tr><th scope="row">30</th><td>18.69%</td><td>0.44%</td><td>102回</td><td>18.15%</td></tr>
+                <tr><th scope="row">25</th><td>18.42%</td><td>0.71%</td><td>92回</td><td>15.61%</td></tr>
+                <tr><th scope="row">20</th><td>17.78%</td><td>1.32%</td><td>97回</td><td>15.27%</td></tr>
+              </tbody>
+              <tbody class="overlap-shared">
+                <tr><th scope="row">32</th><td>18.64%</td><td>0.50%</td><td>117回</td><td>15.90%</td></tr>
+                <tr><th scope="row">30</th><td>18.28%</td><td>0.85%</td><td>102回</td><td>15.61%</td></tr>
+                <tr><th scope="row">25</th><td>16.65%</td><td>2.20%</td><td>88回</td><td>14.89%</td></tr>
+                <tr><th scope="row">20</th><td>14.37%</td><td>3.39%</td><td>76回</td><td>18.18%</td></tr>
+              </tbody>
+            </table>
+          </fieldset>
+          <p>理論確率は6等以上が同じ回に当たる口数別に示しています。過去の成績は第125〜708回の仮想集計です。1口以上が当たった回を数え、全口の参考払戻額を各方式の比較費用876,000円で割りました。</p>
+          <p>5口の組合せがすべて異なる場合、1等の確率はどの配置でも同じです。本番は案Aの35数字を維持します。</p>
+          <div class="roi-evidence-links"><a href="https://github.com/Joker7822/LOTO7_AI_AGENT/blob/main/research/overlap_study.md" target="_blank" rel="noopener noreferrer">確率の計算方法と9配置の比較 ↗</a></div>
         </details>
       </section>
 
