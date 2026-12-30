@@ -1,9 +1,9 @@
 # LOTO7 AI Agent — Role Council
 
-- checked JST: **2026-12-31T07:32:00+09:00**
+- checked JST: **2026-12-31T07:41:54+09:00**
 - latest round: **709**
 - overall: **WATCH**
-- input snapshot SHA256: 27c7222cc07cf2949b27210a240633cbed6d9bd3921379d353a8c0cc32510da9
+- input snapshot SHA256: 7c04d81cc5770b964afb4c4b056bb2684fb1eb8908d7f9e6eb609705318ef566
 - **Read-only advice; never promote, publish, freeze or backfill.**
 
 ## Role checks
@@ -13,7 +13,7 @@
 | prospective_signal_custodian | OK | V2_LOCK_AND_IMMUTABLE_HISTORY |
 | oos_risk_officer | WATCH | OOS_REFERENCE_CONSISTENCY, NO_EARLY_PORTFOLIO_CLAIM |
 | research_skeptic | OK | DIAGNOSTIC_RESEARCH_ISOLATION |
-| release_operations | OK | RELEASE_SCHEDULE_GUARD |
+| release_operations | WATCH | DRAW_SCHEDULE_NOT_VERIFIED |
 
 ## Prioritized handoffs
 ### WATCH — data_steward: PAIR_CONTEXT_INT8_OVERFLOW
@@ -24,6 +24,11 @@
 ### WATCH — oos_risk_officer: NO_EARLY_PORTFOLIO_CLAIM
 - evidence: holdout=16/26
 - next action: Keep all comparator evidence and wait until 26/26 for independent confirmation.
+- executor: **existing workflow / human review only**
+
+### WATCH — release_operations: DRAW_SCHEDULE_NOT_VERIFIED
+- evidence: expected target=710
+- next action: Verify the official next draw date; do not infer publishing deadlines.
 - executor: **existing workflow / human review only**
 
 
