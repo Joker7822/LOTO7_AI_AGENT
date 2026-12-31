@@ -124,9 +124,9 @@ def cached_wait(tmp_path, monkeypatch):
         "mode": "WAIT_FOR_NEW_DATA", "search_enabled": False,
         "data_sha256": data_sha
     }), encoding="utf-8")
-    monkeypatch.setattr(validation, "now_jst", lambda: dt.datetime(
-        2026, 10, 22, 9, 0, tzinfo=validation.JST
-    ))
+    # Exercise the same relative window on both live and pinned histories.
+    last = dt.datetime.fromisoformat(current["date"]).replace(tzinfo=validation.JST)
+    monkeypatch.setattr(validation, "now_jst", lambda: last + dt.timedelta(days=6, hours=9))
     monkeypatch.setattr(sys, "argv", [
         "fetch_validate.py", "--csv", str(csv_path), "--report", str(report),
         "--research-guard", str(guard),
@@ -157,9 +157,8 @@ def test_503_cached_wait_preserves_the_exact_unchanged_science_evidence(cached_w
 
 def test_503_cached_wait_never_permits_stale_results_after_next_draw_deadline(cached_wait, monkeypatch):
     _csv, report, _guard = cached_wait
-    monkeypatch.setattr(validation, "now_jst", lambda: dt.datetime(
-        2026, 10, 24, 9, 0, tzinfo=validation.JST
-    ))
+    after = validation.now_jst() + dt.timedelta(days=2)
+    monkeypatch.setattr(validation, "now_jst", lambda: after)
     monkeypatch.setattr(validation.scrapingloto7, "update_loto7_csv", fail_http(503))
     assert validation.main() == 1
     assert json.loads(report.read_text())["status"] == "failed"
@@ -218,18 +217,18 @@ def test_partial_csv_mutation_cannot_be_reused_during_http_outage(cached_wait, m
 
 def test_friday_result_window_is_never_skipped_on_outage(cached_wait, monkeypatch):
     _csv, report, _guard = cached_wait
-    monkeypatch.setattr(validation, "now_jst", lambda: dt.datetime(
-        2026, 10, 23, 20, 15, tzinfo=validation.JST
-    ))
+    expected = json.loads(report.read_text())["latest"]["round"] + 1
+    after = validation.now_jst() + dt.timedelta(days=1, hours=11, minutes=15)
+    monkeypatch.setattr(validation, "now_jst", lambda: after)
     monkeypatch.setattr(validation.scrapingloto7, "update_loto7_csv", fail_http(503))
     assert validation.main() == 1
-    assert json.loads(report.read_text())["freshness_expected"]["round"] == 700
+    assert json.loads(report.read_text())["freshness_expected"]["round"] == expected
 
 
 def test_wait_cache_requires_exact_existing_report_numbers(cached_wait, monkeypatch):
     _csv, report, _guard = cached_wait
     item = json.loads(report.read_text())
-    item["latest"]["main"] = [1, 2, 3, 4, 5, 6, 7]
+    item["latest"]["main"].reverse()
     report.write_text(json.dumps(item))
     monkeypatch.setattr(validation.scrapingloto7, "update_loto7_csv", fail_http(503))
     assert validation.main() == 1
@@ -363,3 +362,89 @@ def test_fresh_result_must_not_skip_missing_round():
     with pytest.raises(RuntimeError,match="contiguous"):
         validation.verify_fresh_result([later],validation.validate_row(later),(707,"2026-12-11"))
     validation.verify_fresh_result([row(707,"2026-12-11"),later],validation.validate_row(later),(707,"2026-12-11"))
+
+
+PAUSED_SALES = """
+<h2><a href="#loto7"><img alt="ロト７" src="loto7.png"></a></h2>
+<div>第<span>0710</span>回</div><p>2027年01月08日（金）</p>抽せん分より購入開始
+<h2><img alt="ロト6"></h2>第2168回 2027年01月04日(月) 抽せん分より購入開始
+<h2><img alt='ミニロト'></h2>第1420回 2027年01月05日(火) 抽せん分より購入開始
+"""
+
+
+@pytest.mark.parametrize("html", [
+    PAUSED_SALES.replace("ロト７", "ロト6"),
+    PAUSED_SALES.replace("ロト７", "ミニロト"),
+    PAUSED_SALES.replace("ロト７", ""),
+    PAUSED_SALES.replace("抽せん分より購入開始", "過去の抽せん結果"),
+    PAUSED_SALES.replace("0710", "0711"),
+    PAUSED_SALES.replace("08日", "07日"),
+    PAUSED_SALES.replace("（金）", "（木）"),
+    PAUSED_SALES + PAUSED_SALES.replace("08日", "15日"),
+    "毎週金曜日が抽せん日 ロト6 第0710回 2027年01月08日(金)",
+    "<!--" + PAUSED_SALES + "-->",
+])
+def test_paused_listing_rejects_other_products_and_inconsistent_evidence(html):
+    assert validation.parse_retailer_next_schedule(html, 710) is None
+
+
+@pytest.fixture
+def holiday_refresh(tmp_path, monkeypatch):
+    csv_path = tmp_path / "loto7.csv"
+    csv_path.write_text("回別,抽せん日,本数字,ボーナス数字\n"
+                        "第709回,2026-12-25,01 02 03 04 05 06 07,08 09\n")
+    report = tmp_path / "source_validation.json"
+    latest = validation.validate_row(validation.read_rows(csv_path)[0])
+    monkeypatch.setattr(sys, "argv", ["fetch_validate.py", "--csv", str(csv_path),
+                                      "--report", str(report), "--require-two-result-sources",
+                                      "--max-attempts", "1"])
+    monkeypatch.setattr(validation.scrapingloto7, "update_loto7_csv", lambda *a, **kw: None)
+    monkeypatch.setattr(validation, "fetch_rakuten_bank_result", lambda n: latest)
+
+    def refresh(page, *, day=1, hour=13, result=0):
+        now = dt.datetime(2027, 1, day, hour, tzinfo=validation.JST)
+        monkeypatch.setattr(validation, "now_jst", lambda: now)
+
+        def fetch(url):
+            if page is None:
+                raise TimeoutError("offline")
+            return page if url == validation.RAKUTEN_LOTO_SALES_URL else "maintenance"
+
+        monkeypatch.setattr(validation, "http_get", fetch)
+        assert validation.main() == result
+        return json.loads(report.read_text())
+
+    return refresh
+
+
+@pytest.mark.parametrize("outage", ["maintenance", None])
+def test_holiday_schedule_recovers_after_20_and_survives_outage(holiday_refresh, outage):
+    # First successful observation after the default weekly 20:00 deadline.
+    missing = holiday_refresh("maintenance")
+    assert missing["schedule_continuity"]["status"] == "unverified_schedule"
+    fresh = holiday_refresh(PAUSED_SALES, hour=21)
+    schedule = fresh["sources"]["official_schedule"]
+    assert (schedule["round"], schedule["date"]) == (710, "2027-01-08")
+    assert schedule["organizer_verified"] is False
+    assert schedule["html_text_sha256"] == hashlib.sha256(PAUSED_SALES.encode()).hexdigest()
+    assert fresh["freshness_expected"] is None
+    held = holiday_refresh(outage, day=8, hour=19)
+    assert held["sources"]["official_schedule"] == schedule
+    assert held["sources"]["schedule_retained_from_verified_prefix"] is True
+    assert held["sources"]["schedule_refresh_failure"]["status"] in ("unavailable", "not_parseable")
+    assert held["schedule_continuity"]["status"] == "continuous"
+    late = holiday_refresh(outage, day=8, hour=20, result=1)
+    assert late["freshness_expected"] == {"round": 710, "date": "2027-01-08"}
+
+
+def test_no_schedule_reuse_on_changed_history_or_conflicting_listing(holiday_refresh, tmp_path):
+    holiday_refresh(PAUSED_SALES)
+    with (tmp_path / "loto7.csv").open("a") as stream:
+        stream.write("\n")
+    changed = holiday_refresh("maintenance")
+    assert changed["schedule_continuity"]["status"] == "unverified_schedule"
+    holiday_refresh(PAUSED_SALES)
+    conflicting = holiday_refresh(PAUSED_SALES + PAUSED_SALES.replace("08日", "15日"))
+    assert conflicting["sources"]["retailer_schedule_fetch"]["status"] == "conflicting_dates"
+    assert conflicting["schedule_continuity"]["status"] == "unverified_schedule"
+    assert "schedule_retained_from_verified_prefix" not in conflicting["sources"]

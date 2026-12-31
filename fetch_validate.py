@@ -164,6 +164,20 @@ def prior_draw_schedule(report, before, digest):
     return None
 
 
+def schedule_unavailable(sources) -> bool:
+    """Both lookups failed or only a legacy failure was recorded. Never
+    include a partial, invalid or conflicting listing in this category.
+    """
+    def unavailable(schedule):
+        return (isinstance(schedule, dict)
+                and schedule.get("status") in ("unavailable", "not_parseable")
+                and "round" not in schedule and "date" not in schedule)
+
+    return (isinstance(sources, dict) and unavailable(sources.get("official_schedule"))
+            and ("retailer_schedule_fetch" not in sources
+                 or unavailable(sources["retailer_schedule_fetch"])))
+
+
 def schedule_continuity(primary: dict, schedule: dict) -> dict:
     """A sales schedule is not proof that an intervening result was obtained."""
     observed = schedule.get("round") if isinstance(schedule, dict) else None
@@ -314,31 +328,49 @@ def parse_retailer_next_schedule(html: str, next_round: int) -> Optional[Dict[st
     This is an authorized retailer's public listing, NOT a bank/organizer
     schedule; keep that provenance visible to downstream research.
     """
+    listing = _retailer_schedule_evidence(html, next_round)
+    return listing if "round" in listing else None
+
+
+def _retailer_schedule_evidence(html: str, next_round: int) -> dict:
+    # During a sales pause the product headings are images. Preserve only
+    # product labels, including the boundaries between adjacent lotteries.
+    html = re.sub(r"(?s)<!--.*?-->", " ", html)
+    html = re.sub(
+        r"""(?is)<img\b[^>]*?\salt\s*=\s*(['"])\s*(ロト\s*[67６７]|ミニロト)\s*\1[^>]*>""",
+        r" \2 ", html,
+    )
     text = strip_html(html)
-    # An exact LOTO7-specific Friday heading is required near the listing:
-    # Rakuten also sells LOTO6 and Mini LOTO on this same page.
     dates = set()
     pattern = re.compile(
         r"第\s*0*(\d{1,6})\s*回\s*"
         r"(20\d{2})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日"
-        r"\s*[（(]\s*金\s*[）)]"
+        r"\s*\(\s*([月火水木金土日])\s*\)"
     )
     for match in pattern.finditer(text):
         if int(match.group(1)) != next_round:
             continue
         context = text[max(0, match.start() - 90):match.start()]
-        if not re.search(r"毎週\s*金曜日\s*が\s*抽せん日", context):
+        regular = re.search(
+            r"毎週\s*金曜日\s*が\s*抽せん日(?:(?!毎週|第\s*\d+\s*回|ロト\s*6|ミニロト).)*$",
+            context,
+        )
+        paused = (re.search(r"(?:^|\s)ロト\s*7\s*$", context)
+                  and text[match.end():].lstrip().startswith("抽せん分より購入開始"))
+        if not (regular or paused):
             continue
         try:
             date = dt.date(int(match.group(2)), int(match.group(3)),
                            int(match.group(4)))
         except ValueError:
-            continue
-        if date.weekday() != 4:
-            continue
+            return {"status": "invalid_date"}
+        if match.group(5) != "金" or date.weekday() != 4:
+            return {"status": "invalid_date"}
         dates.add(date.isoformat())
-    if len(dates) != 1:
-        return None
+    if not dates:
+        return {"status": "not_parseable"}
+    if len(dates) > 1:
+        return {"status": "conflicting_dates"}
     return {"round": next_round, "date": dates.pop(),
             "source_tier": "authorized_retailer_sales_listing",
             "publisher": "Rakuten x Takarakuji (sales portal, not organizer)"}
@@ -383,8 +415,8 @@ def source_snapshot(target_round: int) -> Dict[str, object]:
     if not valid_official:
         try:
             page = http_get(RAKUTEN_LOTO_SALES_URL)
-            observed = parse_retailer_next_schedule(page, target_round + 1)
-            if observed is not None:
+            observed = _retailer_schedule_evidence(page, target_round + 1)
+            if "round" in observed:
                 out["official_schedule"] = {
                     **observed,
                     "url": RAKUTEN_LOTO_SALES_URL,
@@ -392,6 +424,8 @@ def source_snapshot(target_round: int) -> Dict[str, object]:
                     "html_text_sha256": hashlib.sha256(page.encode("utf-8")).hexdigest(),
                     "organizer_verified": False,
                 }
+            else:
+                out["retailer_schedule_fetch"] = observed
         except Exception as exc:
             out["retailer_schedule_fetch"] = {
                 "status": "unavailable", "error": str(exc)[:300]}
@@ -631,23 +665,33 @@ def main() -> int:
                 raise RuntimeError("loto7.csv is empty after fetch")
             primary = validate_row(latest)
 
-            # Re-evaluate the due round during a long retry window as well.
-            due = expected or freshness_expected(before, production_snapshot=args.production_snapshot, schedule=prior_schedule)
-            verify_fresh_result(rows, primary, due)
-            expected = due
             sources = source_snapshot(int(primary["round"]))
-            if (prior_schedule and hashlib.sha256(args.csv.read_bytes()).hexdigest() == prior_csv_sha256
-                    and schedule_continuity(primary, sources.get("official_schedule"))["status"] == "missing_result_gap"):
-                sources["advanced_listing"] = sources["official_schedule"]
-                sources["official_schedule"] = prior_schedule
-                sources["schedule_retained_from_verified_prefix"] = True
+            listing = sources.get("official_schedule")
+            unchanged = hashlib.sha256(args.csv.read_bytes()).hexdigest() == prior_csv_sha256
+            if prior_schedule and unchanged:
+                advanced = schedule_continuity(primary, listing)["status"] == "missing_result_gap"
+                if advanced or schedule_unavailable(sources):
+                    sources["advanced_listing" if advanced else "schedule_refresh_failure"] = listing
+                    sources["official_schedule"] = prior_schedule
+                    sources["schedule_retained_from_verified_prefix"] = True
+
+            # A newly observed holiday listing can correct the default +7 day
+            # estimate even on the first fetch after 20:00. Never postpone an
+            # observed deadline or use a later listing to bridge a missing draw.
             continuity = schedule_continuity(primary, sources.get("official_schedule", {}))
+            verification, notes = compare_sources(primary, sources)
+            if (not prior_schedule and unchanged and continuity["status"] == "continuous"
+                    and verification == "verified_two_result_sources"):
+                expected = freshness_expected(before, args.production_snapshot, schedule=listing)
+            else:
+                expected = expected or freshness_expected(
+                    before, args.production_snapshot, schedule=prior_schedule)
+            verify_fresh_result(rows, primary, expected)
             if not args.production_snapshot and continuity["status"] == "missing_result_gap":
                 # After 20:00, a schedule jump cannot be accepted as a fresh result.
                 if expected is not None or expected_new_round(latest) is not None:
                     raise RuntimeError("official next schedule advances past missing result round(s)")
             retained = False
-            verification, notes = compare_sources(primary, sources)
             if verification == "degraded_single_result_source":
                 prior_secondary = previously_verified_secondary(args.report, args.csv, primary)
                 if prior_secondary is not None:
