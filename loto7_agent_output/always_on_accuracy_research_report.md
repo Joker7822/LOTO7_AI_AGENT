@@ -1,9 +1,9 @@
 # Always-on Accuracy Research — bounded hourly activities
 
-- Last executed: **2027-01-01T08:43:25+09:00**
-- Completed audit cycles: **462**
-- This cycle: **budget_and_plan** / 科学的事前凍結欠損のため監査のみ：試行予算を守り次の検証を計画
-- Network discovery: **not_scheduled**
+- Last executed: **2027-01-01T08:48:44+09:00**
+- Completed audit cycles: **463**
+- This cycle: **literature_search** / 科学的事前凍結欠損のため監査のみ：インターネットから最新の研究論文を検索
+- Network discovery: **searched**
 - Trusted draw latest: **709**, two-source: **True**
 - Registered science: **BLOCKED_MISSING_PREFROZEN_701**
 - Observation only: **True**; no future e-value calculation or model selection
@@ -14,9 +14,12 @@
 - 第701回の初回事前凍結欠損。登録済み将来検証・e値・モデル選定は停止。文献と入力資料の監査のみ。
 - 探索予算ガードがWAIT_FOR_NEW_DATA。既存データの無制限再探索は禁止。
 - 真正Future-OOSの実測がまだ不足。改善を断定しない。
-- 同一履歴の新規試行予算 600/800
+- オンライン論文の検索結果は未査読・未検証の研究候補であり、コードを自動採用しない。
+- オンライン検索: searched / 新規候補 2件
 
 ## Online research leads (unreviewed; do NOT deploy as algorithms)
+- [Record-Forecast Honesty Check: A New Framework for Probabilistic Verification of Global Temperature Records](https://doi.org/10.21203/rs.3.rs-11821037/v1) (2026) — UNREVIEWED
+- [Probabilistic Wave Forecast for Week 2 and beyond Based on NOAA’s Global Ensemble Forecast System](https://doi.org/10.1175/waf-d-24-0154.1) (2025) — UNREVIEWED
 - [Controlled evaluation of quantum and classical residual calibration for probabilistic traffic forecasting](https://doi.org/10.1038/s41598-026-79066-0) (2026) — UNREVIEWED
 - [pyconformal: Exact and Fast Conformal Prediction for Tabular Data and Time Series](https://doi.org/10.2139/ssrn.7757119) (2026) — UNREVIEWED
 - [A Reproducible Machine-Learning Framework for Probabilistic Earthquake Forecasting in Bangladesh: Temporal Validation, Calibration, and Ensemble Evaluation](https://doi.org/10.22541/essoar.15013058/v1) (2026) — UNREVIEWED
@@ -27,8 +30,6 @@
 - [Probabilistic Forecast Verification](https://doi.org/10.1201/9781003203971-10) (2024) — UNREVIEWED
 - [Forecast Verification Analysis of the CombiPrecip Ensemble](https://doi.org/10.5194/egusphere-egu24-7913) (2025) — UNREVIEWED
 - [The fractions skill score for ensemble forecast verification](https://doi.org/10.22541/au.169169008.89657659/v2) (2024) — UNREVIEWED
-- [The fractions skill score for ensemble forecast verification](https://doi.org/10.5194/egusphere-egu24-8807) (2025) — UNREVIEWED
-- [How Much Sharpe is Illusory? Quantifying Backtest Overfitting in Crypto Factor Strategies](https://doi.org/10.2139/ssrn.7350238) (2026) — UNREVIEWED
 
 Every scheduled cycle has a bounded evidence-check activity.
 Network errors are visible. An unattended hourly job is not guaranteed to
