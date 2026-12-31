@@ -3,10 +3,10 @@
 - Research source draw (NOT current lottery result): #709
 - DOI candidates: 31
 - Attempted this cycle: 3 / 3 max
-- Next rotation index: 18
-- Source SHA256: `003c7cfd6fad200b0513ea3984f56aa3bd1fa5dcc09be8b4815430bdff14930e`
-- SHA chain tip: `37cbcf9bc2629a31b46a0247655442bb6f122599dc45259651d12f53be2dbe62`
-- Run (UTC): 2026-12-30T20:14:27+00:00
+- Next rotation index: 24
+- Source SHA256: `69c1fb23dbb9ba6e87187a05707740df59312188402760d38bdee9539577cc4b`
+- SHA chain tip: `a0c9fce4974d55d839572ad3696894455ad3ab59c367ff24b8ba13f9a6876061`
+- Run (UTC): 2026-12-31T07:57:31+00:00
 
 ## Bibliographic status
 - conflict_do_not_use: 1
@@ -17,9 +17,9 @@
 - unavailable: 0
 
 ## DOI records checked this cycle
-- `10.2139/ssrn.5946791`: **two_provider_bibliography_matched**
-- `10.32614/cran.package.conformalforecast`: **two_provider_bibliography_matched**
-- `10.2139/ssrn.6263102`: **conflict_do_not_use**
+- `10.2139/ssrn.4689006`: **conflict_do_not_use**
+- `10.2139/ssrn.7599398`: **two_provider_bibliography_matched**
+- `10.1007/s42081-026-00374-w`: **two_provider_bibliography_matched**
 
 **Independent Crossref/OpenAlex matching checks DOI, title and year,
 not peer-review status, full-text accuracy, reproducibility or real
