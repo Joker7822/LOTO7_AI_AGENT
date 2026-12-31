@@ -1,17 +1,16 @@
 {
   "version": "watch-auto-improvement-research-v1",
-  "checked_at_utc": "2026-12-31T23:36:38+00:00",
+  "checked_at_utc": "2026-12-31T23:39:24+00:00",
   "source_round": 709,
   "source_two_result_verified": true,
   "guard_mode": "WAIT_FOR_NEW_DATA",
   "same_data_trials_used": 600,
   "same_data_trials_limit": 800,
   "champion_version": "baseline-5fdb8dc2ad",
-  "status": "needs_existing_workflow_or_human_review",
+  "status": "research_fix_checked_only_not_production_resolved",
   "watched_incident_codes": [
     "PAIR_CONTEXT_INT8_OVERFLOW",
-    "NO_EARLY_PORTFOLIO_CLAIM",
-    "DRAW_SCHEDULE_NOT_VERIFIED"
+    "NO_EARLY_PORTFOLIO_CLAIM"
   ],
   "issues": [
     {
@@ -46,17 +45,12 @@
       "automatic_backfill_allowed": false,
       "automatic_model_promotion_allowed": false,
       "does_not_count_as_broken_software": true
-    },
-    {
-      "code": "DRAW_SCHEDULE_NOT_VERIFIED",
-      "resolution": "safety_escalation_not_automatically_resolved",
-      "automatic_model_or_production_change_allowed": false
     }
   ],
   "source_files_sha256": {
     "loto7.csv": "e0bfa1d441d4cdb9b167469ace9688cdd5f93cce434af38e7abe2f704b84152a",
     "loto7_agent_output/agent_role_council_summary.json": "1d63c69769c9a1e59668d07a64e0036e0570cb4c024293a48fbb7533ebe72692",
-    "loto7_agent_output/source_validation.json": "26257428f78615b9cd80d272fcf3707fe2bff6e4c2c3552af7d9e684a35eeac8",
+    "loto7_agent_output/source_validation.json": "50a6f41c042e80634f424ff5a349c2d0490c815eab409e7242775b2401247822",
     "loto7_agent_output/research_cycle_guard.json": "deb44a30996ee36a71238212d9b161cf48425f02cc05673206545dac2b8a1e3a",
     "loto7_agent_output/model_champion.json": "045826e4078b41796c128b109d43e29686d6e542943e7a6ef8df79bff847cfe0",
     "loto7_evolving_agent.py": "db2525299e9be45e679cec90f9b81a01b4404828cd771965431f9b5bfa2f395f",
@@ -64,11 +58,11 @@
     "watch_auto_improvement.py": "3e797684c1901355240e2596c876b38a7efb2904c42190b5cdc16b32a3cb2e0e"
   },
   "council_evidence_origin": "fresh_read_only_review",
-  "council_input_snapshot_sha256": "ddc239baf55100995d70cafdc8cd27c5949bfe57848fd9fcd4c253eb049d557d",
-  "council_checked_at_jst": "2027-01-01T08:36:38+09:00",
-  "council_semantic_sha256": "64562d710a578e940e48ecaf3e8bbdfbde1bf858e821aefe49091bc21f317738",
+  "council_input_snapshot_sha256": "f7945c310cfa81ea8e9b73505c075678df11e9959f4e29029b6ef1349cb3bf8d",
+  "council_checked_at_jst": "2027-01-01T08:39:23+09:00",
+  "council_semantic_sha256": "edd54367002dbb86bd38df994e235d1883fffe4c751df8ac2552d5e23b86dedb",
   "council_overall": "watch",
-  "council_report_sha256": "4111f393b51cfe69d27577a402fa5092c3963287027c01d0b6dc6f22c8015d1f",
+  "council_report_sha256": "c6a1d538f242e7c5963f7cd2d985d3f39cf38b2d1872f35d4d4e05f156db52b7",
   "new_optimizer_trials": 0,
   "past_frozen_vectors_recomputed": false,
   "registered_future_oos_modified": false,
