@@ -174,6 +174,69 @@ def test_official_schedule_must_be_a_real_friday(project):
         quality.audit(project, now=BEFORE)
 
 
+@pytest.mark.parametrize("status", ["not_parseable", "unavailable"])
+def test_schedule_outage_is_attention_without_inferred_deadline_or_dispatch(project, status):
+    out = project / "loto7_agent_output"
+    source = out / "source_validation.json"
+    put(source, lambda s: s["sources"].update(official_schedule={"status": status}))
+    put(out / "advanced_validation_lab_summary.json",
+        lambda s: s.update(historical_data_sha256="0"*64))
+    before = source.read_bytes()
+    report = quality.audit(project, now=AFTER)
+    assert report["quality_condition"] == "attention"
+    assert report["source_two_independently_verified"]
+    assert report["latest_verified_round"] == report["historical_rows_checked"]
+    assert "DRAW_SCHEDULE_UNVERIFIED" in report["quality_issues"]
+    assert "OFFICIAL_RESULT_PAST_DUE" not in report["quality_issues"]
+    assert report["registered_science_stale"]
+    assert report["requested_recovery_workflow"] is None
+    for name in ("next_official_round", "next_official_draw_date",
+                 "result_available_after_jst", "before_next_draw_result_deadline"):
+        assert report[name] is None
+    assert "waiting for a published schedule" in quality.markdown(report)
+    assert source.read_bytes() == before
+    put(out / "research_autonomy_priority_queue.json",
+        lambda s: s["authority"].update(production_or_champion_update=True))
+    with pytest.raises(ValueError, match="forbidden model authority"):
+        quality.audit(project, now=AFTER)
+
+
+@pytest.mark.parametrize("bad", [
+    {}, {"status": "unavailable", "round": 710}, {"status": "not_parseable", "date": None},
+    {"round": 0, "date": "2027-01-08"}, {"status": "conflicting_dates"},
+])
+def test_unusable_or_partial_listing_still_fails_closed(project, bad):
+    put(project / "loto7_agent_output/source_validation.json",
+        lambda s: s["sources"].update(official_schedule=bad))
+    with pytest.raises(ValueError, match="official schedule"):
+        quality.audit(project, now=BEFORE)
+
+
+def test_contradictory_or_ambiguous_evidence_is_not_an_outage(project):
+    path = project / "loto7_agent_output/source_validation.json"
+    put(path, lambda s: s["sources"]["official_schedule"].update(status="not_parseable"))
+    with pytest.raises(ValueError, match="official schedule"):
+        quality.audit(project, now=BEFORE)
+    put(path, lambda s: s["sources"].update(official_schedule={"status": "not_parseable"},
+                                             retailer_schedule_fetch={"status": "conflicting_dates"}))
+    with pytest.raises(ValueError, match="official schedule"):
+        quality.audit(project, now=BEFORE)
+
+
+def test_holiday_wait_ends_only_on_published_result_deadline(project):
+    put(project / "loto7_agent_output/source_validation.json",
+        lambda s: s["sources"]["official_schedule"].update(date="2027-01-08"))
+    cutoff = datetime(2027, 1, 8, 20, 30, tzinfo=JST)
+    for moment in (cutoff - timedelta(days=7), cutoff - timedelta(seconds=1)):
+        report = quality.audit(project, now=moment)
+        assert report["before_next_draw_result_deadline"] is True
+        assert report["result_available_after_jst"] == cutoff.isoformat()
+        assert "OFFICIAL_RESULT_PAST_DUE" not in report["quality_issues"]
+    late = quality.audit(project, now=cutoff)
+    assert "OFFICIAL_RESULT_PAST_DUE" in late["quality_issues"]
+    assert late["requested_recovery_workflow"] == "friday_result_check_watchdog.yml"
+
+
 def test_priorities_do_not_exec_untrusted_task_text(project):
     out = project/"loto7_agent_output"
     state = discovery.read_json(out/discovery.STATE)

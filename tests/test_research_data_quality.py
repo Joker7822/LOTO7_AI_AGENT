@@ -41,6 +41,22 @@ def test_no_false_friday_morning_staleness(tmp_path):
     assert "DRAW_UPDATE_OVERDUE" in {i["code"] for i in after["issues"]}
 
 
+def test_unavailable_schedule_does_not_establish_a_missed_draw(tmp_path):
+    root = project(tmp_path)
+    path = root / "loto7_agent_output/source_validation.json"
+    source = json.loads(path.read_text())
+    source["sources"]["official_schedule"] = {"status": "not_parseable"}
+    source["sources"]["retailer_schedule_fetch"] = {"status": "unavailable"}
+    path.write_text(json.dumps(source))
+    before = path.read_bytes()
+    result = quality.run(root, now=FRIDAY_AFTER)
+    codes = {item["code"] for item in result["issues"]}
+    assert result["status"] == "watch"
+    assert "DRAW_SCHEDULE_UNVERIFIED" in codes
+    assert "DRAW_UPDATE_OVERDUE" not in codes
+    assert before == path.read_bytes()
+
+
 def test_invalid_history_fails_closed_without_rewriting_source(tmp_path):
     root = project(tmp_path)
     csv_path = root / "loto7.csv"

@@ -17,6 +17,8 @@ import tempfile
 from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
 
+from fetch_validate import schedule_unavailable
+
 VERSION = "research-data-quality-v1"
 JSON_REPORT = "research_data_quality.json"
 MD_REPORT = "research_data_quality_report.md"
@@ -129,6 +131,9 @@ def audit(root: Path, *, now: datetime | None = None) -> dict:
                                                for k in ("round", "date", "main", "bonus")):
             problems.append(issue("LATEST_DRAW_CONFLICT", "block",
                                   "last CSV row differs from source receipt"))
+        elif schedule_unavailable(source.get("sources")):
+            problems.append(issue("DRAW_SCHEDULE_UNVERIFIED", "watch",
+                                  "waiting for a published draw date before assessing lateness"))
         else:
             deadline = next_result_deadline(date.fromisoformat(rows[-1]["date"]), source)
             if now >= deadline:

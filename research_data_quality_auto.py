@@ -16,6 +16,7 @@ from pathlib import Path
 
 import numpy as np
 
+from fetch_validate import schedule_unavailable
 from joint_set_v2_signal_oos_guard import validate_trusted_source, _numbers
 from loto7_evolving_agent import make_history, read_csv_flexible
 import loto7_v4_runner as v4
@@ -104,24 +105,31 @@ def audit(root: Path, *, now: datetime | None = None) -> dict:
             trials < 0 or limit < trials):
         raise ValueError("research trial budget inconsistent")
 
-    official = source.get("sources", {}).get("official_schedule", {})
-    if not isinstance(official, dict):
+    sources = source.get("sources")
+    if not isinstance(sources, dict) or not isinstance(sources.get("official_schedule"), dict):
         raise ValueError("invalid official schedule")
+    official = sources["official_schedule"]
     target = official.get("round")
     due_date = official.get("date")
-    if type(target) is not int or target < latest or target > latest + 1:
-        raise ValueError("unexpected official schedule target")
-    if not isinstance(due_date, str):
-        raise ValueError("missing official schedule date")
-    scheduled_day = date.fromisoformat(due_date)
-    if scheduled_day.weekday() != 4:
-        raise ValueError("official lottery schedule does not name a Friday")
-    due = datetime.combine(
-        scheduled_day, time(20, 0), JST
-    ) + timedelta(minutes=MIN_POST_DRAW_DELAY_MINUTES)
-    overdue = (target == latest + 1 and now >= due)
-    next_draw_wait = (target == latest + 1 and now < due)
     issues = []
+    due = None
+    if schedule_unavailable(sources):
+        # Do not invent a weekly deadline during an outage or holiday.
+        # Continue validating the ledger, budget and queue below.
+        issues.append("DRAW_SCHEDULE_UNVERIFIED")
+    else:
+        if "status" in official or type(target) is not int or target < latest or target > latest + 1:
+            raise ValueError("unexpected official schedule target")
+        if not isinstance(due_date, str):
+            raise ValueError("missing official schedule date")
+        scheduled_day = date.fromisoformat(due_date)
+        if scheduled_day.weekday() != 4:
+            raise ValueError("official lottery schedule does not name a Friday")
+        due = datetime.combine(
+            scheduled_day, time(20, 0), JST
+        ) + timedelta(minutes=MIN_POST_DRAW_DELAY_MINUTES)
+    overdue = due is not None and target == latest + 1 and now >= due
+    next_draw_wait = (target == latest + 1 and now < due) if due is not None else None
     if not verified:
         issues.append("SOURCE_TWO_PROVIDER_CONFIRMATION_REQUIRED")
     if overdue:
@@ -161,11 +169,11 @@ def audit(root: Path, *, now: datetime | None = None) -> dict:
     recovery = None
     if overdue:
         recovery = "friday_result_check_watchdog.yml"
-    elif (verified and not original_freeze_blocked
+    elif (due is not None and verified and not original_freeze_blocked
           and guard.get("data_sha256") == before["draw"]
           and "REGISTERED_SCIENCE_OUTDATED" in issues):
         recovery = "advanced_validation_lab.yml"
-    elif (verified and not original_freeze_blocked
+    elif (due is not None and verified and not original_freeze_blocked
           and guard.get("data_sha256") == before["draw"]
           and science.get("historical_data_sha256") == before["draw"]
           and "REGENERATE_PRIORITY_QUEUE_AFTER_SOURCE_UPDATE" in issues):
@@ -187,7 +195,7 @@ def audit(root: Path, *, now: datetime | None = None) -> dict:
         "source_two_independently_verified": verified,
         "next_official_round": target,
         "next_official_draw_date": due_date,
-        "result_available_after_jst": due.isoformat(timespec="seconds"),
+        "result_available_after_jst": due.isoformat(timespec="seconds") if due is not None else None,
         "before_next_draw_result_deadline": next_draw_wait,
         "quality_issues": issues,
         "research_queue_tasks": len(tasks),
@@ -250,14 +258,16 @@ def sync_quality(root: Path, report: dict, *, apply=False) -> str:
 
 
 def markdown(report: dict) -> str:
+    deadline = report["result_available_after_jst"]
+    wait = report["before_next_draw_result_deadline"]
     body = [
         "# Autonomous research data-quality audit",
         "",
         f"- Checked: {report['checked_at_jst']}",
         f"- Draw history: 1..{report['latest_history_round']}; rows={report['historical_rows_checked']}",
         f"- Two independent published sources matched: {report['source_two_independently_verified']}",
-        f"- Next official result deadline: {report['result_available_after_jst']}",
-        f"- Awaiting scheduled draw without error: {report['before_next_draw_result_deadline']}",
+        f"- Next result deadline: {deadline or 'unverified, waiting for a published schedule'}",
+        f"- Before next draw deadline: {wait if wait is not None else 'unknown'}",
         f"- Status: {report['quality_condition']}",
         f"- Original protocol: {report['original_protocol_status']}",
         f"- Derived quality files: {report.get('derived_quality', 'not inspected')}",
