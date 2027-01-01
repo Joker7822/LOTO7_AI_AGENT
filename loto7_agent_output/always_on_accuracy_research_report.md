@@ -1,9 +1,9 @@
 # Always-on Accuracy Research — bounded hourly activities
 
-- Last executed: **2027-01-02T03:56:02+09:00**
-- Completed audit cycles: **474**
-- This cycle: **budget_and_plan** / 科学的事前凍結欠損のため監査のみ：試行予算を守り次の検証を計画
-- Network discovery: **not_scheduled**
+- Last executed: **2027-01-02T05:33:28+09:00**
+- Completed audit cycles: **475**
+- This cycle: **literature_search** / 科学的事前凍結欠損のため監査のみ：インターネットから最新の研究論文を検索
+- Network discovery: **searched**
 - Trusted draw latest: **709**, two-source: **True**
 - Registered science: **BLOCKED_MISSING_PREFROZEN_701**
 - Observation only: **True**; no future e-value calculation or model selection
@@ -14,9 +14,12 @@
 - 第701回の初回事前凍結欠損。登録済み将来検証・e値・モデル選定は停止。文献と入力資料の監査のみ。
 - 探索予算ガードがWAIT_FOR_NEW_DATA。既存データの無制限再探索は禁止。
 - 真正Future-OOSの実測がまだ不足。改善を断定しない。
-- 同一履歴の新規試行予算 600/800
+- オンライン論文の検索結果は未査読・未検証の研究候補であり、コードを自動採用しない。
+- オンライン検索: searched / 新規候補 2件
 
 ## Online research leads (unreviewed; do NOT deploy as algorithms)
+- [On-Track test and Damage-Tolerance based fatigue life prediction for High-Speed train axles](https://doi.org/10.1016/j.engfailanal.2026.110924) (2026) — UNREVIEWED
+- [A Train Delay Prediction Approach for High-Speed Railway Considering Spatiotemporal Logical Relationships in Train Operation](https://doi.org/10.2139/ssrn.5084658) (2025) — UNREVIEWED
 - [Dual-timescale adaptive multi-memory conformal calibration for reliable online probabilistic load forecasting](https://doi.org/10.1016/j.epsr.2026.114771) (2027) — UNREVIEWED
 - [Record-Forecast Honesty Check: A New Framework for Probabilistic Verification of Global Temperature Records](https://doi.org/10.21203/rs.3.rs-11821037/v1) (2026) — UNREVIEWED
 - [Probabilistic Wave Forecast for Week 2 and beyond Based on NOAA’s Global Ensemble Forecast System](https://doi.org/10.1175/waf-d-24-0154.1) (2025) — UNREVIEWED
@@ -27,8 +30,6 @@
 - [Cross-Version Defect Prediction: Does Excessive Train-Test Similarity Affect the Reliability of Evaluation?](https://doi.org/10.5220/0013481700003928) (2025) — UNREVIEWED
 - [Imprecision in martingale- and test-theoretic prequential randomness](https://doi.org/10.1016/j.ijar.2024.109213) (2024) — UNREVIEWED
 - [Locomotive Crash Energy Management Train-To-Train Impact Test Results](https://doi.org/10.1115/jrc2024-124114) (2024) — UNREVIEWED
-- [Probabilistic Forecast Verification](https://doi.org/10.1201/9781003203971-10) (2024) — UNREVIEWED
-- [Forecast Verification Analysis of the CombiPrecip Ensemble](https://doi.org/10.5194/egusphere-egu24-7913) (2025) — UNREVIEWED
 
 Every scheduled cycle has a bounded evidence-check activity.
 Network errors are visible. An unattended hourly job is not guaranteed to
