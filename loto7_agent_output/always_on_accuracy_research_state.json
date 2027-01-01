@@ -1,10 +1,10 @@
 {
   "version": "always-on-accuracy-research-v1",
-  "sequence": 481,
-  "last_record_sha256": "6bdfa4d29b53bb2ed6c82316759424716a308397e269449fb30ca5118ddcf88e",
-  "last_activity_jst": "2027-01-02T08:40:27+09:00",
-  "current_phase": "literature_search",
-  "current_activity": "インターネットから最新の研究論文を検索",
+  "sequence": 482,
+  "last_record_sha256": "423c81e7efbfca7c469cc2c2c883cb43a0c60c9abcde1271d604d055be4fbf47",
+  "last_activity_jst": "2027-01-02T08:44:36+09:00",
+  "current_phase": "source_audit",
+  "current_activity": "結果の二重ソース照合と鮮度を点検",
   "status": "active_bounded_research",
   "observation_only": false,
   "registered_science_status": "independent_707_start",
@@ -20,7 +20,7 @@
     "fifth_expert": 0,
     "fifth_expert_recovery": 3
   },
-  "online_search_status": "searched",
+  "online_search_status": "not_scheduled",
   "papers": [
     {
       "doi": "10.1007/s00199-024-01630-4",
@@ -275,12 +275,11 @@
       "review_status": "unreviewed"
     }
   ],
-  "new_papers_count": 2,
+  "new_papers_count": 0,
   "review_notes": [
     "探索予算ガードがWAIT_FOR_NEW_DATA。既存データの無制限再探索は禁止。",
     "旧研究の第701〜706回は未採点。独立検証は第707回から3回を照合済み。第710回は事前記録済み。",
-    "オンライン論文の検索結果は未査読・未検証の研究候補であり、コードを自動採用しない。",
-    "オンライン検索: searched / 新規候補 2件"
+    "最新信頼ステータス: verified_two_result_sources"
   ],
   "promotion_authorized": false,
   "read_only_scientific_activity": true,
