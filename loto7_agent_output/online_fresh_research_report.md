@@ -1,8 +1,8 @@
 # Frequent independent online research — audit
 
-- UTC: 2027-01-01T16:50:36+00:00
+- UTC: 2027-01-01T23:53:52+00:00
 - Search topic: online probabilistic forecasting calibration
-- Source catalog: 34 SHA-anchored works
+- Source catalog: 36 SHA-anchored works
 - Search results before dedup: 8
 - New leads identified: 2
 - DOI detail checks this cycle: 2
