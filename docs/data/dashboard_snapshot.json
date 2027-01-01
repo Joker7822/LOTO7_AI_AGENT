@@ -1,8 +1,8 @@
 {
   "version": "loto7-ops-snapshot-v1",
-  "generated_at_jst": "2027-01-02T05:32:06+09:00",
-  "source_commit": "345da6732b91dd4ed813b34c4e48e128b24c9222",
-  "state_hashes_sha256": "786cf65387e6e53eb7af440a8cc82fc675b0023c0bbf8d37dd0063e7b03df797",
+  "generated_at_jst": "2027-01-02T05:55:19+09:00",
+  "source_commit": "19baad81c082d427c0a0d4a1b8f48517195e2caf",
+  "state_hashes_sha256": "58605475983daccaa4392e92fc9151d21270ab361d66de9974186a43b493e823",
   "sources": {
     "source": {
       "status": "ok",
@@ -232,12 +232,12 @@
     {
       "file": "always_on_accuracy_research.yml",
       "label": "自律研究監査",
-      "health": "running",
-      "status": "in_progress",
-      "conclusion": null,
+      "health": "ok",
+      "status": "completed",
+      "conclusion": "success",
       "run_id": 53195221159,
       "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/53195221159",
-      "updated_at": "2027-01-01T20:31:28Z",
+      "updated_at": "2027-01-01T20:33:35Z",
       "recent_failure_count": 0
     },
     {
@@ -257,9 +257,9 @@
       "health": "ok",
       "status": "completed",
       "conclusion": "success",
-      "run_id": 53194958121,
-      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/53194958121",
-      "updated_at": "2027-01-01T20:28:24Z",
+      "run_id": 53197583781,
+      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/53197583781",
+      "updated_at": "2027-01-01T20:51:06Z",
       "recent_failure_count": 0
     },
     {
@@ -290,9 +290,9 @@
       "health": "ok",
       "status": "completed",
       "conclusion": "success",
-      "run_id": 53195143372,
-      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/53195143372",
-      "updated_at": "2027-01-01T20:28:32Z",
+      "run_id": 53197860880,
+      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/53197860880",
+      "updated_at": "2027-01-01T20:51:15Z",
       "recent_failure_count": 0
     },
     {
@@ -961,15 +961,27 @@
     "activity_stale_vs_verified_round": false,
     "activity_latest_round": 709,
     "verified_latest_round": 709,
-    "sequence": 474,
-    "last_activity_jst": "2027-01-02T03:56:02+09:00",
-    "current_phase": "budget_and_plan",
-    "current_activity": "科学的事前凍結欠損のため監査のみ：試行予算を守り次の検証を計画",
-    "online_search_status": "not_scheduled",
+    "sequence": 475,
+    "last_activity_jst": "2027-01-02T05:33:28+09:00",
+    "current_phase": "literature_search",
+    "current_activity": "科学的事前凍結欠損のため監査のみ：インターネットから最新の研究論文を検索",
+    "online_search_status": "searched",
     "research_mode": "WAIT_FOR_NEW_DATA",
     "two_source_verified": true,
-    "new_papers_count": 0,
+    "new_papers_count": 2,
     "papers": [
+      {
+        "title": "On-Track test and Damage-Tolerance based fatigue life prediction for High-Speed train axles",
+        "url": "https://doi.org/10.1016/j.engfailanal.2026.110924",
+        "year": 2026,
+        "review_status": "unreviewed"
+      },
+      {
+        "title": "A Train Delay Prediction Approach for High-Speed Railway Considering Spatiotemporal Logical Relationships in Train Operation",
+        "url": "https://doi.org/10.2139/ssrn.5084658",
+        "year": 2025,
+        "review_status": "unreviewed"
+      },
       {
         "title": "Dual-timescale adaptive multi-memory conformal calibration for reliable online probabilistic load forecasting",
         "url": "https://doi.org/10.1016/j.epsr.2026.114771",
@@ -1005,18 +1017,6 @@
         "url": "https://doi.org/10.22541/essoar.15013058/v1",
         "year": 2026,
         "review_status": "unreviewed"
-      },
-      {
-        "title": "PV-Aware Multi-Horizon Probabilistic Net-Load Forecasting with Horizon-Delayed Online Conformal Calibration",
-        "url": "https://doi.org/10.9734/cjast/2026/v45i124824",
-        "year": 2026,
-        "review_status": "unreviewed"
-      },
-      {
-        "title": "Cross-Version Defect Prediction: Does Excessive Train-Test Similarity Affect the Reliability of Evaluation?",
-        "url": "https://doi.org/10.5220/0013481700003928",
-        "year": 2025,
-        "review_status": "unreviewed"
       }
     ],
     "promotion_authorized": false,
@@ -1024,15 +1024,53 @@
       "第701回の初回事前凍結欠損。登録済み将来検証・e値・モデル選定は停止。文献と入力資料の監査のみ。",
       "探索予算ガードがWAIT_FOR_NEW_DATA。既存データの無制限再探索は禁止。",
       "真正Future-OOSの実測がまだ不足。改善を断定しない。",
-      "同一履歴の新規試行予算 600/800"
+      "オンライン論文の検索結果は未査読・未検証の研究候補であり、コードを自動採用しない。",
+      "オンライン検索: searched / 新規候補 2件"
     ]
   },
   "research_application": {
     "status": "stale_or_unsafe"
   },
   "research_priorities": {
-    "status": "stale_or_unsafe",
-    "tasks": []
+    "status": "audited_research_plan",
+    "research_mode": "WAIT_FOR_NEW_DATA",
+    "source_two_verified": true,
+    "total_tasks": 3,
+    "counts": {
+      "block": 1,
+      "watch": 0,
+      "info": 2
+    },
+    "tasks": [
+      {
+        "priority": "block",
+        "lane": "prospective_integrity",
+        "owner": "oos_custodian",
+        "title": "旧検証の安全停止を維持",
+        "reason": "第701回の事前凍結記録がありません。",
+        "next_step": "過去の採点・再凍結は禁止。独立検証と分けて管理します。",
+        "safe_autonomous_action": "report_only"
+      },
+      {
+        "priority": "info",
+        "lane": "prospective_integrity",
+        "owner": "oos_custodian",
+        "title": "独立検証・第710回",
+        "reason": "事前凍結済み・結果待ち",
+        "next_step": "専用処理の結果を確認します。予測優位性は未確立です。",
+        "safe_autonomous_action": "report_only"
+      },
+      {
+        "priority": "info",
+        "lane": "bibliography",
+        "owner": "literature_verifier",
+        "title": "文献の書誌情報を巡回照合",
+        "reason": "監査記録の更新後は以前の一致判定を継承しません。",
+        "next_step": "CrossrefとOpenAlexで書誌情報を照合します。手法の採用は保留します。",
+        "safe_autonomous_action": "report_only"
+      }
+    ],
+    "promotion_authorized": false
   },
   "prediction_metrics": {
     "version": "prediction-metrics-scorecard-v1",
@@ -1307,7 +1345,7 @@
   },
   "research_health": {
     "version": "dashboard-research-health-v1",
-    "checked_at": "2027-01-02T05:32:06+09:00",
+    "checked_at": "2027-01-02T05:55:19+09:00",
     "status": "available",
     "forecast_skill_established": false,
     "production_change_authorized": false,
@@ -1342,7 +1380,7 @@
       },
       "always_on": {
         "operation": {
-          "status": "RUNNING",
+          "status": "SUCCESS",
           "run_id": 53195221159,
           "created_at": "2027-01-01T20:29:08Z",
           "tolerance_hours": 4
@@ -1355,7 +1393,7 @@
             "status": "CURRENT",
             "round": 709,
             "pending_target": null,
-            "last_activity_at": "2027-01-02T03:56:02+09:00"
+            "last_activity_at": "2027-01-02T05:33:28+09:00"
           },
           "readiness": {
             "status": "STALE_SAFETY_HELD",
@@ -1364,7 +1402,7 @@
             "last_activity_at": null
           },
           "priority_queue": {
-            "status": "STALE_SAFETY_HELD",
+            "status": "CURRENT",
             "round": 709,
             "pending_target": null,
             "last_activity_at": null
@@ -1601,9 +1639,9 @@
   "limitations": "Read-only point-in-time repository state; API run statuses sampled separately. Historical charts never constitute prospective proof. No Production promotion.",
   "operations_plan": {
     "version": "agent-operations-command-center-v1",
-    "source_commit": "345da6732b91dd4ed813b34c4e48e128b24c9222",
-    "snapshot_generated_at_jst": "2027-01-02T05:32:06+09:00",
-    "computed_at_jst": "2027-01-01T20:32:06+00:00",
+    "source_commit": "19baad81c082d427c0a0d4a1b8f48517195e2caf",
+    "snapshot_generated_at_jst": "2027-01-02T05:55:19+09:00",
+    "computed_at_jst": "2027-01-01T20:55:19+00:00",
     "overall": "watch",
     "counts": {
       "block": 0,
@@ -1691,7 +1729,7 @@
       "history": []
     },
     "always_on": {
-      "evaluated": 368,
+      "evaluated": 369,
       "excluded": 3,
       "failed": 2,
       "incidents": 2,
