@@ -1,13 +1,13 @@
 {
   "version": "loto7-ops-snapshot-v1",
-  "generated_at_jst": "2027-01-02T07:31:28+09:00",
-  "source_commit": "be67b0998588dae4c9bfa32de0d9aed2154d97a7",
-  "state_hashes_sha256": "6307ad9353c2c6810945c3e6d02305babc28691f75624961b6bc33f772c61dc3",
+  "generated_at_jst": "2027-01-02T07:56:00+09:00",
+  "source_commit": "d2a3a3dc4c891c3d3536fc281eacc064c2de1ac7",
+  "state_hashes_sha256": "c03ca9d604599d296808b1a7933f5619ce01a6fa1c20c53f2e6ab643880926dc",
   "sources": {
     "source": {
       "status": "ok",
       "verification": "verified_two_result_sources",
-      "checked_at_jst": "2027-01-02T05:26:41+09:00",
+      "checked_at_jst": "2027-01-02T07:33:16+09:00",
       "latest": {
         "round": 709,
         "date": "2026-12-25",
@@ -32,15 +32,15 @@
           "source_tier": "authorized_retailer_sales_listing",
           "publisher": "Rakuten x Takarakuji (sales portal, not organizer)",
           "url": "https://takarakuji.rakuten.co.jp/loto/",
-          "fetched_at_jst": "2027-01-02T02:17:59+09:00",
-          "html_text_sha256": "b46d8a31a8ce71454edcd23d01bf3fe02e5c8c2d6c63a1398735904b8cca10b9",
+          "fetched_at_jst": "2027-01-02T07:33:16+09:00",
+          "html_text_sha256": "42faf54fe1063bbcb250ef71286e18116815766a7ec9b5d5884ba8b42ac247cd",
           "organizer_verified": false
         }
       }
     },
     "council": {
       "overall": "watch",
-      "checked_at_jst": "2027-01-02T05:29:31+09:00",
+      "checked_at_jst": "2027-01-02T07:34:19+09:00",
       "roles": {
         "data_steward": {
           "status": "watch",
@@ -210,12 +210,12 @@
     {
       "file": "continuous_loto7_v4.yml",
       "label": "継続研究",
-      "health": "running",
-      "status": "in_progress",
-      "conclusion": null,
+      "health": "ok",
+      "status": "completed",
+      "conclusion": "success",
       "run_id": 53209592916,
       "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/53209592916",
-      "updated_at": "2027-01-01T22:30:02Z",
+      "updated_at": "2027-01-01T22:33:27Z",
       "recent_failure_count": 0
     },
     {
@@ -235,9 +235,9 @@
       "health": "ok",
       "status": "completed",
       "conclusion": "success",
-      "run_id": 53204456690,
-      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/53204456690",
-      "updated_at": "2027-01-01T21:50:01Z",
+      "run_id": 53209786113,
+      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/53209786113",
+      "updated_at": "2027-01-01T22:35:24Z",
       "recent_failure_count": 0
     },
     {
@@ -265,12 +265,12 @@
     {
       "file": "agent_role_council.yml",
       "label": "役割監査",
-      "health": "running",
-      "status": "pending",
-      "conclusion": null,
-      "run_id": 53209544437,
-      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/53209544437",
-      "updated_at": "2027-01-01T22:29:34Z",
+      "health": "ok",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 53210021660,
+      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/53210021660",
+      "updated_at": "2027-01-01T22:36:28Z",
       "recent_failure_count": 0
     },
     {
@@ -961,10 +961,10 @@
     "activity_stale_vs_verified_round": false,
     "activity_latest_round": 709,
     "verified_latest_round": 709,
-    "sequence": 476,
-    "last_activity_jst": "2027-01-02T06:49:55+09:00",
-    "current_phase": "source_audit",
-    "current_activity": "科学的事前凍結欠損のため監査のみ：結果の二重ソース照合と鮮度を点検",
+    "sequence": 477,
+    "last_activity_jst": "2027-01-02T07:35:19+09:00",
+    "current_phase": "future_protocol",
+    "current_activity": "科学的事前凍結欠損のため監査のみ：事前凍結と真正将来採点の連続性を監査",
     "online_search_status": "not_scheduled",
     "research_mode": "WAIT_FOR_NEW_DATA",
     "two_source_verified": true,
@@ -1024,7 +1024,7 @@
       "第701回の初回事前凍結欠損。登録済み将来検証・e値・モデル選定は停止。文献と入力資料の監査のみ。",
       "探索予算ガードがWAIT_FOR_NEW_DATA。既存データの無制限再探索は禁止。",
       "真正Future-OOSの実測がまだ不足。改善を断定しない。",
-      "最新信頼ステータス: verified_two_result_sources"
+      "26回固定holdout 16/26、新規v2 9回"
     ]
   },
   "research_application": {
@@ -1344,7 +1344,7 @@
   },
   "research_health": {
     "version": "dashboard-research-health-v1",
-    "checked_at": "2027-01-02T07:31:28+09:00",
+    "checked_at": "2027-01-02T07:56:00+09:00",
     "status": "available",
     "forecast_skill_established": false,
     "production_change_authorized": false,
@@ -1380,8 +1380,8 @@
       "always_on": {
         "operation": {
           "status": "SUCCESS",
-          "run_id": 53204456690,
-          "created_at": "2027-01-01T21:46:20Z",
+          "run_id": 53209786113,
+          "created_at": "2027-01-01T22:31:27Z",
           "tolerance_hours": 4
         },
         "safety": {
@@ -1392,7 +1392,7 @@
             "status": "CURRENT",
             "round": 709,
             "pending_target": null,
-            "last_activity_at": "2027-01-02T06:49:55+09:00"
+            "last_activity_at": "2027-01-02T07:35:19+09:00"
           },
           "readiness": {
             "status": "STALE_SAFETY_HELD",
@@ -1473,11 +1473,11 @@
           "tolerance_hours": 12
         },
         "safety": {
-          "main": "attention"
+          "main": "UNCONFIRMED"
         },
         "artifact": {
           "main": {
-            "status": "CURRENT",
+            "status": "STALE_OR_MISMATCHED",
             "round": 709,
             "pending_target": null,
             "last_activity_at": "2027-01-02T07:27:16+09:00"
@@ -1638,9 +1638,9 @@
   "limitations": "Read-only point-in-time repository state; API run statuses sampled separately. Historical charts never constitute prospective proof. No Production promotion.",
   "operations_plan": {
     "version": "agent-operations-command-center-v1",
-    "source_commit": "be67b0998588dae4c9bfa32de0d9aed2154d97a7",
-    "snapshot_generated_at_jst": "2027-01-02T07:31:28+09:00",
-    "computed_at_jst": "2027-01-01T22:31:28+00:00",
+    "source_commit": "d2a3a3dc4c891c3d3536fc281eacc064c2de1ac7",
+    "snapshot_generated_at_jst": "2027-01-02T07:56:00+09:00",
+    "computed_at_jst": "2027-01-01T22:56:00+00:00",
     "overall": "watch",
     "counts": {
       "block": 0,
@@ -1727,7 +1727,35 @@
       "mtbf": null,
       "history": []
     },
-    "always_on": null,
+    "always_on": {
+      "evaluated": 371,
+      "excluded": 3,
+      "failed": 2,
+      "incidents": 2,
+      "unresolved": false,
+      "recent": 0,
+      "previous": 1,
+      "automatic": 0,
+      "succeeded": 0,
+      "mttr": 4498,
+      "mtbf": 581030,
+      "history": [
+        {
+          "run": 51796457655,
+          "at": "2026-12-25T14:04:04+00:00",
+          "cause": "failure",
+          "restored": 51811374591,
+          "seconds": 7359
+        },
+        {
+          "run": 50377783518,
+          "at": "2026-12-18T20:12:57+00:00",
+          "cause": "failure",
+          "restored": 50383408425,
+          "seconds": 1637
+        }
+      ]
+    },
     "accuracy_extension": {
       "evaluated": 514,
       "excluded": 11,
