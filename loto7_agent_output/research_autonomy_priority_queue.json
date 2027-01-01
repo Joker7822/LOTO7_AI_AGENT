@@ -1,14 +1,14 @@
 {
   "version": "research-priority-orchestrator-v1",
-  "latest_audit_at_jst": "2027-01-02T08:36:44+09:00",
+  "latest_audit_at_jst": "2027-01-02T08:40:30+09:00",
   "latest_source_round": 709,
   "source_two_verified": true,
   "research_mode": "WAIT_FOR_NEW_DATA",
   "draw_history_sha256": "e0bfa1d441d4cdb9b167469ace9688cdd5f93cce434af38e7abe2f704b84152a",
   "input_evidence_sha256": {
-    "application": "7c4c199a8bb931564a8f396b4bbd6a4d014777c2368bb37c40379b2fc3479d4a",
-    "proposals": "bdfe46a0dc5db3f7b8d54e04f5fd729bf13f0cbef547a9b79e67e47d4cc70665",
-    "bibliography": "fce0d84d1df88b39d03f573c69f1310bd638716e8e6ddfaf1cfcd7b169539a40",
+    "application": "16b1177c6cfed3ad37584c71491bd7f233ff2f828a49b5b50a6fd9e4f37c7f2c",
+    "proposals": "1123e322e28723dcbf7988ee993460793f0773dccd67425eade8a710650928a0",
+    "bibliography": "0dec66f18de2ca9e2659ce6947dd0cfe2bec9293055aafea11ffa607e0b6d2a3",
     "source": "0e35bc51dd8462ab58b999682ba641369c75b93d50fc3694758c7e9cc37eb95b",
     "recovery": "4d0b47654eed43608d6856bde34122271c14797e61f333a564d399cc04c1faeb"
   },
@@ -26,9 +26,9 @@
       "lane": "bibliography",
       "owner": "literature_verifier",
       "title": "文献書誌情報の不一致を確認",
-      "reason": "2 件のDOIで独立サービスの書誌照合結果が不一致です。",
+      "reason": "1 件のDOIで独立サービスの書誌照合結果が不一致です。",
       "next_step": "元のDOIと著者・タイトルを確認してください。対立するメタデータから研究計画を承認しないでください。",
-      "evidence": "conflict_count=2",
+      "evidence": "conflict_count=1",
       "doi_url": null,
       "human_approval_required_for_model_change": true,
       "safe_autonomous_action": "report_only",
@@ -38,18 +38,18 @@
       "stagnation_cycles": 0,
       "attention_state": "routine_monitoring",
       "feedback_state": "new",
-      "backlog_observed": 2,
+      "backlog_observed": 1,
       "backlog_prior": null,
       "backlog_delta": null,
       "priority_factors": {
         "impact": 65,
-        "verified_backlog": 2,
+        "verified_backlog": 1,
         "unresolved_recurrence": 0,
         "observed_trend": 0,
         "observed_stagnation": 0,
         "bounded_policy_bonus": 0
       },
-      "priority_score": 67
+      "priority_score": 66
     },
     {
       "id": "f57688ee310e7a82",
@@ -91,7 +91,7 @@
       "owner": "methodology_reviewer",
       "title": "研究計画レビュー：anytime_evidence",
       "reason": "候補論文は手法の有効性・公平な抽せんへの適合性を証明していません。",
-      "next_step": "Verify DOI/title/year with both Crossref and OpenAlex before reading methodology. 人の明示的な承認がない限り研究試行も本番採用も行いません。",
+      "next_step": "Review complete paper, assumptions, data, code, license and relevance; log explicit human decision. 人の明示的な承認がない限り研究試行も本番採用も行いません。",
       "evidence": "proposal_id=096d2b86267e5fe5",
       "doi_url": null,
       "human_approval_required_for_model_change": true,

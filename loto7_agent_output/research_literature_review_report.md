@@ -1,7 +1,7 @@
 # Literature metadata reviewer & experiment design queue
 
 This is not full-text paper review or an automated forecasting experiment.
-Discovery chain: a4d064bd9cc2273d561874b54d005c282b2ba136059b0e3808d67d38d270b007
+Discovery chain: 6bdfa4d29b53bb2ed6c82316759424716a308397e269449fb30ca5118ddcf88e
 Research guard: WAIT_FOR_NEW_DATA; search permitted: False
 Triaged papers: 36; non-executable designs: 6
 
@@ -15,9 +15,9 @@ Triaged papers: 36; non-executable designs: 6
 - DOI 10.1016/j.ijar.2024.109213 (2024) review_next topics=online_evaluation,anytime_evidence
 - DOI 10.1016/j.ijforecast.2026.04.009 (2026) review_next topics=calibration
 - DOI 10.1038/s41598-026-79066-0 (2026) review_next topics=calibration
-- DOI 10.1145/3765611.3815392 (2026) review_next topics=calibration
 - DOI 10.1201/9781003203971-10 (2024) review_next topics=calibration
 - DOI 10.2139/ssrn.6078546 (2026) review_next topics=selection_bias
+- DOI 10.2139/ssrn.7346738 (2026) review_next topics=selection_bias
 
 ## Draft-only experiment templates
 ### calibration

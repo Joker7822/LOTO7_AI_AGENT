@@ -1,10 +1,10 @@
 {
   "version": "always-on-accuracy-research-v1",
-  "sequence": 480,
-  "last_record_sha256": "a4d064bd9cc2273d561874b54d005c282b2ba136059b0e3808d67d38d270b007",
-  "last_activity_jst": "2027-01-02T08:36:42+09:00",
-  "current_phase": "budget_and_plan",
-  "current_activity": "試行予算を守り次の検証を計画",
+  "sequence": 481,
+  "last_record_sha256": "6bdfa4d29b53bb2ed6c82316759424716a308397e269449fb30ca5118ddcf88e",
+  "last_activity_jst": "2027-01-02T08:40:27+09:00",
+  "current_phase": "literature_search",
+  "current_activity": "インターネットから最新の研究論文を検索",
   "status": "active_bounded_research",
   "observation_only": false,
   "registered_science_status": "independent_707_start",
@@ -20,8 +20,22 @@
     "fifth_expert": 0,
     "fifth_expert_recovery": 3
   },
-  "online_search_status": "not_scheduled",
+  "online_search_status": "searched",
   "papers": [
+    {
+      "doi": "10.1007/s00199-024-01630-4",
+      "title": "Mimic martingales in sequential auctions",
+      "year": 2025,
+      "url": "https://doi.org/10.1007/s00199-024-01630-4",
+      "review_status": "unreviewed"
+    },
+    {
+      "doi": "10.54254/2754-1169/2026.39980",
+      "title": "Anytime-Valid Sequential Testing for Financial Strategy Evaluation: A Monte Carlo Comparison with Classical p-Values",
+      "year": 2026,
+      "url": "https://doi.org/10.54254/2754-1169/2026.39980",
+      "review_status": "unreviewed"
+    },
     {
       "doi": "10.1016/j.engfailanal.2026.110924",
       "title": "On-Track test and Damage-Tolerance based fatigue life prediction for High-Speed train axles",
@@ -259,27 +273,14 @@
       "year": 2026,
       "url": "https://doi.org/10.2139/ssrn.6617378",
       "review_status": "unreviewed"
-    },
-    {
-      "doi": "10.1145/3765611.3815392",
-      "title": "Investigating Calibration Challenges in Probabilistic Electricity Price Forecasting",
-      "year": 2026,
-      "url": "https://doi.org/10.1145/3765611.3815392",
-      "review_status": "unreviewed"
-    },
-    {
-      "doi": "10.2139/ssrn.4896166",
-      "title": "Transformer-Based Probabilistic Demand Forecasting with Adaptive Online Learning",
-      "year": 2024,
-      "url": "https://doi.org/10.2139/ssrn.4896166",
-      "review_status": "unreviewed"
     }
   ],
-  "new_papers_count": 0,
+  "new_papers_count": 2,
   "review_notes": [
     "探索予算ガードがWAIT_FOR_NEW_DATA。既存データの無制限再探索は禁止。",
     "旧研究の第701〜706回は未採点。独立検証は第707回から3回を照合済み。第710回は事前記録済み。",
-    "同一履歴の新規試行予算 600/800"
+    "オンライン論文の検索結果は未査読・未検証の研究候補であり、コードを自動採用しない。",
+    "オンライン検索: searched / 新規候補 2件"
   ],
   "promotion_authorized": false,
   "read_only_scientific_activity": true,
