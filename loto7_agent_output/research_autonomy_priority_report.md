@@ -1,6 +1,6 @@
 # Autonomous Research Priority Queue
 
-- Generated: 2027-01-02T08:29:20+09:00
+- Generated: 2027-01-02T08:33:10+09:00
 - Guard: **WAIT_FOR_NEW_DATA**; verified draw source: **True**
 - Priorities: block=0, watch=8, info=1
 - Read-only; does not launch workflows, change Production or create future grades.
@@ -11,15 +11,15 @@
 
 1. **[watch] 文献書誌情報の不一致を確認**
    - Assigned: literature_verifier / bibliography
-   - Observed: new; backlog=1; delta=None
+   - Observed: new; backlog=2; delta=None
    - Agent attention: routine_monitoring; consecutive unchanged observations=0
-   - Reason: 1 件のDOIで独立サービスの書誌照合結果が不一致です。
+   - Reason: 2 件のDOIで独立サービスの書誌照合結果が不一致です。
    - Next: 元のDOIと著者・タイトルを確認してください。対立するメタデータから研究計画を承認しないでください。
 2. **[watch] 未照合の学術文献を一次確認**
    - Assigned: literature_verifier / bibliography
-   - Observed: new; backlog=33; delta=None
+   - Observed: new; backlog=31; delta=None
    - Agent attention: routine_monitoring; consecutive unchanged observations=0
-   - Reason: 33 件の候補DOIがCrossref/OpenAlexによる照合待ちです。
+   - Reason: 31 件の候補DOIがCrossref/OpenAlexによる照合待ちです。
    - Next: 既存の上限付き照合を次の定期サイクルで続けてください。未照合論文を学術的根拠として扱わないでください。
 3. **[watch] 研究計画レビュー：anytime_evidence**
    - Assigned: methodology_reviewer / experiment_review

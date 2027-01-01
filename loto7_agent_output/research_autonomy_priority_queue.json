@@ -1,14 +1,14 @@
 {
   "version": "research-priority-orchestrator-v1",
-  "latest_audit_at_jst": "2027-01-02T08:29:20+09:00",
+  "latest_audit_at_jst": "2027-01-02T08:33:10+09:00",
   "latest_source_round": 709,
   "source_two_verified": true,
   "research_mode": "WAIT_FOR_NEW_DATA",
   "draw_history_sha256": "e0bfa1d441d4cdb9b167469ace9688cdd5f93cce434af38e7abe2f704b84152a",
   "input_evidence_sha256": {
     "application": "7c4c199a8bb931564a8f396b4bbd6a4d014777c2368bb37c40379b2fc3479d4a",
-    "proposals": "73d386915d19aae81dd6e171d9827371bf30eb934e43ef4484efb4b1961aa810",
-    "bibliography": "b8d01264e5c86119694509ebf972d05c3dadadc558b3990382c69692996a6f34",
+    "proposals": "00aa804837e77d27c71aaa6302a49ec266708cd35ad0ea51f9f66800a0bd8693",
+    "bibliography": "41496f5c35b43bd63a5f43b983b9d918979039a178966ce76bfd436eb677e55c",
     "source": "dd41ba35f1f8217e24cc16134bc6a89369a7812b6df5bef75bf42112a2a17242",
     "recovery": "4d0b47654eed43608d6856bde34122271c14797e61f333a564d399cc04c1faeb"
   },
@@ -26,9 +26,9 @@
       "lane": "bibliography",
       "owner": "literature_verifier",
       "title": "文献書誌情報の不一致を確認",
-      "reason": "1 件のDOIで独立サービスの書誌照合結果が不一致です。",
+      "reason": "2 件のDOIで独立サービスの書誌照合結果が不一致です。",
       "next_step": "元のDOIと著者・タイトルを確認してください。対立するメタデータから研究計画を承認しないでください。",
-      "evidence": "conflict_count=1",
+      "evidence": "conflict_count=2",
       "doi_url": null,
       "human_approval_required_for_model_change": true,
       "safe_autonomous_action": "report_only",
@@ -38,18 +38,18 @@
       "stagnation_cycles": 0,
       "attention_state": "routine_monitoring",
       "feedback_state": "new",
-      "backlog_observed": 1,
+      "backlog_observed": 2,
       "backlog_prior": null,
       "backlog_delta": null,
       "priority_factors": {
         "impact": 65,
-        "verified_backlog": 1,
+        "verified_backlog": 2,
         "unresolved_recurrence": 0,
         "observed_trend": 0,
         "observed_stagnation": 0,
         "bounded_policy_bonus": 0
       },
-      "priority_score": 66
+      "priority_score": 67
     },
     {
       "id": "f57688ee310e7a82",
@@ -58,9 +58,9 @@
       "lane": "bibliography",
       "owner": "literature_verifier",
       "title": "未照合の学術文献を一次確認",
-      "reason": "33 件の候補DOIがCrossref/OpenAlexによる照合待ちです。",
+      "reason": "31 件の候補DOIがCrossref/OpenAlexによる照合待ちです。",
       "next_step": "既存の上限付き照合を次の定期サイクルで続けてください。未照合論文を学術的根拠として扱わないでください。",
-      "evidence": "unchecked_count=33",
+      "evidence": "unchecked_count=31",
       "doi_url": null,
       "human_approval_required_for_model_change": true,
       "safe_autonomous_action": "report_only",
@@ -70,7 +70,7 @@
       "stagnation_cycles": 0,
       "attention_state": "routine_monitoring",
       "feedback_state": "new",
-      "backlog_observed": 33,
+      "backlog_observed": 31,
       "backlog_prior": null,
       "backlog_delta": null,
       "priority_factors": {
