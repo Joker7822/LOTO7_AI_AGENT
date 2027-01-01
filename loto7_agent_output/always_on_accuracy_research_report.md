@@ -1,8 +1,8 @@
 # Always-on Accuracy Research — bounded hourly activities
 
-- Last executed: **2027-01-02T08:33:09+09:00**
-- Completed audit cycles: **479**
-- This cycle: **calibration** / 未来の校正と逐次e値を点検
+- Last executed: **2027-01-02T08:36:42+09:00**
+- Completed audit cycles: **480**
+- This cycle: **budget_and_plan** / 試行予算を守り次の検証を計画
 - Network discovery: **not_scheduled**
 - Trusted draw latest: **709**, two-source: **True**
 - Registered science: **independent_707_start**
@@ -15,7 +15,7 @@
 ## Completed evidence review
 - 探索予算ガードがWAIT_FOR_NEW_DATA。既存データの無制限再探索は禁止。
 - 旧研究の第701〜706回は未採点。独立検証は第707回から3回を照合済み。第710回は事前記録済み。
-- 検証済み未来データに限るe値: 0.994278
+- 同一履歴の新規試行予算 600/800
 
 ## Online research leads (unreviewed; do NOT deploy as algorithms)
 - [On-Track test and Damage-Tolerance based fatigue life prediction for High-Speed train axles](https://doi.org/10.1016/j.engfailanal.2026.110924) (2026) — UNREVIEWED
