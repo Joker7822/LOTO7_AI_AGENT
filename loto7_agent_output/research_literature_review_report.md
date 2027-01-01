@@ -1,7 +1,7 @@
 # Literature metadata reviewer & experiment design queue
 
 This is not full-text paper review or an automated forecasting experiment.
-Discovery chain: 423c81e7efbfca7c469cc2c2c883cb43a0c60c9abcde1271d604d055be4fbf47
+Discovery chain: f3cb3bb6b1fc970a3731b3e353284ca20a480be957b4b66f0aebdc398f78966b
 Research guard: WAIT_FOR_NEW_DATA; search permitted: False
 Triaged papers: 36; non-executable designs: 6
 
