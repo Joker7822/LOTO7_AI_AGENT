@@ -1,4 +1,4 @@
-import { normalizeResearchHealth } from "./research-health.mjs?v=20261218-four-axis";
+import { normalizeResearchHealth } from "./research-health.mjs?v=20270102-research";
 // A single, committed main-branch snapshot eliminates mixed-time JSON reads.
 // GitHub Actions state itself is sampled, so the UI never claims real-time liveness.
 export const SNAPSHOT_VERSION = "loto7-ops-snapshot-v1";

@@ -1,6 +1,6 @@
-import { WORKER_NAMES, AXIS_LABELS } from "./research-health.mjs?v=20261218-four-axis";
+import { WORKER_NAMES, AXIS_LABELS } from "./research-health.mjs?v=20270102-research";
 import { predictionTabFromHash, predictionTabView } from "./prediction-tabs.mjs?v=20261227-dashboard";
-import { loadPublishedSnapshot, SERIES_TABS, sensitivity } from "./telemetry.mjs?v=20261230-exclusion";
+import { loadPublishedSnapshot, SERIES_TABS, sensitivity } from "./telemetry.mjs?v=20270102-research";
 import {
   LEVEL_LABELS, buildView, percent, displayMetric, jstTimestamp as asJst
 } from "./model.mjs?v=20261227-dashboard";
