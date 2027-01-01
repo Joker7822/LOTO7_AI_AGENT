@@ -1,13 +1,13 @@
 {
   "version": "always-on-accuracy-research-v1",
-  "sequence": 477,
-  "last_record_sha256": "a679fdf2b347efe7c30c51752f667d4a4a599febcd16fb3787ad7e8f3d434d16",
-  "last_activity_jst": "2027-01-02T07:35:19+09:00",
-  "current_phase": "future_protocol",
-  "current_activity": "科学的事前凍結欠損のため監査のみ：事前凍結と真正将来採点の連続性を監査",
-  "status": "registered_science_blocked_observational_audit",
-  "observation_only": true,
-  "registered_science_status": "BLOCKED_MISSING_PREFROZEN_701",
+  "sequence": 478,
+  "last_record_sha256": "0886a53aabceea48f8493a034d5267d564d4d9216f1a24c9cf01b231375146df",
+  "last_activity_jst": "2027-01-02T08:29:12+09:00",
+  "current_phase": "generalization",
+  "current_activity": "過去モデル比較・多重比較を点検",
+  "status": "active_bounded_research",
+  "observation_only": false,
+  "registered_science_status": "independent_707_start",
   "research_mode": "WAIT_FOR_NEW_DATA",
   "latest_resolved_round": 709,
   "two_source_verified": true,
@@ -17,7 +17,8 @@
     "holdout": 16,
     "v2": 9,
     "adaptive": 9,
-    "fifth_expert": 0
+    "fifth_expert": 0,
+    "fifth_expert_recovery": 3
   },
   "online_search_status": "not_scheduled",
   "papers": [
@@ -276,11 +277,100 @@
   ],
   "new_papers_count": 0,
   "review_notes": [
-    "第701回の初回事前凍結欠損。登録済み将来検証・e値・モデル選定は停止。文献と入力資料の監査のみ。",
     "探索予算ガードがWAIT_FOR_NEW_DATA。既存データの無制限再探索は禁止。",
-    "真正Future-OOSの実測がまだ不足。改善を断定しない。",
-    "26回固定holdout 16/26、新規v2 9回"
+    "旧研究の第701〜706回は未採点。独立検証は第707回から3回を照合済み。第710回は事前記録済み。",
+    "過去の4/5モデル比較は探索済み。独立した未来結果なしに選別・昇格しない。"
   ],
   "promotion_authorized": false,
-  "read_only_scientific_activity": true
+  "read_only_scientific_activity": true,
+  "continuation": {
+    "forward": {
+      "verified_draws": 3,
+      "current_e_value": 0.9942779363681392,
+      "max_e_value": 1.0,
+      "threshold": 20.0,
+      "threshold_crossed": false,
+      "production_promotion": false,
+      "research_only": true,
+      "series": [
+        {
+          "round": 707,
+          "e_value": 0.9972316661373194
+        },
+        {
+          "round": 708,
+          "e_value": 0.9958417020835223
+        },
+        {
+          "round": 709,
+          "e_value": 0.9942779363681392
+        }
+      ],
+      "legacy_status": "BLOCKED_MISSING_PREFROZEN_701",
+      "pending_target": 710,
+      "latest": 709,
+      "status": "WAITING_FOR_RESULT",
+      "protocol": "independent_707_start",
+      "first_target": 707,
+      "pending_date": "2027-01-08",
+      "draw_sha256": "e0bfa1d441d4cdb9b167469ace9688cdd5f93cce434af38e7abe2f704b84152a",
+      "recovery_sha256": "4d0b47654eed43608d6856bde34122271c14797e61f333a564d399cc04c1faeb",
+      "lab_manifest_sha256": "96ba465f5a423055c9998ed60eb76a1ed9653fb31002a75462b0700bb9144eeb"
+    },
+    "historical_exploratory": {
+      "scope": "reused_history_exploratory_not_independent_evidence",
+      "round_start": 650,
+      "round_end": 709,
+      "rounds": 60,
+      "uniform_expected_top7": 1.3243243243243243,
+      "original_four": {
+        "mean_log_edge": -9.954318440228797e-05,
+        "mean_brier_edge": -2.977859032655498e-05,
+        "mean_top7_hits": 1.3833333333333333
+      },
+      "candidate_five": {
+        "mean_log_edge": -0.00011206177355162957,
+        "mean_brier_edge": -3.3992742484014364e-05,
+        "mean_top7_hits": 1.2833333333333334
+      },
+      "paired_block_bootstrap": {
+        "mean_five_minus_four": -1.2518589149341601e-05,
+        "block_length": 4,
+        "bootstrap_repetitions": 2048,
+        "low95": -0.00015303246427638312,
+        "high95": 0.00011874425789662208,
+        "historic_exploratory_only": true
+      },
+      "stability_diagnostics": {
+        "fifteen_draw_mean_edges_five_minus_four": [
+          -8.015967074694134e-05,
+          -0.00015877421088487478,
+          9.266225673322248e-05,
+          9.619726830122725e-05
+        ],
+        "worst_fifteen_draw_edge": -0.00015877421088487478,
+        "best_fifteen_draw_edge": 9.619726830122725e-05,
+        "underperformance_cusum_heuristic": 0.0,
+        "max_cusum_heuristic": 0.002788345822,
+        "allowance": 0.0001,
+        "not_a_formal_drift_significance_test": true
+      },
+      "matched_full_budget_fair_draws": {
+        "worlds": 32,
+        "seed": 874902,
+        "family": [
+          "original_four",
+          "candidate_five"
+        ],
+        "observed_max_log_edge": -9.954318440228797e-05,
+        "fair_world_max_mean": -8.08748609498992e-06,
+        "fair_world_max_p95": 0.00023850713780665666,
+        "max_statistic_selection_adjusted_empirical_tail_p": 0.9090909090909091,
+        "minimum_possible_empirical_p": 0.030303030303030304,
+        "same_synthetic_draws_and_full_algorithm_per_world": true,
+        "p_value_exploratory_not_confirmatory": true
+      },
+      "conclusion": "not_authorized_to_choose_a_model_from_reused_history"
+    }
+  }
 }

@@ -3,7 +3,7 @@
 Status: **Research-only; human validation required.**
 Two-source draw trust: **True**
 Research mode: **WAIT_FOR_NEW_DATA**
-Public paper records: **24**
+Public paper records: **36**
 Two-provider matching DOI records: **0**
 Synthetic 7-of-37 controls: **synthetic_controls_passed**
 Real lottery predictive improvement established: **NO**

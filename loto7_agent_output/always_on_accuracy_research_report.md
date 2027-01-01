@@ -1,20 +1,21 @@
 # Always-on Accuracy Research — bounded hourly activities
 
-- Last executed: **2027-01-02T07:35:19+09:00**
-- Completed audit cycles: **477**
-- This cycle: **future_protocol** / 科学的事前凍結欠損のため監査のみ：事前凍結と真正将来採点の連続性を監査
+- Last executed: **2027-01-02T08:29:12+09:00**
+- Completed audit cycles: **478**
+- This cycle: **generalization** / 過去モデル比較・多重比較を点検
 - Network discovery: **not_scheduled**
 - Trusted draw latest: **709**, two-source: **True**
-- Registered science: **BLOCKED_MISSING_PREFROZEN_701**
-- Observation only: **True**; no future e-value calculation or model selection
+- Registered science: **independent_707_start**
+- Observation only: **False**. No model selection.
 - Research guard: **WAIT_FOR_NEW_DATA**, same-data trials: **600/800**
-- Future actuals: portfolio 16/26, v2 9, fifth-expert 0
+- Future actuals: portfolio 16/26, v2 9, original fifth-expert 0
+- Independent fifth-expert from #707: 3 verified, e = 0.994278, next #710 (2027-01-08)
+- Exploratory 60-draw comparison through #709, 32 matched fair worlds. No retrospective grades for #701–706.
 
 ## Completed evidence review
-- 第701回の初回事前凍結欠損。登録済み将来検証・e値・モデル選定は停止。文献と入力資料の監査のみ。
 - 探索予算ガードがWAIT_FOR_NEW_DATA。既存データの無制限再探索は禁止。
-- 真正Future-OOSの実測がまだ不足。改善を断定しない。
-- 26回固定holdout 16/26、新規v2 9回
+- 旧研究の第701〜706回は未採点。独立検証は第707回から3回を照合済み。第710回は事前記録済み。
+- 過去の4/5モデル比較は探索済み。独立した未来結果なしに選別・昇格しない。
 
 ## Online research leads (unreviewed; do NOT deploy as algorithms)
 - [On-Track test and Damage-Tolerance based fatigue life prediction for High-Speed train axles](https://doi.org/10.1016/j.engfailanal.2026.110924) (2026) — UNREVIEWED
