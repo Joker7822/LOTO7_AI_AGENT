@@ -103,8 +103,13 @@ def previous_queue_is_eligible(candidate: dict, *, info: dict,
                 "production_or_champion_update", "workflows_dispatched"))):
         return False
     evidence = candidate.get("input_evidence_sha256")
+    expected_keys = {"application", "proposals", "bibliography", "source"}
+    if info.get("continuation"):
+        expected_keys.add("recovery")
+        if not isinstance(evidence, dict) or evidence.get("recovery") != info["continuation"]["recovery_sha256"]:
+            return False
     if (not isinstance(evidence, dict)
-            or set(evidence) != {"application", "proposals", "bibliography", "source"}
+            or set(evidence) != expected_keys
             or any(not isinstance(x, str) or not HEX_SHA.fullmatch(x)
                    for x in evidence.values())):
         return False
@@ -235,7 +240,8 @@ def build_queue(info: dict, application: dict, raw_source: dict,
             "既存のresearch_cycle_guardを確認し、無条件自動探索を開始しないでください。",
             "budget=" + str(info["same_data_trials"]) + "/" + str(info["max_same_data_trials"]),
         ))
-    if (info["candidate_future_draws"] == 0 or info["v2_future_draws"] == 0):
+    if ((not info.get("continuation") and info["candidate_future_draws"] == 0)
+            or info["v2_future_draws"] == 0):
         pending.append(task(
             "AWAIT_GENUINE_OOS", "info", "prospective_integrity", "oos_custodian",
             "真正将来検証の標本数を確保",
@@ -448,6 +454,8 @@ def run(root: Path, *, now: datetime | None = None) -> dict:
         "bibliography": digest(publication_path.read_bytes()),
         "source": digest((out / discovery.FILES["source"]).read_bytes()),
     }
+    if info.get("continuation"):
+        current_fingerprints["recovery"] = info["continuation"]["recovery_sha256"]
     previous = None
     queue_path = out / QUEUE
     if queue_path.is_file():

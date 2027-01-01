@@ -33,11 +33,12 @@ def factor(p, actual):
         raise ValueError("invalid result")
     return sum(p[n-1] for n in actual) / (49/37)
 
-def monitor(first, pairs, manifest_sha):
+def monitor(first, pairs, manifest_sha, *, include_series=False):
     if first < FIRST_TARGET:
         raise ValueError("legacy target prohibited")
     previous = "0"*64
     level = peak = 1.0
+    series = []
     for i, (frozen, grade) in enumerate(pairs):
         record = dict(frozen)
         sha = record.pop("record_sha")
@@ -51,5 +52,10 @@ def monitor(first, pairs, manifest_sha):
         if not math.isfinite(level):
             raise ValueError("e-value overflow")
         peak = max(peak, level)
+        if include_series:
+            series.append({"round": record["target"], "e_value": level})
         previous = sha
-    return dict(verified_draws=len(pairs), current_e_value=level, max_e_value=peak, threshold=1/ALPHA, threshold_crossed=peak>=1/ALPHA, production_promotion=False, research_only=True)
+    result = dict(verified_draws=len(pairs), current_e_value=level, max_e_value=peak, threshold=1/ALPHA, threshold_crossed=peak>=1/ALPHA, production_promotion=False, research_only=True)
+    if include_series:
+        result["series"] = series
+    return result

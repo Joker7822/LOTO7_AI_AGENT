@@ -160,8 +160,13 @@ jobs:
         run: |
           python research_cycle_provenance_recovery.py \
             --repo-root . --github-output "$GITHUB_OUTPUT"
+      - name: Confirm independent continuation without touching the original lab
+        if: steps.provenance.outputs.status == 'BLOCKED_MISSING_PREFROZEN_701' && steps.provenance.outputs.ready == 'true'
+        run: |
+          echo "::notice::Independent #707 series verified. The hourly research job publishes the historical comparison and independent diagnostics. Original #701–706 remain ungraded."
+          git diff --exit-code -- loto7.csv loto7_agent_output/
       - name: Report missing original freeze as blocked (no fabricated science)
-        if: github.event_name != 'pull_request' && steps.provenance.outputs.status == 'BLOCKED_MISSING_PREFROZEN_701'
+        if: github.event_name != 'pull_request' && steps.provenance.outputs.status == 'BLOCKED_MISSING_PREFROZEN_701' && steps.provenance.outputs.ready != 'true'
         shell: bash
         run: |
           echo "::warning::Statistical lab blocked: original pre-draw target 701 is missing. A later retry cannot reconstruct prospective evidence."

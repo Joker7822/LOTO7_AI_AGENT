@@ -85,7 +85,7 @@ def check_freeze(record, x, clean, manifest, previous, target):
     return frozen
 
 
-def audit(root):
+def audit(root, *, include_series=False):
     root = root.resolve()
     out = root / "loto7_agent_output"
     legacy = legacy_status(root)
@@ -114,7 +114,7 @@ def audit(root):
         previous = frozen["record_sha"]
         target += 1
         frozen = check_freeze(saved["next_freeze"], x, clean, manifest, previous, target)
-    stats = monitor(FIRST, pairs, science.digest(manifest))
+    stats = monitor(FIRST, pairs, science.digest(manifest), include_series=include_series)
     require(latest <= target, "missed prospective grading window; no retrospective backfill")
     return {**stats, "legacy_status": legacy, "pending_target": target, "latest": latest,
             "status": "READY_TO_GRADE" if latest == target else "WAITING_FOR_RESULT"}, frozen

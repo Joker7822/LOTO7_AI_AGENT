@@ -203,7 +203,8 @@ jobs:
           python research_cycle_provenance_recovery.py \
             --repo-root . \
             --github-output "$GITHUB_OUTPUT"
-          echo "Validated research status: ${{ steps.science_provenance.outputs.status }}"
+          echo "Validated research status: ${{ steps.science_provenance.outputs.research_status }}"
+          echo "Original lab status: ${{ steps.science_provenance.outputs.status }}"
           # A stale scientific summary does NOT authorize resetting the 800/800
           # budget, rewriting an experiment, or grading unverified results.
           # Only the registered advanced lab may refresh its own summary.

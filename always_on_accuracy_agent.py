@@ -130,6 +130,25 @@ def inspect_evidence(root: Path) -> dict:
         raise ValueError("v2 fixed horizon protocol mismatch")
     if candidate.get("promotion_role") != "diagnostic_only":
         raise ValueError("research shadow lost no-promotion authority")
+    info = {
+        "draw_history_sha256": csv_hash, "latest_round": round_no,
+        "two_source_verified": source_trusted,
+        "source_verification": str(source.get("verification", "unknown"))[:80],
+        "research_mode": mode, "search_enabled": budget["search_enabled"],
+        "same_data_trials": trials, "max_same_data_trials": cap,
+        "portfolio_future_draws": n, "v2_future_draws": v2["trusted_draws"],
+        "adaptive_future_draws": adaptive["trusted_draws"],
+        "candidate_future_draws": candidate["trusted_draws"],
+    }
+    from research_cycle_provenance_recovery import check, missing_original_first_freeze
+    if (missing_original_first_freeze(out, round_no)
+            or (round_no >= 707 and (out / "science_recovery_v2_initial.json").exists())):
+        active = check(root)["continuation"]
+        if (not active or not source_trusted or active["draw_sha256"] != csv_hash
+                or active["latest"] != round_no or candidate["trusted_draws"] != 0):
+            raise ValueError("independent prospective evidence is not current")
+        return dict(info, continuation=active, registered_science_status=active["protocol"],
+                    future_e_value=active["current_e_value"])
     science = items["science"]
     f = science.get("future_e_monitor", {})
     if science.get("version") != "advanced-validation-lab-v1" or science.get("historical_data_sha256") != csv_hash:
@@ -144,17 +163,7 @@ def inspect_evidence(root: Path) -> dict:
         raise ValueError("invalid actual future e-process")
     if candidate["trusted_draws"] == 0 and value != 1:
         raise ValueError("unseen futures cannot produce evidence")
-    return {
-        "draw_history_sha256": csv_hash, "latest_round": round_no,
-        "two_source_verified": source_trusted,
-        "source_verification": str(source.get("verification", "unknown"))[:80],
-        "research_mode": mode, "search_enabled": budget["search_enabled"],
-        "same_data_trials": trials, "max_same_data_trials": cap,
-        "portfolio_future_draws": n, "v2_future_draws": v2["trusted_draws"],
-        "adaptive_future_draws": adaptive["trusted_draws"],
-        "candidate_future_draws": candidate["trusted_draws"],
-        "future_e_value": float(value),
-    }
+    return dict(info, future_e_value=float(value))
 
 
 def inspect_blocked_observation(root: Path) -> dict:
@@ -235,6 +244,33 @@ def read_chain(path: Path) -> list[dict]:
         chain.append(row)
         prev = record_hash
     return chain
+
+
+def verified_continuation(state: dict, chain: list[dict], active: dict) -> dict | None:
+    """Only reuse the exact report bound to the verified journal tip and current audit."""
+    record = state.get("continuation")
+    if (not active or not chain or not isinstance(record, dict)
+            or state.get("sequence") != len(chain)
+            or state.get("last_record_sha256") != chain[-1]["record_sha256"]
+            or state.get("observation_only") is not False or state.get("promotion_authorized") is not False
+            or record.get("forward") != active
+            or chain[-1].get("continuation_sha256") != sha256(canonical(record).encode())):
+        return None
+    return record
+
+
+def continuation_report(root: Path, state: dict, chain: list[dict], active: dict) -> dict:
+    import advanced_validation_lab as lab
+
+    cached = verified_continuation(state, chain, active)
+    if cached:
+        return cached
+    # Reuse the locked lab's historical method only. Never run its #701 grader
+    # or write to its registration, summary, original ledger or model.
+    x, _, latest = lab.ledger.validated_draws(root / "loto7.csv")
+    if latest != active["latest"] or sha256((root / "loto7.csv").read_bytes()) != active["draw_sha256"]:
+        raise ValueError("draw history changed before historical review")
+    return {"forward": active, "historical_exploratory": lab.historical_research(x)}
 
 
 def fetch_crossref(topic: str, since: str, timeout: int = 10) -> list[dict]:
@@ -352,7 +388,11 @@ def next_focus(seq: int, info: dict, latest_papers: list[dict], discovery_status
         notes.append("独立2ソース未照合。未信頼結果で将来予測を採点しない。")
     if info["research_mode"] != "SEARCH":
         notes.append("探索予算ガードが" + info["research_mode"] + "。既存データの無制限再探索は禁止。")
-    if info["v2_future_draws"] == 0 or info["candidate_future_draws"] == 0:
+    active = info.get("continuation")
+    if active:
+        notes.append(f"旧研究の第701〜706回は未採点。独立検証は第707回から{active['verified_draws']}回を照合済み。"
+                     f"第{active['pending_target']}回は事前記録済み。")
+    if info["v2_future_draws"] == 0 or (not active and info["candidate_future_draws"] == 0):
         notes.append("真正Future-OOSの実測がまだ不足。改善を断定しない。")
     if phase == "literature_search":
         notes.append("オンライン論文の検索結果は未査読・未検証の研究候補であり、コードを自動採用しない。")
@@ -432,6 +472,12 @@ def run(root: Path, *, now: datetime | None = None,
         "registered_science_status": info.get("registered_science_status"),
         "previous_record_sha256": chain[-1]["record_sha256"] if chain else GENESIS,
     }
+    active = info.get("continuation")
+    if active:
+        report = continuation_report(root, state, chain, active)
+        if inspect_evidence(root) != info:
+            raise ValueError("research evidence changed during review")
+        event["continuation_sha256"] = sha256(canonical(report).encode())
     event["record_sha256"] = sha256(canonical(event).encode())
     # Only three owned files are writable; do not touch model/forecasts/data.
     out.mkdir(parents=True, exist_ok=True)
@@ -463,6 +509,9 @@ def run(root: Path, *, now: datetime | None = None,
         "review_notes": notes, "promotion_authorized": False,
         "read_only_scientific_activity": True,
     }
+    if active:
+        new_state["continuation"] = report
+        new_state["future_verified_counts"]["fifth_expert_recovery"] = active["verified_draws"]
     (out / STATE).write_text(json.dumps(new_state, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     lines = [
         "# Always-on Accuracy Research — bounded hourly activities", "",
@@ -472,9 +521,13 @@ def run(root: Path, *, now: datetime | None = None,
         f"- Network discovery: **{fetch_status}**",
         f"- Trusted draw latest: **{info['latest_round']}**, two-source: **{info['two_source_verified']}**",
         f"- Registered science: **{info.get('registered_science_status') or 'current_and_verifiable'}**",
-        f"- Observation only: **{observation_only}**; no future e-value calculation or model selection",
+        f"- Observation only: **{observation_only}**. No model selection.",
         f"- Research guard: **{info['research_mode']}**, same-data trials: **{info['same_data_trials']}/{info['max_same_data_trials']}**",
-        f"- Future actuals: portfolio {info['portfolio_future_draws']}/26, v2 {info['v2_future_draws']}, fifth-expert {info['candidate_future_draws']}",
+        f"- Future actuals: portfolio {info['portfolio_future_draws']}/26, v2 {info['v2_future_draws']}, original fifth-expert {info['candidate_future_draws']}",
+        *([f"- Independent fifth-expert from #707: {active['verified_draws']} verified, "
+           f"e = {active['current_e_value']:.6f}, next #{active['pending_target']} ({active['pending_date']})",
+           f"- Exploratory 60-draw comparison through #{active['latest']}, 32 matched fair worlds. "
+           "No retrospective grades for #701–706."] if active else []),
         "", "## Completed evidence review",
         *("- " + text for text in notes), "",
         "## Online research leads (unreviewed; do NOT deploy as algorithms)",
