@@ -1,6 +1,6 @@
 {
   "version": "autonomous-data-quality-recovery-v1",
-  "checked_at_jst": "2027-01-02T08:28:13+09:00",
+  "checked_at_jst": "2027-01-02T08:33:23+09:00",
   "latest_verified_round": 709,
   "latest_history_round": 709,
   "historical_rows_checked": 709,
@@ -12,19 +12,21 @@
   "next_official_draw_date": "2027-01-08",
   "result_available_after_jst": "2027-01-08T20:30:00+09:00",
   "before_next_draw_result_deadline": true,
-  "quality_issues": [
-    "BLOCKED_MISSING_PREFROZEN_701",
-    "PRIORITY_QUEUE_HELD_BY_ORIGINAL_FREEZE_BLOCK"
-  ],
-  "research_queue_tasks": 3,
-  "candidate_priority_queue_stale": true,
+  "quality_issues": [],
+  "research_queue_tasks": 9,
+  "candidate_priority_queue_stale": false,
   "registered_science_stale": true,
+  "independent_protocol": "independent_707_start",
+  "independent_verified_draws": 3,
+  "independent_pending_target": 710,
+  "independent_evidence_sha256": "4d0b47654eed43608d6856bde34122271c14797e61f333a564d399cc04c1faeb",
   "original_protocol_status": "BLOCKED_MISSING_PREFROZEN_701",
   "original_protocol_retry_suppressed": true,
   "original_protocol_evidence_sha256": {
     "accuracy_extension_agent_registration.json": "22a87fe8208c71ba8ca472549abd97ec40d80d7f14f33445752c45af7ae395fb",
     "accuracy_extension_agent_state.json": "1bc44a1c5f4fd699b36f265582e4ad5c0ad4b746d9c2c2f690a465afb30c1760",
     "accuracy_extension_agent_freezes.jsonl": null,
+    "accuracy_extension_agent_grades.jsonl": null,
     "accuracy_extension_agent_registry.json": null
   },
   "requested_recovery_workflow": null,
@@ -34,8 +36,8 @@
     "source": "dd41ba35f1f8217e24cc16134bc6a89369a7812b6df5bef75bf42112a2a17242",
     "guard": "deb44a30996ee36a71238212d9b161cf48425f02cc05673206545dac2b8a1e3a",
     "science": "adf6b82497a599452e035ccdc8be626f883bb3b677da22e11acb72b28a4707ad",
-    "queue": "8b3c44d517149d3965be2ed9367c9efddcfd0f133bf4ea78004aa815204ab889",
-    "bibliography": "568b405c8fdede45d708f521cadbde4c6abecdc91ec6d4615dd903e62e6e407c"
+    "queue": "0f654fd6f29d75a3c3018f0afb49e9a08754fc9d652f17bbddf48996d224d853",
+    "bibliography": "41496f5c35b43bd63a5f43b983b9d918979039a178966ce76bfd436eb677e55c"
   },
   "research_mode": "WAIT_FOR_NEW_DATA",
   "same_data_trials_used": 600,
@@ -44,6 +46,6 @@
   "new_optimizer_trials": 0,
   "production_or_champion_modified": false,
   "registered_future_oos_modified": false,
-  "quality_condition": "attention",
-  "derived_quality": "REFRESHED"
+  "quality_condition": "checked_healthy",
+  "derived_quality": "CURRENT"
 }
