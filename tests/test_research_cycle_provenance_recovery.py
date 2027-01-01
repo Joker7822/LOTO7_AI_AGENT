@@ -303,6 +303,53 @@ def test_hourly_ready_never_reenables_original_writer(independent_project, monke
     }
 
 
+def test_independent_review_health_public_scores_and_repair(independent_project, monkeypatch):
+    from datetime import datetime
+    import advanced_validation_lab as lab
+    import always_on_accuracy_agent as hourly
+    import dashboard_status_snapshot as dashboard
+    import research_data_quality_auto as quality
+    import research_health_monitor as health
+
+    root = independent_project
+    out = root / "loto7_agent_output"
+    now = datetime.fromisoformat("2026-12-16T07:00:00+09:00")
+    active = recovery.check(root)["continuation"]
+    monkeypatch.setattr(lab, "historical_research", lambda x: {
+        "round_start": 648, "round_end": 707, "rounds": 60,
+        "scope": "reused_history_exploratory_not_independent_evidence",
+        "matched_full_budget_fair_draws": {"worlds": 32}})
+    bibliography = out / "research_verified_publications.json"
+    bibliography.write_text("{}")
+    queue = out / "research_autonomy_priority_queue.json"
+    queue.write_text(json.dumps({
+        "version": "research-priority-orchestrator-v1", "draw_history_sha256": active["draw_sha256"],
+        "latest_source_round": 707, "tasks": [],
+        "authority": {"scope": "audited_advisory_queue_only", "production_or_champion_update": False,
+                      "workflows_dispatched": False},
+        "input_evidence_sha256": {"source": quality.sha(out / "source_validation.json"),
+                                  "bibliography": quality.sha(bibliography),
+                                  "recovery": active["recovery_sha256"]}}))
+    assert quality.audit(root, now=now)["requested_recovery_workflow"] == "always_on_accuracy_research.yml"
+    hourly.run(root, now=now, fetcher=lambda *_: [])
+    qa = quality.audit(root, now=now)
+    assert qa["original_protocol_retry_suppressed"] and qa["quality_condition"] == "checked_healthy"
+    assert qa["requested_recovery_workflow"] is None and qa["independent_verified_draws"] == 1
+    workers = health.collect(root, {}, now)["workers"]
+    assert workers["advanced_lab"]["science"]["status"] == "HISTORICAL_ONLY"
+    assert workers["advanced_lab"]["artifact"]["status"] == "CURRENT"
+    assert workers["accuracy_extension"]["safety"]["legacy"] == recovery.BLOCKED
+    public, _ = dashboard.scientific_research_projection(root, out)
+    assert public["candidate_protocol"] == recovery.CONTINUATION
+    assert public["future_e_series"] == active["series"] and public["pending_target"] == 708
+    assert public["promotion_eligible"] is False and "inclusion" not in json.dumps(public)
+    modify(root, hourly.STATE, lambda s: s["continuation"]["forward"].update(current_e_value=100))
+    assert dashboard.scientific_research_projection(root, out)[0]["future_draws"] is None
+    assert quality.audit(root, now=now)["requested_recovery_workflow"] == "always_on_accuracy_research.yml"
+    (out / "science_recovery_v2_708.json").unlink()
+    assert quality.audit(root, now=now)["requested_recovery_workflow"] is None
+
+
 @pytest.mark.parametrize("failure", ["ungraded", "tamper", "schedule", "code", "budget", "grade"])
 def test_independent_replay_fail_closed(independent_project, failure):
     import always_on_accuracy_agent as hourly

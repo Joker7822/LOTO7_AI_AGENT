@@ -329,6 +329,23 @@ def workflows_from_api(repository: str, token: str | None = None, timeout: int =
 
 def scientific_research_projection(root: Path, out: Path) -> tuple[dict, str | None]:
     """Public summaries only, never candidate full vectors or graded numbers."""
+    if (out / "science_recovery_v2_initial.json").exists():
+        from always_on_accuracy_agent import published_continuation, STATE
+        from research_cycle_provenance_recovery import check
+        try:
+            active = check(root)["continuation"]
+            report = published_continuation(out, active)
+            if report:
+                forward = dict(active, ville_threshold=active["threshold"])
+                data = public_science_metrics(report["historical_exploratory"], forward,
+                                              active["verified_draws"], active["protocol"])
+                data["pending_target"] = active["pending_target"]
+                data["pending_date"] = active["pending_date"]
+                return data, fingerprint_file(out / STATE)
+        except (OSError, KeyError, ValueError, TypeError, AttributeError):
+            pass
+        return {"status": "stale_or_mismatched_evidence", "future_draws": None,
+                "blocker": "independent_review_pending", "promotion_eligible": False}, None
     path = out / "advanced_validation_lab_summary.json"
     if not path.exists():
         return {"status": "not_yet_published", "future_draws": None}, None
@@ -358,6 +375,10 @@ def scientific_research_projection(root: Path, out: Path) -> tuple[dict, str | N
                         else "scientific_input_mismatch"),
             "promotion_eligible": False,
         }, digest
+    return public_science_metrics(hist, future, observed, "predeclared_701_start"), digest
+
+
+def public_science_metrics(hist: dict, future: dict, observed: int, protocol: str) -> dict:
     best = hist.get("matched_full_budget_fair_draws", {})
     bootstrap = hist.get("paired_block_bootstrap", {})
     original = hist.get("original_four", {})
@@ -365,7 +386,7 @@ def scientific_research_projection(root: Path, out: Path) -> tuple[dict, str | N
     result = {
         "status": "verified_diagnostic_only",
         "model_family": "four_vs_five_experts",
-        "candidate_protocol": "predeclared_701_start",
+        "candidate_protocol": protocol,
         "history_round_start": hist.get("round_start"),
         "history_round_end": hist.get("round_end"),
         "original_four_top7": original.get("mean_top7_hits"),
@@ -392,7 +413,7 @@ def scientific_research_projection(root: Path, out: Path) -> tuple[dict, str | N
         "inference_scope": "conditional_fair_null_for_one_future_prefrozen_stream_only",
         "promotion_eligible": False,
     }
-    return result, digest
+    return result
 
 
 def always_on_research_projection(out: Path, latest_verified_round: int | None = None) -> tuple[dict, str | None]:
@@ -431,7 +452,8 @@ def always_on_research_projection(out: Path, latest_verified_round: int | None =
         "status": "stale_historical_activity" if old_round else raw.get("status"),
         "observation_only": observation_only,
         "registered_science_status": (
-            "BLOCKED_MISSING_PREFROZEN_701" if observation_only else None
+            "BLOCKED_MISSING_PREFROZEN_701" if observation_only else
+            "independent_707_start" if raw.get("registered_science_status") == "independent_707_start" else None
         ),
         "activity_stale_vs_verified_round": old_round,
         "activity_latest_round": raw.get("latest_resolved_round"),

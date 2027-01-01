@@ -14,7 +14,7 @@ export const AXIS_LABELS = Object.freeze({
   "SUCCESS_BUT_OVERDUE": "成功・次回実行遅延",
   "SOURCE_UNVERIFIED": "入力ソース未確認",
   "PROVENANCE_INVALID": "来歴検証異常",
-  "BLOCKED_MISSING_PREFROZEN_701": "第701回事前凍結欠落で安全停止",
+  "BLOCKED_MISSING_PREFROZEN_701": "第701回の事前記録欠落で旧手順は終了",
   "WAIT_FOR_RESEARCH_GUARD": "研究ガード待ち",
   "WAIT_FOR_INDEPENDENT_SOURCE": "独立ソース待ち",
   "REFRESH_REGISTERED_SCIENCE": "登録済み研究の証拠更新待ち",

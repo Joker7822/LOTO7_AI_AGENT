@@ -259,6 +259,31 @@ def verified_continuation(state: dict, chain: list[dict], active: dict) -> dict 
     return record
 
 
+def published_continuation(out: Path, active: dict | None) -> dict | None:
+    """Read the journal-bound diagnostics only for a freshly replayed stream."""
+    if not active:
+        return None
+    try:
+        state = read_json(out / STATE)
+        report = verified_continuation(state, read_chain(out / LEDGER), active)
+        if report:
+            hist = report["historical_exploratory"]
+            counts = state["future_verified_counts"]
+            if (state["read_only_scientific_activity"] is True
+                    and state["registered_science_status"] == active["protocol"]
+                    and state["latest_resolved_round"] == active["latest"]
+                    and counts["fifth_expert"] == 0
+                    and counts["fifth_expert_recovery"] == active["verified_draws"]
+                    and hist["scope"] == "reused_history_exploratory_not_independent_evidence"
+                    and hist["rounds"] == 60 and hist["round_start"] == active["latest"] - 59
+                    and hist["round_end"] == active["latest"]
+                    and hist["matched_full_budget_fair_draws"]["worlds"] == 32):
+                return report
+    except (OSError, KeyError, ValueError, TypeError, AttributeError):
+        pass
+    return None
+
+
 def continuation_report(root: Path, state: dict, chain: list[dict], active: dict) -> dict:
     import advanced_validation_lab as lab
 

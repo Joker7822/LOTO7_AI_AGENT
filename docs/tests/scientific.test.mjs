@@ -16,6 +16,21 @@ const valid = () => ({
   future_e_series:[],promotion_eligible:false
 });
 
+test("independent series cannot fill the #701 gap or mismatch the latest grade",()=>{
+  const a = {...valid(),candidate_protocol:"independent_707_start",
+    history_round_start:649,history_round_end:708,future_draws:2,
+    future_e_series:[{round:707,e_value:0.99},{round:708,e_value:1.01}],
+    future_current_e:1.01,future_max_e:1.01,pending_target:709,pending_date:"2026-12-25"};
+  const v = normalizeScientificValidation(a);
+  assert.equal(v.independent,true);
+  assert.equal(v.pendingTarget,709);
+  for (const forged of [{candidate_protocol:"predeclared_701_start"},{pending_target:710},
+    {future_e_series:[{round:701,e_value:0.99},a.future_e_series[1]]},
+    {future_current_e:0.99},{future_max_e:1.3},{history_round_end:709}]) {
+    assert.throws(()=>normalizeScientificValidation({...a,...forged}));
+  }
+});
+
 test("when the lab has not registered, the UI must not fabricate a score",()=>{
   const z=normalizeScientificValidation(undefined);
   assert.equal(z.status,"not_yet_published");

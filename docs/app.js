@@ -445,7 +445,7 @@ function svgEl(tag,attrs={},label=""){
   return e;
 }
 function renderSeriesGraph(series,field,baseline){
-  const svg=svgEl("svg",{viewBox:"0 0 420 174",role:"img","aria-label":"将来検証"+series.length+"回の累積平均"});
+  const svg=svgEl("svg",{viewBox:"0 0 420 174",role:"img","aria-label":"将来検証"+series.length+"回の"+(field==="e_value"?"累積e値":"累積平均")});
   if(!series.length)return svg;
   const values=series.map(x=>x[field]);
   if(values.some(v=>typeof v!=="number"))return svg;
@@ -458,7 +458,7 @@ function renderSeriesGraph(series,field,baseline){
   svg.append(svgEl("line",{x1:l,y1:b,x2:r,y2:b,stroke:"#4d6382","stroke-width":.7}));
   const zy=yy(baseline);
   svg.append(svgEl("line",{x1:l,y1:zy,x2:r,y2:zy,stroke:"#92a4bb","stroke-width":1,"stroke-dasharray":"4 5"}));
-  svg.append(svgEl("text",{x:3,y:zy+4,fill:"#8ba5c2","font-size":10},field==="mean_top7_hits"?"1.324":"0"));
+  svg.append(svgEl("text",{x:3,y:zy+4,fill:"#8ba5c2","font-size":10},Number.isInteger(baseline)?String(baseline):baseline.toFixed(3)));
   svg.append(svgEl("polyline",{points:values.map((v,i)=>xx(i)+","+yy(v)).join(" "),fill:"none",stroke:"#6ae4d7","stroke-width":2.5,"stroke-linecap":"round","stroke-linejoin":"round"}));
   for(let i=0;i<series.length;i++){
     const dot=svgEl("circle",{cx:xx(i),cy:yy(values[i]),r:3,fill:"#8bf4eb",stroke:"#081829","stroke-width":1});
@@ -552,7 +552,7 @@ function renderAlwaysOn(ops){
     return;
   }
   const prefrozenBlock = a.stale && ops.scientificValidation?.blocker === "missing_original_prefrozen_701";
-  set("always-on-health",prefrozenBlock?"第701回事前凍結欠損・研究監査保留":a.stale?"更新遅延":a.observationOnly?"情報監査のみ・登録済み検証停止":a.status==="online_unavailable"?"接続要確認":"記録更新中");
+  set("always-on-health",prefrozenBlock?"第701回事前凍結欠損・研究監査保留":a.stale?"更新遅延":a.observationOnly?"情報監査のみ・登録済み検証停止":a.status==="online_unavailable"?"接続要確認":ops.scientificValidation?.independent?"独立検証を継続中":"記録更新中");
   set("always-on-count",String(a.sequence)+" 回");
   set("always-on-time",asJst(a.lastActivity));
   set("always-on-activity",a.activity);
@@ -578,7 +578,8 @@ function renderScientific(ops){
   if(v.status!=="verified_diagnostic_only"){
     const label=v.status==="not_yet_published"?"最初の研究レポートを待っています。":
       v.blocker==="missing_original_prefrozen_701"?
-      "第701回の事前凍結記録がないため研究用e値を遡及計算できません。新規の将来検証登録が必要です。":
+      "第701回は事前記録がないため旧手順で採点できません。":
+      v.blocker==="independent_review_pending"?"第707回以降の事前記録と研究報告の照合待ちです。":
       "現在の原データ・登録証拠との整合を確認できず、研究指標を非表示にしています。";
     set("science-future-pill",v.status==="not_yet_published"?"研究データ待ち":"要確認");
     for(const id of ["science-four-top7","science-five-top7","science-log-delta","science-ci",
@@ -599,7 +600,10 @@ function renderScientific(ops){
   set("science-future-pill",v.futureDraws===0?"未来データ待ち":v.thresholdCrossed?"要監査・自動採用なし":"未来の観測中");
   if(!plot)return;
   if(!v.series.length)plot.append(node("p","science-empty","まだ独立した将来結果はありません。将来e値は中立値1で開始します。"));
-  else plot.append(renderSeriesGraph(v.series,"e_value",1));
+  else {
+    plot.append(renderSeriesGraph(v.series,"e_value",1));
+    if(v.independent)plot.append(node("p","science-note","第707回から独立して検証しています。第701〜706回はこの集計に含めません。第"+v.pendingTarget+"回（"+v.pendingDate+"）の予測は事前記録済みです。"));
+  }
 }
 function renderPredictionMetrics(ops){
   const m=ops.predictionMetrics;

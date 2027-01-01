@@ -27,13 +27,16 @@ export function normalizeScientificValidation(value) {
   if (value.status !== "verified_diagnostic_only") {
     return {
       status:"stale_or_mismatched_evidence",futureDraws:null,
-      blocker:value.blocker==="missing_original_prefrozen_701" ? "missing_original_prefrozen_701" : null
+      blocker:["missing_original_prefrozen_701","independent_review_pending"].includes(value.blocker) ? value.blocker : null
     };
   }
   const valid = n => typeof n === "number" && Number.isFinite(n);
   const tail = value.future_e_series;
   const n = value.future_draws;
-  if (value.promotion_eligible !== false ||
+  const independent = value.candidate_protocol === "independent_707_start";
+  const start = independent ? 707 : 701;
+  if ((!independent && value.candidate_protocol !== undefined && value.candidate_protocol !== "predeclared_701_start") ||
+      value.promotion_eligible !== false ||
       !Number.isInteger(n) || n < 0 || !Array.isArray(tail) ||
       tail.length !== n || !valid(value.future_current_e) ||
       !valid(value.future_max_e) || !valid(value.future_threshold) ||
@@ -54,14 +57,24 @@ export function normalizeScientificValidation(value) {
     throw new Error("時系列bootstrapの研究区間が不正です");
   }
   const series = tail.map((d,i) => {
-    if (!Number.isInteger(d.round) || d.round !== 701 + i ||
+    if (!Number.isInteger(d.round) || d.round !== start + i ||
         !valid(d.e_value) || d.e_value <= 0) {
       throw new Error("将来e値の回別整合性が不正です");
     }
     return {round:d.round,e_value:d.e_value};
   });
+  if (independent && (n < 1 || value.history_round_end !== start + n - 1 ||
+      value.history_round_start !== value.history_round_end - 59 ||
+      value.pending_target !== start + n || !/^\d{4}-\d{2}-\d{2}$/.test(value.pending_date) ||
+      series[n - 1].e_value !== value.future_current_e || value.future_threshold !== 20 ||
+      series.reduce((peak, d) => Math.max(peak,d.e_value),1) !== value.future_max_e)) {
+    throw new Error("第707回以降の独立検証と集計値が一致しません");
+  }
   return {
     status:"verified_diagnostic_only",
+    independent,
+    pendingTarget:independent ? value.pending_target : null,
+    pendingDate:independent ? value.pending_date : null,
     futureDraws:n,
     eValue:value.future_current_e,
     maxE:value.future_max_e,
@@ -107,7 +120,8 @@ export function normalizeAlwaysOnActivity(value, now = new Date()) {
   return {
     status:value.status,
     observationOnly:value.observation_only === true,
-    registeredScienceStatus:value.observation_only === true ? "BLOCKED_MISSING_PREFROZEN_701" : null,
+    registeredScienceStatus:value.observation_only === true ? "BLOCKED_MISSING_PREFROZEN_701" :
+      value.registered_science_status === "independent_707_start" ? "independent_707_start" : null,
     stale:ageHours>2.5 || ageHours < -1 || value.status==="stale_historical_activity",
     sequence:value.sequence,
     lastActivity:value.last_activity_jst,
@@ -720,7 +734,9 @@ export function normalizeSnapshot(snapshot, now = new Date()) {
   });
   if (scientificValidation.status === "stale_or_mismatched_evidence") alerts.push({
     severity:"watch",source:"高度な研究データ",
-    description:scientificValidation.blocker==="missing_original_prefrozen_701" ? "第701回の事前凍結記録が欠落しています。過去の将来e値を後付け生成できません。新規の前向き登録が必要です。" : "統計研究の状態が古いか、原データと一致していません。結果を採用せず専用CIを確認してください。"
+    description:scientificValidation.blocker==="missing_original_prefrozen_701" ? "第701回は事前記録が欠落しているため、旧手順では採点できません。" :
+      scientificValidation.blocker==="independent_review_pending" ? "第707回以降の事前記録と最新の研究報告が一致するまで、集計値の表示を保留しています。" :
+      "統計研究の状態が古いか、原データと一致していません。結果を採用せず専用CIを確認してください。"
   });
   if (outdated) alerts.push({
     severity: "watch", source: "監視データの鮮度",

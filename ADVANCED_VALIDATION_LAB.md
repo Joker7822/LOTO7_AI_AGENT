@@ -12,7 +12,7 @@
 
 ## 2. 未知の未来結果だけの逐次eプロセス
 
-独立登録済みの5モデル候補が**抽せん前に**保存した37次元ベクトルと、その後2ソースで検証された実結果のみを利用します。時系列・SHAチェーン・凍結日時・実採点の完全監査を先に通します。現時点では701回の事前凍結がまだないので観測数は0です。
+独立登録済みの5モデル候補が**抽せん前に**保存した37次元ベクトルと、その後2ソースで検証された実結果のみを利用します。時系列・SHAチェーン・凍結日時・実採点の完全監査を先に通します。第701回の事前記録を欠く旧手順の観測数は0です。2027年1月2日から、[別途登録した第707回以降の系列](RESEARCH_CYCLE_RECOVERY.md)で研究を継続しています。第701〜706回に対する遡及採点は行いません。
 
 各回における倍率は以下です。
 
@@ -25,7 +25,8 @@ E_T=product(e_t)は、この条件付き公平帰無仮説における非負の�
 ## 3. 全システムへの接続
 
 - advanced_validation_lab.py：学術的研究と将来の監査。事前登録コードSHAおよび実験条件が変われば停止します。
-- .github/workflows/advanced_validation_lab.yml：土曜16:45 JST、関連証拠の変更、PR、手動実行。
+- `.github/workflows/advanced_validation_lab.yml` は3時間ごと、関連証拠の変更時、PR、手動実行時に検証します。
+- 毎時の研究が `always_on_accuracy_research_state.json` に独立検証と直近60回の参考比較を保存し、監査記録に照合用のハッシュを残します。以下の旧手順のファイルは保存時点のまま維持します。
 - loto7_agent_output/advanced_validation_lab_registration.json：コード・仮説・パラメータの固定
 - loto7_agent_output/advanced_validation_lab_summary.json：4/5モデル比較、fair-world最大統計、bootstrap、未来の逐次e値
 - loto7_agent_output/advanced_validation_lab_report.md：説明と条件
@@ -35,8 +36,9 @@ E_T=product(e_t)は、この条件付き公平帰無仮説における非負の�
 
 ## 4. 再現テスト
 
-    python -m pytest -q tests/test_advanced_validation_lab.py
-    python advanced_validation_lab.py --repo-root . --out-dir loto7_agent_output
+    python -m pytest -q tests/test_advanced_validation_lab.py tests/test_research_cycle_provenance_recovery.py
+    python research_cycle_provenance_recovery.py --repo-root .
+    python -m research.accuracy_extension_recovery
 
 32世界の公平疑似抽せんと2048ブロック再標本化はseed固定です。データSHAが同じなら履歴分析は再利用しますが、真正未来の監査とe値計算は必ず再実行します。
 

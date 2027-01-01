@@ -20,7 +20,8 @@ from fetch_validate import schedule_unavailable
 from joint_set_v2_signal_oos_guard import validate_trusted_source, _numbers
 from loto7_evolving_agent import make_history, read_csv_flexible
 import loto7_v4_runner as v4
-from research_cycle_provenance_recovery import missing_original_first_freeze
+from priority_binding import recovery_digest
+from research_cycle_provenance_recovery import check, missing_original_first_freeze
 
 VERSION = "autonomous-data-quality-recovery-v1"
 JST = timezone(timedelta(hours=9))
@@ -61,6 +62,7 @@ def audit(root: Path, *, now: datetime | None = None) -> dict:
         "accuracy_extension_agent_registration.json",
         "accuracy_extension_agent_state.json",
         "accuracy_extension_agent_freezes.jsonl",
+        "accuracy_extension_agent_grades.jsonl",
         "accuracy_extension_agent_registry.json",
     ))
 
@@ -68,6 +70,7 @@ def audit(root: Path, *, now: datetime | None = None) -> dict:
         return {p.name: sha(p) if p.is_file() else None for p in provenance_paths}
 
     original_provenance = original_provenance_snapshot()
+    independent_sha = recovery_digest(out)
     now = (now or datetime.now(JST)).astimezone(JST)
     raw = read_csv_flexible(files["draw"])
     x, clean = make_history(raw)
@@ -138,9 +141,14 @@ def audit(root: Path, *, now: datetime | None = None) -> dict:
         issues.append("RESEARCH_BUDGET_GUARD_STALE")
     original_freeze_blocked = missing_original_first_freeze(out, latest)
     science_stale = science.get("historical_data_sha256") != before["draw"]
-    if original_freeze_blocked:
+    active = None
+    if (original_freeze_blocked and verified and latest >= 707
+            and (out / "science_recovery_v2_initial.json").is_file()):
+        active = check(root)["continuation"]
+    hourly_held = original_freeze_blocked and not active
+    if hourly_held:
         issues.append("BLOCKED_MISSING_PREFROZEN_701")
-    elif science_stale:
+    elif science_stale and not active:
         issues.append("REGISTERED_SCIENCE_OUTDATED")
 
     queue_source_sha = queue.get("input_evidence_sha256", {}).get("source")
@@ -149,9 +157,14 @@ def audit(root: Path, *, now: datetime | None = None) -> dict:
                    or queue.get("draw_history_sha256") != before["draw"]
                    or queue_source_sha != before["source"]
                    or queue_pub_sha != before["bibliography"])
+    if active:
+        from always_on_accuracy_agent import published_continuation
+        queue_stale = (queue_stale or queue.get("authority", {}).get("scope") != "audited_advisory_queue_only"
+                       or queue["input_evidence_sha256"].get("recovery") != independent_sha
+                       or published_continuation(out, active) is None)
     if queue_stale:
         issues.append("PRIORITY_QUEUE_HELD_BY_ORIGINAL_FREEZE_BLOCK"
-                      if original_freeze_blocked
+                      if hourly_held
                       else "REGENERATE_PRIORITY_QUEUE_AFTER_SOURCE_UPDATE")
     tasks = queue.get("tasks")
     if not isinstance(tasks, list) or len(tasks) > 25:
@@ -173,14 +186,14 @@ def audit(root: Path, *, now: datetime | None = None) -> dict:
           and guard.get("data_sha256") == before["draw"]
           and "REGISTERED_SCIENCE_OUTDATED" in issues):
         recovery = "advanced_validation_lab.yml"
-    elif (due is not None and verified and not original_freeze_blocked
+    elif (due is not None and verified and not hourly_held
           and guard.get("data_sha256") == before["draw"]
-          and science.get("historical_data_sha256") == before["draw"]
+          and (active or not science_stale)
           and "REGENERATE_PRIORITY_QUEUE_AFTER_SOURCE_UPDATE" in issues):
         recovery = "always_on_accuracy_research.yml"
     if recovery is not None and recovery not in ALLOWED_RECOVERY:
         raise AssertionError("unallowlisted recovery workflow")
-    if (before != {k: sha(p) for k, p in files.items()}
+    if (before != {k: sha(p) for k, p in files.items()} or independent_sha != recovery_digest(out)
             or original_provenance != original_provenance_snapshot()):
         raise ValueError("evidence changed during quality audit")
     return {
@@ -201,6 +214,10 @@ def audit(root: Path, *, now: datetime | None = None) -> dict:
         "research_queue_tasks": len(tasks),
         "candidate_priority_queue_stale": queue_stale,
         "registered_science_stale": science_stale,
+        "independent_protocol": active["protocol"] if active else None,
+        "independent_verified_draws": active["verified_draws"] if active else None,
+        "independent_pending_target": active["pending_target"] if active else None,
+        "independent_evidence_sha256": independent_sha if active else None,
         "original_protocol_status": (
             "BLOCKED_MISSING_PREFROZEN_701" if original_freeze_blocked
             else "NO_KNOWN_ORIGINAL_701_BLOCK"
@@ -271,7 +288,7 @@ def markdown(report: dict) -> str:
         f"- Status: {report['quality_condition']}",
         f"- Original protocol: {report['original_protocol_status']}",
         f"- Derived quality files: {report.get('derived_quality', 'not inspected')}",
-        f"- Registered science stale: {report['registered_science_stale']}",
+        f"- Original #701 lab summary stale: {report['registered_science_stale']}",
         f"- Priority queue stale: {report['candidate_priority_queue_stale']}",
         f"- Original-protocol retry suppressed: {report['original_protocol_retry_suppressed']}",
         f"- Allowed existing recovery workflow: {report['requested_recovery_workflow'] or 'none'}",
@@ -284,6 +301,10 @@ def markdown(report: dict) -> str:
         body += ["", "The missing original #701 pre-draw freeze cannot be restored",
                  "by replay. Preserve the old reports and use only separately",
                  "registered forward evidence. Official result recovery remains allowed."]
+    if report.get("independent_protocol"):
+        body += [f"Independent #707 series verified for {report['independent_verified_draws']} draws. "
+                 f"Next pre-draw record is #{report['independent_pending_target']}. "
+                 "Only the bounded hourly workflow may refresh its derived reports."]
     body += [
         "", "No invented draw numbers, second-source attestations or historical",
         "backfills. Dispatch is handled by GitHub Actions with a cooldown;",

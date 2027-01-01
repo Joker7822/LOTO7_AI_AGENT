@@ -90,6 +90,7 @@ def collect(root, runs, now):
     # Imports are deferred so the independent classification tests need no data.
     from joint_set_v2_signal_oos_guard import validate_trusted_source
     from research_cycle_provenance_recovery import check
+    from always_on_accuracy_agent import published_continuation
     from research.accuracy_extension_recovery import audit
 
     root = root.resolve()
@@ -112,10 +113,14 @@ def collect(root, runs, now):
         provenance = check(root) if trusted else {}
         state = provenance.get("status", "SOURCE_UNVERIFIED")
     except (OSError, ValueError, TypeError, KeyError):
+        provenance = {}
         state = "PROVENANCE_INVALID"
     held = state == "BLOCKED_MISSING_PREFROZEN_701"
     if state == "READY_FOR_BOUNDED_RESEARCH" and provenance.get("expected_wait") is True:
         state = "WAIT_FOR_NEW_DATA"
+    active = provenance.get("continuation")
+    current_report = published_continuation(out, active)
+    original_state = provenance["original_protocol_status"] if provenance.get("irrecoverable_original_701_inference") else state
     try:
         recovery, _ = audit(root) if trusted else ({}, None)
         recovery_status = recovery.get("status", "SOURCE_UNVERIFIED")
@@ -130,8 +135,14 @@ def collect(root, runs, now):
                         round_key=round_key, held=safety_held)
 
     no_proof = {"status": "FORECAST_SKILL_NOT_ESTABLISHED", "promotion_authorized": False}
-    lab_fresh = fresh("advanced_validation_lab_summary.json", "historical_data_sha256",
-                      safety_held=held)
+    if active:
+        lab_fresh = artifact(current_report["forward"] if current_report else None, digest, latest,
+                             trusted, sha_key="draw_sha256", round_key="latest")
+        lab_science = "HISTORICAL_ONLY" if current_report else "EVIDENCE_NOT_CURRENT_OR_UNCONFIRMED"
+    else:
+        lab_fresh = fresh("advanced_validation_lab_summary.json", "historical_data_sha256",
+                          safety_held=held)
+        lab_science = "ORIGINAL_PROTOCOL_BLOCKED" if held else no_proof["status"]
     readiness = fresh("research_application_readiness.json", "input_draw_sha256",
                       "latest_round", held)
     queue = fresh("research_autonomy_priority_queue.json", "draw_history_sha256",
@@ -142,6 +153,8 @@ def collect(root, runs, now):
     queue_inputs = queue_record.get("input_evidence_sha256") or {}
     if queue["status"] == "CURRENT" and (not source_digest or not bib_sha
             or not isinstance(queue_inputs, dict) or not observation_matches(root, queue_record)
+            or (active and (queue_inputs.get("recovery") != active["recovery_sha256"]
+                            or queue_record.get("observation_only") is True))
             or queue_inputs.get("source") != source_digest
             or queue_inputs.get("bibliography") != bib_sha):
         queue["status"] = "STALE_SAFETY_HELD" if held else "STALE_OR_MISMATCHED"
@@ -151,7 +164,8 @@ def collect(root, runs, now):
         try:
             age = (now - timestamp(activity["last_activity_jst"])).total_seconds() / 3600
             heartbeat = {"status": ("SOURCE_UNVERIFIED" if not trusted else
-                         "STALE_OR_MISMATCHED" if activity.get("latest_resolved_round") != latest or age > 4 or age < 0 else
+                         "STALE_OR_MISMATCHED" if (activity.get("latest_resolved_round") != latest
+                                                  or (active and not current_report) or age > 4 or age < 0) else
                          "CURRENT"), "reported_round": activity.get("latest_resolved_round"),
                          "last_activity_at": activity["last_activity_jst"]}
         except (KeyError, TypeError, ValueError, AttributeError):
@@ -195,12 +209,12 @@ def collect(root, runs, now):
                         "forecast_skill_established": False, "promotion_authorized": False}
     workers = {
         "advanced_lab": row(runs.get("advanced_lab"), now, "advanced_lab", state,
-                            lab_fresh, {"status": "ORIGINAL_PROTOCOL_BLOCKED" if held else no_proof["status"],
+                            lab_fresh, {"status": lab_science,
                                         "promotion_authorized": False}),
         "always_on": row(runs.get("always_on"), now, "always_on", state,
                          {"heartbeat": heartbeat, "readiness": readiness, "priority_queue": queue}, no_proof),
         "accuracy_extension": row(runs.get("accuracy_extension"), now, "accuracy_extension",
-                                  {"legacy": state, "independent": recovery_status},
+                                  {"legacy": original_state, "independent": recovery_status},
                                   recovery_artifact, recovery_science),
         "pair_context": row(runs.get("pair_context"), now, "pair_context",
                             "RESEARCH_ONLY" if pair_status == "HISTORICAL_ONLY" else "UNCONFIRMED",
