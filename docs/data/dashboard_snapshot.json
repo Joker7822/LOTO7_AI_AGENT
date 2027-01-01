@@ -1,8 +1,8 @@
 {
   "version": "loto7-ops-snapshot-v1",
-  "generated_at_jst": "2027-01-01T20:35:59+09:00",
-  "source_commit": "cb75f3ea8a521d7908705c9508a765ed24818ee1",
-  "state_hashes_sha256": "f96ada4ff365d727197129a4100b94d84ef5c0d14ae6b4144b5202e79894f7f9",
+  "generated_at_jst": "2027-01-01T21:43:56+09:00",
+  "source_commit": "f23444e816170392ed0c1880f135c0bd5755bdb0",
+  "state_hashes_sha256": "8ca5fc4bc6d7045ab246264c2e71761124aa30aa41ab754e771043c8f2617b49",
   "sources": {
     "source": {
       "status": "ok",
@@ -232,12 +232,12 @@
     {
       "file": "always_on_accuracy_research.yml",
       "label": "自律研究監査",
-      "health": "running",
-      "status": "in_progress",
-      "conclusion": null,
+      "health": "ok",
+      "status": "completed",
+      "conclusion": "success",
       "run_id": 53132476060,
       "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/53132476060",
-      "updated_at": "2027-01-01T11:34:45Z",
+      "updated_at": "2027-01-01T11:36:31Z",
       "recent_failure_count": 0
     },
     {
@@ -257,9 +257,9 @@
       "health": "ok",
       "status": "completed",
       "conclusion": "success",
-      "run_id": 53132255367,
-      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/53132255367",
-      "updated_at": "2027-01-01T11:32:01Z",
+      "run_id": 53139689527,
+      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/53139689527",
+      "updated_at": "2027-01-01T12:41:44Z",
       "recent_failure_count": 0
     },
     {
@@ -290,9 +290,9 @@
       "health": "ok",
       "status": "completed",
       "conclusion": "success",
-      "run_id": 53132434513,
-      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/53132434513",
-      "updated_at": "2027-01-01T11:32:11Z",
+      "run_id": 53139954007,
+      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/53139954007",
+      "updated_at": "2027-01-01T12:41:52Z",
       "recent_failure_count": 0
     },
     {
@@ -323,9 +323,9 @@
       "health": "warning",
       "status": "completed",
       "conclusion": "success",
-      "run_id": 51904616242,
-      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/51904616242",
-      "updated_at": "2026-12-26T05:46:26Z",
+      "run_id": 53139651864,
+      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/53139651864",
+      "updated_at": "2027-01-01T12:41:35Z",
       "recent_failure_count": 0
     }
   ],
@@ -961,14 +961,14 @@
     "activity_stale_vs_verified_round": false,
     "activity_latest_round": 709,
     "verified_latest_round": 709,
-    "sequence": 469,
-    "last_activity_jst": "2027-01-01T20:05:29+09:00",
-    "current_phase": "literature_search",
-    "current_activity": "科学的事前凍結欠損のため監査のみ：インターネットから最新の研究論文を検索",
-    "online_search_status": "searched",
+    "sequence": 470,
+    "last_activity_jst": "2027-01-01T20:36:26+09:00",
+    "current_phase": "source_audit",
+    "current_activity": "科学的事前凍結欠損のため監査のみ：結果の二重ソース照合と鮮度を点検",
+    "online_search_status": "not_scheduled",
     "research_mode": "WAIT_FOR_NEW_DATA",
     "two_source_verified": true,
-    "new_papers_count": 1,
+    "new_papers_count": 0,
     "papers": [
       {
         "title": "Dual-timescale adaptive multi-memory conformal calibration for reliable online probabilistic load forecasting",
@@ -1024,8 +1024,7 @@
       "第701回の初回事前凍結欠損。登録済み将来検証・e値・モデル選定は停止。文献と入力資料の監査のみ。",
       "探索予算ガードがWAIT_FOR_NEW_DATA。既存データの無制限再探索は禁止。",
       "真正Future-OOSの実測がまだ不足。改善を断定しない。",
-      "オンライン論文の検索結果は未査読・未検証の研究候補であり、コードを自動採用しない。",
-      "オンライン検索: searched / 新規候補 1件"
+      "最新信頼ステータス: verified_two_result_sources"
     ]
   },
   "research_application": {
@@ -1345,7 +1344,7 @@
   },
   "research_health": {
     "version": "dashboard-research-health-v1",
-    "checked_at": "2027-01-01T20:35:59+09:00",
+    "checked_at": "2027-01-01T21:43:56+09:00",
     "status": "available",
     "forecast_skill_established": false,
     "production_change_authorized": false,
@@ -1380,7 +1379,7 @@
       },
       "always_on": {
         "operation": {
-          "status": "RUNNING",
+          "status": "SUCCESS",
           "run_id": 53132476060,
           "created_at": "2027-01-01T11:32:25Z",
           "tolerance_hours": 4
@@ -1393,7 +1392,7 @@
             "status": "CURRENT",
             "round": 709,
             "pending_target": null,
-            "last_activity_at": "2027-01-01T20:05:29+09:00"
+            "last_activity_at": "2027-01-01T20:36:26+09:00"
           },
           "readiness": {
             "status": "STALE_SAFETY_HELD",
@@ -1639,9 +1638,9 @@
   "limitations": "Read-only point-in-time repository state; API run statuses sampled separately. Historical charts never constitute prospective proof. No Production promotion.",
   "operations_plan": {
     "version": "agent-operations-command-center-v1",
-    "source_commit": "cb75f3ea8a521d7908705c9508a765ed24818ee1",
-    "snapshot_generated_at_jst": "2027-01-01T20:35:59+09:00",
-    "computed_at_jst": "2027-01-01T11:35:59+00:00",
+    "source_commit": "f23444e816170392ed0c1880f135c0bd5755bdb0",
+    "snapshot_generated_at_jst": "2027-01-01T21:43:56+09:00",
+    "computed_at_jst": "2027-01-01T12:43:56+00:00",
     "overall": "watch",
     "counts": {
       "block": 0,
@@ -1677,17 +1676,17 @@
         "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/blob/main/loto7_agent_output/agent_role_council_report.md"
       },
       {
-        "id": "afa4b891baf15aa7",
+        "id": "f322711d4750e2d8",
         "priority": "watch",
         "code": "WORKFLOW_WARNING:r25_prospective_oos.yml",
         "owner": "R25独立将来検証エージェント",
         "title": "R25独立将来検証：研究凍結・採点・整合性を確認してください",
         "detail": "Actionsの成功だけではR25研究の証拠完全性を確認できません。",
-        "evidence": "51904616242",
+        "evidence": "53139651864",
         "recommended_action": "事前登録のハッシュ、期限前の凍結、独立照合と採点を確認してください。事後凍結や正式発行の変更は禁止です。",
         "requires_existing_workflow_or_human_review": true,
         "autonomous_mutation_allowed": false,
-        "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/51904616242"
+        "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/53139651864"
       },
       {
         "id": "615a36ffa6f66937",
@@ -1729,7 +1728,7 @@
       "history": []
     },
     "always_on": {
-      "evaluated": 364,
+      "evaluated": 365,
       "excluded": 3,
       "failed": 2,
       "incidents": 2,
