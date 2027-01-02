@@ -1,8 +1,8 @@
 {
   "version": "loto7-ops-snapshot-v1",
-  "generated_at_jst": "2027-01-02T19:43:08+09:00",
-  "source_commit": "c8bb482983bc31c8d58222b84bb93405219123f8",
-  "state_hashes_sha256": "0c00b38342b0150650d16083a8067d7f68e42baa4b9888855f494d17f221ea1f",
+  "generated_at_jst": "2027-01-02T19:49:46+09:00",
+  "source_commit": "9382c508fb3efd933f33ca411f9cd5bed03316f8",
+  "state_hashes_sha256": "a63fc69d5508ff25e899be9c2c527788c0b3d5aa8753b13a29e7128d61b3a2fa",
   "sources": {
     "source": {
       "status": "ok",
@@ -232,12 +232,12 @@
     {
       "file": "always_on_accuracy_research.yml",
       "label": "自律研究監査",
-      "health": "running",
-      "status": "queued",
-      "conclusion": null,
+      "health": "ok",
+      "status": "completed",
+      "conclusion": "success",
       "run_id": 53285985129,
       "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/53285985129",
-      "updated_at": "2027-01-02T10:42:59Z",
+      "updated_at": "2027-01-02T10:44:45Z",
       "recent_failure_count": 0
     },
     {
@@ -265,12 +265,12 @@
     {
       "file": "agent_role_council.yml",
       "label": "役割監査",
-      "health": "running",
-      "status": "in_progress",
-      "conclusion": null,
+      "health": "ok",
+      "status": "completed",
+      "conclusion": "success",
       "run_id": 53285858328,
       "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/53285858328",
-      "updated_at": "2027-01-02T10:42:05Z",
+      "updated_at": "2027-01-02T10:44:31Z",
       "recent_failure_count": 0
     },
     {
@@ -996,10 +996,10 @@
     "activity_stale_vs_verified_round": false,
     "activity_latest_round": 709,
     "verified_latest_round": 709,
-    "sequence": 488,
-    "last_activity_jst": "2027-01-02T19:21:11+09:00",
-    "current_phase": "source_audit",
-    "current_activity": "結果の二重ソース照合と鮮度を点検",
+    "sequence": 489,
+    "last_activity_jst": "2027-01-02T19:44:37+09:00",
+    "current_phase": "future_protocol",
+    "current_activity": "事前凍結と真正将来採点の連続性を監査",
     "online_search_status": "not_scheduled",
     "research_mode": "WAIT_FOR_NEW_DATA",
     "two_source_verified": true,
@@ -1058,7 +1058,7 @@
     "review_notes": [
       "探索予算ガードがWAIT_FOR_NEW_DATA。既存データの無制限再探索は禁止。",
       "旧研究の第701〜706回は未採点。独立検証は第707回から3回を照合済み。第710回は事前記録済み。",
-      "最新信頼ステータス: verified_two_result_sources"
+      "26回固定holdout 16/26、新規v2 9回"
     ]
   },
   "research_application": {
@@ -1450,7 +1450,7 @@
   },
   "research_health": {
     "version": "dashboard-research-health-v1",
-    "checked_at": "2027-01-02T19:43:08+09:00",
+    "checked_at": "2027-01-02T19:49:46+09:00",
     "status": "available",
     "forecast_skill_established": false,
     "production_change_authorized": false,
@@ -1485,7 +1485,7 @@
       },
       "always_on": {
         "operation": {
-          "status": "RUNNING",
+          "status": "SUCCESS",
           "run_id": 53285985129,
           "created_at": "2027-01-02T10:40:45Z",
           "tolerance_hours": 4
@@ -1498,7 +1498,7 @@
             "status": "CURRENT",
             "round": 709,
             "pending_target": null,
-            "last_activity_at": "2027-01-02T19:21:11+09:00"
+            "last_activity_at": "2027-01-02T19:44:37+09:00"
           },
           "readiness": {
             "status": "CURRENT",
@@ -1744,9 +1744,9 @@
   "limitations": "Read-only point-in-time repository state; API run statuses sampled separately. Historical charts never constitute prospective proof. No Production promotion.",
   "operations_plan": {
     "version": "agent-operations-command-center-v1",
-    "source_commit": "c8bb482983bc31c8d58222b84bb93405219123f8",
-    "snapshot_generated_at_jst": "2027-01-02T19:43:08+09:00",
-    "computed_at_jst": "2027-01-02T10:43:08+00:00",
+    "source_commit": "9382c508fb3efd933f33ca411f9cd5bed03316f8",
+    "snapshot_generated_at_jst": "2027-01-02T19:49:46+09:00",
+    "computed_at_jst": "2027-01-02T10:49:46+00:00",
     "overall": "watch",
     "counts": {
       "block": 0,
@@ -1834,7 +1834,7 @@
       "history": []
     },
     "always_on": {
-      "evaluated": 381,
+      "evaluated": 382,
       "excluded": 5,
       "failed": 2,
       "incidents": 2,
