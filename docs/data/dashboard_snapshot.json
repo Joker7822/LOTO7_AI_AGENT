@@ -1,8 +1,8 @@
 {
   "version": "loto7-ops-snapshot-v1",
-  "generated_at_jst": "2027-01-02T19:58:01+09:00",
-  "source_commit": "62e24dd6cfb8769d5f80dea0bdf16473d2a398bc",
-  "state_hashes_sha256": "23be5ca65ff98cdf822ef33c8583a1a846526bd7db78966f275de898aa8f6332",
+  "generated_at_jst": "2027-01-03T00:53:03+09:00",
+  "source_commit": "4f150e064854bb2025327192db3eecf58350e847",
+  "state_hashes_sha256": "a07e1bca0bb39e9782f667529f91a6481791f186e3f7c361e30c161e6b4c632a",
   "sources": {
     "source": {
       "status": "ok",
@@ -213,9 +213,9 @@
       "health": "ok",
       "status": "completed",
       "conclusion": "success",
-      "run_id": 53287157295,
-      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/53287157295",
-      "updated_at": "2027-01-02T10:53:35Z",
+      "run_id": 53320201489,
+      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/53320201489",
+      "updated_at": "2027-01-02T15:50:40Z",
       "recent_failure_count": 0
     },
     {
@@ -235,9 +235,9 @@
       "health": "running",
       "status": "in_progress",
       "conclusion": null,
-      "run_id": 53287351355,
-      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/53287351355",
-      "updated_at": "2027-01-02T10:56:20Z",
+      "run_id": 53320372962,
+      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/53320372962",
+      "updated_at": "2027-01-02T15:52:04Z",
       "recent_failure_count": 0
     },
     {
@@ -257,20 +257,20 @@
       "health": "ok",
       "status": "completed",
       "conclusion": "success",
-      "run_id": 53287157316,
-      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/53287157316",
-      "updated_at": "2027-01-02T10:53:16Z",
+      "run_id": 53320201588,
+      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/53320201588",
+      "updated_at": "2027-01-02T15:52:05Z",
       "recent_failure_count": 0
     },
     {
       "file": "agent_role_council.yml",
       "label": "役割監査",
       "health": "running",
-      "status": "in_progress",
+      "status": "pending",
       "conclusion": null,
-      "run_id": 53287382770,
-      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/53287382770",
-      "updated_at": "2027-01-02T10:56:51Z",
+      "run_id": 53320249629,
+      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/53320249629",
+      "updated_at": "2027-01-02T15:51:00Z",
       "recent_failure_count": 0
     },
     {
@@ -290,9 +290,9 @@
       "health": "ok",
       "status": "completed",
       "conclusion": "success",
-      "run_id": 53287273331,
-      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/53287273331",
-      "updated_at": "2027-01-02T10:53:26Z",
+      "run_id": 53320384302,
+      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/53320384302",
+      "updated_at": "2027-01-02T15:52:14Z",
       "recent_failure_count": 0
     },
     {
@@ -301,9 +301,9 @@
       "health": "ok",
       "status": "completed",
       "conclusion": "success",
-      "run_id": 53285645240,
-      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/53285645240",
-      "updated_at": "2027-01-02T10:38:47Z",
+      "run_id": 53319967317,
+      "url": "https://github.com/Joker7822/LOTO7_AI_AGENT/actions/runs/53319967317",
+      "updated_at": "2027-01-02T15:50:33Z",
       "recent_failure_count": 0
     },
     {
@@ -996,10 +996,10 @@
     "activity_stale_vs_verified_round": false,
     "activity_latest_round": 709,
     "verified_latest_round": 709,
-    "sequence": 489,
-    "last_activity_jst": "2027-01-02T19:44:37+09:00",
-    "current_phase": "future_protocol",
-    "current_activity": "事前凍結と真正将来採点の連続性を監査",
+    "sequence": 492,
+    "last_activity_jst": "2027-01-02T23:35:11+09:00",
+    "current_phase": "budget_and_plan",
+    "current_activity": "試行予算を守り次の検証を計画",
     "online_search_status": "not_scheduled",
     "research_mode": "WAIT_FOR_NEW_DATA",
     "two_source_verified": true,
@@ -1058,7 +1058,7 @@
     "review_notes": [
       "探索予算ガードがWAIT_FOR_NEW_DATA。既存データの無制限再探索は禁止。",
       "旧研究の第701〜706回は未採点。独立検証は第707回から3回を照合済み。第710回は事前記録済み。",
-      "26回固定holdout 16/26、新規v2 9回"
+      "同一履歴の新規試行予算 600/800"
     ]
   },
   "research_application": {
@@ -1110,8 +1110,72 @@
     ]
   },
   "research_priorities": {
-    "status": "stale_or_unsafe",
-    "tasks": []
+    "status": "audited_research_plan",
+    "research_mode": "WAIT_FOR_NEW_DATA",
+    "source_two_verified": true,
+    "total_tasks": 9,
+    "counts": {
+      "block": 0,
+      "watch": 8,
+      "info": 1
+    },
+    "tasks": [
+      {
+        "priority": "watch",
+        "lane": "bibliography",
+        "owner": "literature_verifier",
+        "title": "文献書誌情報の不一致を確認",
+        "reason": "2 件のDOIで独立サービスの書誌照合結果が不一致です。",
+        "next_step": "元のDOIと著者・タイトルを確認してください。対立するメタデータから研究計画を承認しないでください。",
+        "safe_autonomous_action": "report_only"
+      },
+      {
+        "priority": "watch",
+        "lane": "bibliography",
+        "owner": "literature_verifier",
+        "title": "未照合の学術文献を一次確認",
+        "reason": "29 件の候補DOIがCrossref/OpenAlexによる照合待ちです。",
+        "next_step": "既存の上限付き照合を次の定期サイクルで続けてください。未照合論文を学術的根拠として扱わないでください。",
+        "safe_autonomous_action": "report_only"
+      },
+      {
+        "priority": "watch",
+        "lane": "experiment_review",
+        "owner": "methodology_reviewer",
+        "title": "研究計画レビュー：anytime_evidence",
+        "reason": "候補論文は手法の有効性・公平な抽せんへの適合性を証明していません。",
+        "next_step": "Verify DOI/title/year with both Crossref and OpenAlex before reading methodology. 人の明示的な承認がない限り研究試行も本番採用も行いません。",
+        "safe_autonomous_action": "report_only"
+      },
+      {
+        "priority": "watch",
+        "lane": "experiment_review",
+        "owner": "methodology_reviewer",
+        "title": "研究計画レビュー：calibration",
+        "reason": "候補論文は手法の有効性・公平な抽せんへの適合性を証明していません。",
+        "next_step": "Verify DOI/title/year with both Crossref and OpenAlex before reading methodology. 人の明示的な承認がない限り研究試行も本番採用も行いません。",
+        "safe_autonomous_action": "report_only"
+      },
+      {
+        "priority": "watch",
+        "lane": "experiment_review",
+        "owner": "methodology_reviewer",
+        "title": "研究計画レビュー：distribution_shift",
+        "reason": "候補論文は手法の有効性・公平な抽せんへの適合性を証明していません。",
+        "next_step": "Verify DOI/title/year with both Crossref and OpenAlex before reading methodology. 人の明示的な承認がない限り研究試行も本番採用も行いません。",
+        "safe_autonomous_action": "report_only"
+      },
+      {
+        "priority": "watch",
+        "lane": "experiment_review",
+        "owner": "methodology_reviewer",
+        "title": "研究計画レビュー：ensemble",
+        "reason": "候補論文は手法の有効性・公平な抽せんへの適合性を証明していません。",
+        "next_step": "Verify DOI/title/year with both Crossref and OpenAlex before reading methodology. 人の明示的な承認がない限り研究試行も本番採用も行いません。",
+        "safe_autonomous_action": "report_only"
+      }
+    ],
+    "promotion_authorized": false
   },
   "prediction_metrics": {
     "version": "prediction-metrics-scorecard-v1",
@@ -1386,7 +1450,7 @@
   },
   "research_health": {
     "version": "dashboard-research-health-v1",
-    "checked_at": "2027-01-02T19:58:01+09:00",
+    "checked_at": "2027-01-03T00:53:03+09:00",
     "status": "available",
     "forecast_skill_established": false,
     "production_change_authorized": false,
@@ -1396,7 +1460,7 @@
     "workers": {
       "advanced_lab": {
         "operation": {
-          "status": "SUCCESS",
+          "status": "SUCCESS_BUT_OVERDUE",
           "run_id": 53263272293,
           "created_at": "2027-01-02T06:58:55Z",
           "tolerance_hours": 8
@@ -1422,8 +1486,8 @@
       "always_on": {
         "operation": {
           "status": "RUNNING",
-          "run_id": 53287351355,
-          "created_at": "2027-01-02T10:54:04Z",
+          "run_id": 53320372962,
+          "created_at": "2027-01-02T15:52:01Z",
           "tolerance_hours": 4
         },
         "safety": {
@@ -1434,7 +1498,7 @@
             "status": "CURRENT",
             "round": 709,
             "pending_target": null,
-            "last_activity_at": "2027-01-02T19:44:37+09:00"
+            "last_activity_at": "2027-01-02T23:35:11+09:00"
           },
           "readiness": {
             "status": "CURRENT",
@@ -1443,7 +1507,7 @@
             "last_activity_at": null
           },
           "priority_queue": {
-            "status": "STALE_OR_MISMATCHED",
+            "status": "CURRENT",
             "round": 709,
             "pending_target": null,
             "last_activity_at": null
@@ -1459,8 +1523,8 @@
       "accuracy_extension": {
         "operation": {
           "status": "SUCCESS",
-          "run_id": 53287157279,
-          "created_at": "2027-01-02T10:52:09Z",
+          "run_id": 53320201623,
+          "created_at": "2027-01-02T15:50:35Z",
           "tolerance_hours": 192
         },
         "safety": {
@@ -1485,8 +1549,8 @@
       "pair_context": {
         "operation": {
           "status": "SUCCESS",
-          "run_id": 53287157393,
-          "created_at": "2027-01-02T10:52:09Z",
+          "run_id": 53320201531,
+          "created_at": "2027-01-02T15:50:35Z",
           "tolerance_hours": 36
         },
         "safety": {
@@ -1510,19 +1574,19 @@
       "data_quality": {
         "operation": {
           "status": "SUCCESS",
-          "run_id": 53263385367,
-          "created_at": "2027-01-02T07:00:07Z",
+          "run_id": 53319700742,
+          "created_at": "2027-01-02T15:46:20Z",
           "tolerance_hours": 12
         },
         "safety": {
-          "main": "UNCONFIRMED"
+          "main": "checked_healthy"
         },
         "artifact": {
           "main": {
-            "status": "STALE_OR_MISMATCHED",
+            "status": "CURRENT",
             "round": 709,
             "pending_target": null,
-            "last_activity_at": "2027-01-02T16:01:50+09:00"
+            "last_activity_at": "2027-01-03T00:48:21+09:00"
           }
         },
         "science": {
@@ -1680,9 +1744,9 @@
   "limitations": "Read-only point-in-time repository state; API run statuses sampled separately. Historical charts never constitute prospective proof. No Production promotion.",
   "operations_plan": {
     "version": "agent-operations-command-center-v1",
-    "source_commit": "62e24dd6cfb8769d5f80dea0bdf16473d2a398bc",
-    "snapshot_generated_at_jst": "2027-01-02T19:58:01+09:00",
-    "computed_at_jst": "2027-01-02T10:58:01+00:00",
+    "source_commit": "4f150e064854bb2025327192db3eecf58350e847",
+    "snapshot_generated_at_jst": "2027-01-03T00:53:03+09:00",
+    "computed_at_jst": "2027-01-02T15:53:03+00:00",
     "overall": "watch",
     "counts": {
       "block": 0,
@@ -1770,7 +1834,7 @@
       "history": []
     },
     "always_on": {
-      "evaluated": 382,
+      "evaluated": 385,
       "excluded": 5,
       "failed": 2,
       "incidents": 2,
@@ -1799,7 +1863,7 @@
       ]
     },
     "accuracy_extension": {
-      "evaluated": 521,
+      "evaluated": 523,
       "excluded": 11,
       "failed": 4,
       "incidents": 2,
@@ -1828,7 +1892,7 @@
       ]
     },
     "pair_context": {
-      "evaluated": 569,
+      "evaluated": 570,
       "excluded": 10,
       "failed": 0,
       "incidents": 0,
@@ -1842,7 +1906,7 @@
       "history": []
     },
     "data_quality": {
-      "evaluated": 84,
+      "evaluated": 85,
       "excluded": 0,
       "failed": 5,
       "incidents": 2,
