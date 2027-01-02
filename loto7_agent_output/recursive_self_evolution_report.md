@@ -1,10 +1,10 @@
 # Recursive self-evolution (research-only)
 
-- Total evolving program generations: **992473** (no global cap)
-- Last-run mutation attempts: **9923**
-- Historical assessment attempts: **7115**
-- Exact duplicate skips: **2808** (known invalid: 0)
-- Newly invalid assessments: **18**
+- Total evolving program generations: **1002524** (no global cap)
+- Last-run mutation attempts: **10051**
+- Historical assessment attempts: **7217**
+- Exact duplicate skips: **2834** (known invalid: 0)
+- Newly invalid assessments: **24**
 - Mutation policy learned: **{'restart': 0.2, 'splice': 0.2, 'tune': 0.202, 'wrap': 0.2, 'crossover': 0.2}**
 - Historical archive diversity: {'members': 10, 'pair_count': 45, 'effective_profiles': 5, 'feature_sets': 6, 'min_different_draws': 18, 'min_substitutions': 28}
 - Historical selection fitness: **+0.01138134**
@@ -36,8 +36,8 @@ No feedback to evolution, budget, registered evidence or production.
 | Archive generation | Worst 8-draw edge | Positive in all three blocks |
 |---:|---:|---|
 | 984012 | +0.00477996 | yes |
-| 991126 | +0.00338489 | yes |
-| 984003 | +0.00151845 | yes |
+| 1001405 | +0.00338199 | yes |
+| 1000602 | +0.00132254 | yes |
 | 985007 | +0.00129436 | yes |
 | 938557 | +0.00102235 | yes |
 | 942078 | +0.00208935 | yes |
@@ -58,7 +58,7 @@ No interval for future draws. Two marginal intervals, no joint coverage claim.
 | Random search | -0.00158548 | +0.00146586 | +0.00222408 |
 
 Both margins positive in 3/12 seeds.
-Archive IDs positive after removing any one draw per block: [984012, 991126, 942078]
+Archive IDs positive after removing any one draw per block: [984012, 1001405, 942078]
 Review requires both positive lower bounds and deletion stability in addition to the original rules.
 
 ### Uniform synthetic histories
