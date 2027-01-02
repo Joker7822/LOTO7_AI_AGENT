@@ -1,26 +1,33 @@
 {
   "version": "research-evidence-resilience-v1",
+  "auto_verifier_version": "online-bibliography-rotation-v1",
   "discovery_state_sha256": "492cb36867095942511ad97561c6df5707563aa988f8444e91d18ccae36ff6fd",
   "discovery_tip_sha256": "103368d1e5603470702033b4b757ce58367f593ff1e718a49b1f40cda0cfea3b",
   "research_mode": "WAIT_FOR_NEW_DATA",
   "latest_round": 709,
   "searched_this_cycle": true,
   "initial_verification_attempted": true,
-  "verification_reason": "scheduled_literature_search",
+  "verification_reason": "independent_rotating_online_bibliography",
   "max_dois_per_cycle": 3,
-  "rotation_start_index": 0,
-  "rotation_next_index": 3,
+  "rotation_start_index": 3,
+  "rotation_next_index": 5,
+  "priority_queue_sha256": "6f8518b6cf2c89a236ca41bf3cf723d8820e5349c827431a29953d9fd18a5f5e",
+  "priority_rotation_cursor": 1,
+  "priority_dois_checked": [
+    "10.2139/ssrn.5084658"
+  ],
   "rotation_total_candidates": 36,
   "rotation_attempted_dois": [
-    "10.1007/s00199-024-01630-4",
-    "10.54254/2754-1169/2026.39980",
-    "10.1016/j.engfailanal.2026.110924"
+    "10.2139/ssrn.5084658",
+    "10.1016/j.epsr.2026.114771",
+    "10.21203/rs.3.rs-11821037/v1"
   ],
+  "verification_time_utc": "2027-01-02T07:43:24+00:00",
   "verifications": [
     {
       "doi": "10.1007/s00199-024-01630-4",
       "year": 2025,
-      "status": "two_provider_bibliography_matched",
+      "status": "previously_verified_not_refreshed",
       "crossref_consistent": true,
       "openalex_consistent": true,
       "abstract_metadata_present": false,
@@ -35,7 +42,7 @@
     {
       "doi": "10.54254/2754-1169/2026.39980",
       "year": 2026,
-      "status": "two_provider_bibliography_matched",
+      "status": "previously_verified_not_refreshed",
       "crossref_consistent": true,
       "openalex_consistent": true,
       "abstract_metadata_present": true,
@@ -50,7 +57,7 @@
     {
       "doi": "10.1016/j.engfailanal.2026.110924",
       "year": 2026,
-      "status": "two_provider_bibliography_matched",
+      "status": "previously_verified_not_refreshed",
       "crossref_consistent": true,
       "openalex_consistent": true,
       "abstract_metadata_present": false,
@@ -78,27 +85,47 @@
       "peer_review_confirmed": false,
       "methods_reproduced_from_paper": false,
       "lottery_prediction_improved": false,
-      "last_checked_at_utc": "2027-01-01T23:29:47+00:00",
-      "verification_attempts": 1,
+      "last_checked_at_utc": "2027-01-02T07:43:24+00:00",
+      "verification_attempts": 2,
       "last_two_provider_matched_at_utc": null
     },
     {
       "doi": "10.1016/j.epsr.2026.114771",
       "year": 2027,
-      "status": "not_yet_checked",
+      "status": "conflict_do_not_use",
+      "crossref_consistent": true,
+      "openalex_consistent": false,
+      "abstract_metadata_present": false,
+      "abstract_word_count_max": 0,
+      "source_errors": {
+        "openalex": "bibliographic_identity_conflict"
+      },
+      "transient_retry_count": 0,
       "full_text_reviewed": false,
       "peer_review_confirmed": false,
       "methods_reproduced_from_paper": false,
-      "lottery_prediction_improved": false
+      "lottery_prediction_improved": false,
+      "last_checked_at_utc": "2027-01-02T07:43:24+00:00",
+      "verification_attempts": 1,
+      "last_two_provider_matched_at_utc": null
     },
     {
       "doi": "10.21203/rs.3.rs-11821037/v1",
       "year": 2026,
-      "status": "not_yet_checked",
+      "status": "two_provider_bibliography_matched",
+      "crossref_consistent": true,
+      "openalex_consistent": true,
+      "abstract_metadata_present": true,
+      "abstract_word_count_max": 281,
+      "source_errors": {},
+      "transient_retry_count": 0,
       "full_text_reviewed": false,
       "peer_review_confirmed": false,
       "methods_reproduced_from_paper": false,
-      "lottery_prediction_improved": false
+      "lottery_prediction_improved": false,
+      "last_checked_at_utc": "2027-01-02T07:43:24+00:00",
+      "verification_attempts": 1,
+      "last_two_provider_matched_at_utc": "2027-01-02T07:43:24+00:00"
     },
     {
       "doi": "10.1175/waf-d-24-0154.1",
@@ -380,7 +407,14 @@
       "last_two_provider_matched_at_utc": "2027-01-01T20:52:06+00:00"
     }
   ],
-  "two_provider_matches_this_cycle": 3,
+  "two_provider_matches_this_cycle": 1,
+  "verification_status_counts": {
+    "conflict_do_not_use": 2,
+    "not_yet_checked": 29,
+    "previously_verified_not_refreshed": 4,
+    "two_provider_bibliography_matched": 1
+  },
+  "provider_failures_or_conflicts_this_cycle": 2,
   "full_text_reviewed_count": 0,
   "automatic_adoption": false,
   "future_registry_changed": false,
