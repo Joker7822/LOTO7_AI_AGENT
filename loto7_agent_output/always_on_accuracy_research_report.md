@@ -1,9 +1,9 @@
 # Always-on Accuracy Research — bounded hourly activities
 
-- Last executed: **2027-01-03T00:55:10+09:00**
-- Completed audit cycles: **493**
-- This cycle: **literature_search** / インターネットから最新の研究論文を検索
-- Network discovery: **searched**
+- Last executed: **2027-01-03T01:40:14+09:00**
+- Completed audit cycles: **494**
+- This cycle: **source_audit** / 結果の二重ソース照合と鮮度を点検
+- Network discovery: **not_scheduled**
 - Trusted draw latest: **709**, two-source: **True**
 - Registered science: **independent_707_start**
 - Observation only: **False**. No model selection.
@@ -15,8 +15,7 @@
 ## Completed evidence review
 - 探索予算ガードがWAIT_FOR_NEW_DATA。既存データの無制限再探索は禁止。
 - 旧研究の第701〜706回は未採点。独立検証は第707回から3回を照合済み。第710回は事前記録済み。
-- オンライン論文の検索結果は未査読・未検証の研究候補であり、コードを自動採用しない。
-- オンライン検索: searched / 新規候補 0件
+- 最新信頼ステータス: verified_two_result_sources
 
 ## Online research leads (unreviewed; do NOT deploy as algorithms)
 - [Mimic martingales in sequential auctions](https://doi.org/10.1007/s00199-024-01630-4) (2025) — UNREVIEWED
