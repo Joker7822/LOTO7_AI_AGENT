@@ -1,6 +1,6 @@
 # Autonomous Research Priority Queue
 
-- Generated: 2027-01-02T16:07:05+09:00
+- Generated: 2027-01-02T16:10:22+09:00
 - Guard: **WAIT_FOR_NEW_DATA**; verified draw source: **True**
 - Priorities: block=0, watch=8, info=1
 - Read-only; does not launch workflows, change Production or create future grades.
@@ -26,7 +26,7 @@
    - Observed: new; backlog=None; delta=None
    - Agent attention: routine_monitoring; consecutive unchanged observations=0
    - Reason: 候補論文は手法の有効性・公平な抽せんへの適合性を証明していません。
-   - Next: Verify DOI/title/year with both Crossref and OpenAlex before reading methodology. 人の明示的な承認がない限り研究試行も本番採用も行いません。
+   - Next: Review complete paper, assumptions, data, code, license and relevance; log explicit human decision. 人の明示的な承認がない限り研究試行も本番採用も行いません。
 4. **[watch] 研究計画レビュー：calibration**
    - Assigned: methodology_reviewer / experiment_review
    - Observed: new; backlog=None; delta=None
