@@ -10,11 +10,11 @@
 - mean Brier improvement vs uniform: **-0.00002978**
 - synthetic fair-world null (n=64), upper-tail p for primary log edge: **0.8000**
 - synthetic fair-world Top7 exploratory p: **0.3846**
-- prior-only mean online weights: **{'uniform': 0.6022137789867212, 'bayes_short40': 0.11476318010947183, 'bayes_long160': 0.0597767983968354, 'momentum_shrink': 0.22324624250697156}**
+- prior-only mean online weights: **{'uniform': 0.6022137789867213, 'bayes_short40': 0.11476318010947188, 'bayes_long160': 0.0597767983968356, 'momentum_shrink': 0.2232462425069713}**
 
 ## Historical v2 signal reference (not an independent holdout)
 - valid same-round comparator: **True**
-- v2 log edge: **-7.136841779062283e-05**
+- v2 log edge: **-7.136841779062375e-05**
 - v2 Top7 mean: **1.5333333333333334**
 
 ## Promotion firewall
