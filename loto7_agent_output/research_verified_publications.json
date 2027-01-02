@@ -1,22 +1,33 @@
 {
   "version": "research-evidence-resilience-v1",
+  "auto_verifier_version": "online-bibliography-rotation-v1",
   "discovery_state_sha256": "6c7cd005502e17214e1ae7100fd27ae1512f3fb32b13459050c8204774e5029b",
   "discovery_tip_sha256": "f4210d9ad0120055c3311bccb7aa5970bbe6327ce109547e5080d72e5c678c24",
   "research_mode": "WAIT_FOR_NEW_DATA",
   "latest_round": 709,
-  "searched_this_cycle": false,
+  "searched_this_cycle": true,
   "initial_verification_attempted": true,
-  "verification_reason": "not_due",
+  "verification_reason": "independent_rotating_online_bibliography",
   "max_dois_per_cycle": 3,
   "rotation_start_index": 0,
-  "rotation_next_index": 0,
+  "rotation_next_index": 2,
+  "priority_queue_sha256": "db574906f81ea119244976b46c3dc8051b8af6ab3e9074d5ddccba8a50f8d3f6",
+  "priority_rotation_cursor": 1,
+  "priority_dois_checked": [
+    "10.2139/ssrn.5084658"
+  ],
   "rotation_total_candidates": 36,
-  "rotation_attempted_dois": [],
+  "rotation_attempted_dois": [
+    "10.2139/ssrn.5084658",
+    "10.1007/s00199-024-01630-4",
+    "10.54254/2754-1169/2026.39980"
+  ],
+  "verification_time_utc": "2027-01-02T18:57:41+00:00",
   "verifications": [
     {
       "doi": "10.1007/s00199-024-01630-4",
       "year": 2025,
-      "status": "previously_verified_not_refreshed",
+      "status": "two_provider_bibliography_matched",
       "crossref_consistent": true,
       "openalex_consistent": true,
       "abstract_metadata_present": false,
@@ -26,12 +37,15 @@
       "full_text_reviewed": false,
       "peer_review_confirmed": false,
       "methods_reproduced_from_paper": false,
-      "lottery_prediction_improved": false
+      "lottery_prediction_improved": false,
+      "last_checked_at_utc": "2027-01-02T18:57:41+00:00",
+      "verification_attempts": 1,
+      "last_two_provider_matched_at_utc": "2027-01-02T18:57:41+00:00"
     },
     {
       "doi": "10.54254/2754-1169/2026.39980",
       "year": 2026,
-      "status": "previously_verified_not_refreshed",
+      "status": "two_provider_bibliography_matched",
       "crossref_consistent": true,
       "openalex_consistent": true,
       "abstract_metadata_present": true,
@@ -41,7 +55,10 @@
       "full_text_reviewed": false,
       "peer_review_confirmed": false,
       "methods_reproduced_from_paper": false,
-      "lottery_prediction_improved": false
+      "lottery_prediction_improved": false,
+      "last_checked_at_utc": "2027-01-02T18:57:41+00:00",
+      "verification_attempts": 1,
+      "last_two_provider_matched_at_utc": "2027-01-02T18:57:41+00:00"
     },
     {
       "doi": "10.1016/j.engfailanal.2026.110924",
@@ -74,8 +91,8 @@
       "peer_review_confirmed": false,
       "methods_reproduced_from_paper": false,
       "lottery_prediction_improved": false,
-      "last_checked_at_utc": "2027-01-02T07:43:24+00:00",
-      "verification_attempts": 2,
+      "last_checked_at_utc": "2027-01-02T18:57:41+00:00",
+      "verification_attempts": 3,
       "last_two_provider_matched_at_utc": null
     },
     {
@@ -396,7 +413,14 @@
       "last_two_provider_matched_at_utc": "2027-01-01T20:52:06+00:00"
     }
   ],
-  "two_provider_matches_this_cycle": 0,
+  "two_provider_matches_this_cycle": 2,
+  "verification_status_counts": {
+    "conflict_do_not_use": 2,
+    "not_yet_checked": 29,
+    "previously_verified_not_refreshed": 3,
+    "two_provider_bibliography_matched": 2
+  },
+  "provider_failures_or_conflicts_this_cycle": 1,
   "full_text_reviewed_count": 0,
   "automatic_adoption": false,
   "future_registry_changed": false,
